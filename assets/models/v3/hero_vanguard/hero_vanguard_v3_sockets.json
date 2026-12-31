@@ -1,0 +1,40 @@
+{
+  "Socket_Weapon_R": {
+    "bone": "mixamorig_RightHand",
+    "position_m": [
+      0.01155,
+      0.18274,
+      0.0129
+    ],
+    "quat_xyzw": [
+      -0.090392,
+      0.691398,
+      0.070099,
+      0.713361
+    ],
+    "scale": [
+      0.96,
+      0.96,
+      0.96
+    ]
+  },
+  "Socket_Shield_L": {
+    "bone": "mixamorig_LeftForeArm",
+    "position_m": [
+      0.01301,
+      0.16507,
+      -0.07488
+    ],
+    "quat_xyzw": [
+      -0.556036,
+      -0.525545,
+      0.436834,
+      0.473078
+    ],
+    "scale": [
+      0.68,
+      0.68,
+      0.68
+    ]
+  }
+}

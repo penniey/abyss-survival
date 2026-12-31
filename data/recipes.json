@@ -1,0 +1,4070 @@
+{
+  "version": 1,
+  "recipes": [
+    {
+      "id": "craft_coal",
+      "name": "Kiln Coal",
+      "category": "material",
+      "output": "coal",
+      "output_count": 2,
+      "station": "kiln",
+      "station_level": 1,
+      "ingredients": [
+        {
+          "id": "wood",
+          "count": 2
+        }
+      ],
+      "boss_keys_required": [],
+      "craft_time_s": 4.0,
+      "desc": "Charred wood fuel that burns hot enough for smelting ore."
+    },
+    {
+      "id": "craft_copper_ingot",
+      "name": "Copper Ingot",
+      "category": "material",
+      "output": "copper_ingot",
+      "output_count": 1,
+      "station": "smelter",
+      "station_level": 1,
+      "ingredients": [
+        {
+          "id": "copper_ore",
+          "count": 1
+        },
+        {
+          "id": "coal",
+          "count": 2
+        }
+      ],
+      "boss_keys_required": [
+        "colossus_heartstone"
+      ],
+      "craft_time_s": 5.0,
+      "desc": "Refined bar of warm bronze-tinted copper ready for the forge."
+    },
+    {
+      "id": "craft_aether_silver_ingot",
+      "name": "Aether-Silver Ingot",
+      "category": "material",
+      "output": "aether_silver_ingot",
+      "output_count": 1,
+      "station": "smelter",
+      "station_level": 1,
+      "ingredients": [
+        {
+          "id": "aether_silver_ore",
+          "count": 1
+        },
+        {
+          "id": "coal",
+          "count": 2
+        }
+      ],
+      "boss_keys_required": [
+        "colossus_heartstone"
+      ],
+      "craft_time_s": 6.5,
+      "desc": "Dense mirror-bright ingot chilled in the depths and forged for heavy gear."
+    },
+    {
+      "id": "craft_sunsteel_ingot",
+      "name": "Sunsteel Ingot",
+      "category": "material",
+      "output": "sunsteel_ingot",
+      "output_count": 1,
+      "station": "blast_furnace",
+      "station_level": 1,
+      "ingredients": [
+        {
+          "id": "sunsteel_ore",
+          "count": 1
+        },
+        {
+          "id": "coal",
+          "count": 3
+        }
+      ],
+      "boss_keys_required": [
+        "sovereign_resin_core"
+      ],
+      "craft_time_s": 8.0,
+      "desc": "Radiant high-density alloy refined in a blast furnace."
+    },
+    {
+      "id": "craft_gilded_alloy",
+      "name": "Gilded Alloy",
+      "category": "material",
+      "output": "gilded_alloy",
+      "output_count": 1,
+      "station": "blast_furnace",
+      "station_level": 1,
+      "ingredients": [
+        {
+          "id": "sunsteel_ingot",
+          "count": 1
+        },
+        {
+          "id": "obsidian_gold",
+          "count": 1
+        },
+        {
+          "id": "coal",
+          "count": 2
+        }
+      ],
+      "boss_keys_required": [
+        "sovereign_resin_core"
+      ],
+      "craft_time_s": 9.0,
+      "desc": "Composite ingot folding sunsteel and obsidian gold into peerless metal."
+    },
+    {
+      "id": "craft_crystal_dust",
+      "name": "Crystal Dust",
+      "category": "material",
+      "output": "crystal_dust",
+      "output_count": 3,
+      "station": "workbench",
+      "station_level": 1,
+      "ingredients": [
+        {
+          "id": "aether_crystal",
+          "count": 1
+        }
+      ],
+      "boss_keys_required": [],
+      "craft_time_s": 1.0,
+      "desc": "Finely ground aether shard used in bright lanterns and waystones."
+    },
+    {
+      "id": "craft_fine_leather",
+      "name": "Cured Leather",
+      "category": "material",
+      "output": "fine_leather",
+      "output_count": 2,
+      "station": "workbench",
+      "station_level": 2,
+      "ingredients": [
+        {
+          "id": "stag_hide",
+          "count": 2
+        },
+        {
+          "id": "amber_resin",
+          "count": 1
+        }
+      ],
+      "boss_keys_required": [],
+      "craft_time_s": 1.5,
+      "desc": "Stag hide tanned with amber resin for sturdy mid-tier straps and armor."
+    },
+    {
+      "id": "craft_spore_silk",
+      "name": "Spore Silk",
+      "category": "material",
+      "output": "spore_silk",
+      "output_count": 2,
+      "station": "workbench",
+      "station_level": 2,
+      "ingredients": [
+        {
+          "id": "luminous_spore",
+          "count": 3
+        },
+        {
+          "id": "fiber",
+          "count": 2
+        }
+      ],
+      "boss_keys_required": [],
+      "craft_time_s": 1.5,
+      "desc": "Tough shimmering thread spun from luminous spores and root fiber."
+    },
+    {
+      "id": "craft_spore_membrane",
+      "name": "Spore Membrane",
+      "category": "material",
+      "output": "spore_membrane",
+      "output_count": 1,
+      "station": "workbench",
+      "station_level": 2,
+      "ingredients": [
+        {
+          "id": "jade_cap",
+          "count": 2
+        },
+        {
+          "id": "luminous_spore",
+          "count": 4
+        },
+        {
+          "id": "amber_resin",
+          "count": 1
+        }
+      ],
+      "boss_keys_required": [
+        "colossus_heartstone"
+      ],
+      "craft_time_s": 2.0,
+      "desc": "Light elastic wing-sheet pressed from translucent fungal gills."
+    },
+    {
+      "id": "craft_fine_cloth",
+      "name": "Gilded Cloth",
+      "category": "material",
+      "output": "fine_cloth",
+      "output_count": 2,
+      "station": "artisan",
+      "station_level": 1,
+      "ingredients": [
+        {
+          "id": "crypt_linen",
+          "count": 2
+        },
+        {
+          "id": "spore_silk",
+          "count": 1
+        }
+      ],
+      "boss_keys_required": [
+        "sovereign_resin_core"
+      ],
+      "craft_time_s": 2.0,
+      "desc": "Tightly layered linen reinforced with spore silk against desert chill."
+    },
+    {
+      "id": "craft_build_hammer",
+      "name": "Builder's Hammer",
+      "category": "build_tool",
+      "output": "build_hammer",
+      "output_count": 1,
+      "station": "hand",
+      "station_level": 0,
+      "ingredients": [
+        {
+          "id": "twigs",
+          "count": 3
+        },
+        {
+          "id": "stone",
+          "count": 2
+        },
+        {
+          "id": "fiber",
+          "count": 2
+        }
+      ],
+      "boss_keys_required": [],
+      "craft_time_s": 1.0,
+      "desc": "Heavy wooden mallet for placing, repairing, and dismantling camp structures.",
+      "max_quality": 4,
+      "upgrade_ingredients": [
+        {
+          "id": "wood",
+          "count": 2
+        },
+        {
+          "id": "stone",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "craft_repair_kit",
+      "name": "Field Repair Kit",
+      "category": "tool",
+      "output": "repair_kit",
+      "output_count": 1,
+      "station": "workbench",
+      "station_level": 1,
+      "ingredients": [
+        {
+          "id": "wood",
+          "count": 2
+        },
+        {
+          "id": "boar_hide",
+          "count": 2
+        },
+        {
+          "id": "resin",
+          "count": 1
+        }
+      ],
+      "boss_keys_required": [],
+      "craft_time_s": 1.0,
+      "desc": "Waxed twine, whetstone, and rivets for mending damaged gear away from camp."
+    },
+    {
+      "id": "craft_hand_torch",
+      "name": "Amber Torch",
+      "category": "tool",
+      "output": "hand_torch",
+      "output_count": 1,
+      "station": "hand",
+      "station_level": 0,
+      "ingredients": [
+        {
+          "id": "twigs",
+          "count": 2
+        },
+        {
+          "id": "resin",
+          "count": 2
+        },
+        {
+          "id": "fiber",
+          "count": 1
+        }
+      ],
+      "boss_keys_required": [],
+      "craft_time_s": 1.0,
+      "desc": "Resin-soaked brand that casts a warm circle of light through the dark."
+    },
+    {
+      "id": "craft_flint_knife",
+      "name": "Flint Skinner",
+      "category": "tool",
+      "output": "flint_knife",
+      "output_count": 1,
+      "station": "hand",
+      "station_level": 0,
+      "ingredients": [
+        {
+          "id": "twigs",
+          "count": 2
+        },
+        {
+          "id": "flint",
+          "count": 3
+        },
+        {
+          "id": "fiber",
+          "count": 2
+        }
+      ],
+      "boss_keys_required": [],
+      "craft_time_s": 1.0,
+      "desc": "Light curved blade for cutting fibers, vines, and hides efficiently.",
+      "max_quality": 4,
+      "upgrade_ingredients": [
+        {
+          "id": "flint",
+          "count": 2
+        },
+        {
+          "id": "fiber",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "craft_flint_axe",
+      "name": "Flint Axe",
+      "category": "tool",
+      "output": "flint_axe",
+      "output_count": 1,
+      "station": "hand",
+      "station_level": 0,
+      "ingredients": [
+        {
+          "id": "twigs",
+          "count": 3
+        },
+        {
+          "id": "flint",
+          "count": 4
+        },
+        {
+          "id": "fiber",
+          "count": 2
+        }
+      ],
+      "boss_keys_required": [],
+      "craft_time_s": 1.0,
+      "desc": "Chipped flint lashed to hollow timber. Fells basic cavern trees.",
+      "max_quality": 4,
+      "upgrade_ingredients": [
+        {
+          "id": "flint",
+          "count": 2
+        },
+        {
+          "id": "wood",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "craft_flint_pickaxe",
+      "name": "Flint Pickaxe",
+      "category": "tool",
+      "output": "flint_pickaxe",
+      "output_count": 1,
+      "station": "workbench",
+      "station_level": 1,
+      "ingredients": [
+        {
+          "id": "wood",
+          "count": 4
+        },
+        {
+          "id": "flint",
+          "count": 6
+        },
+        {
+          "id": "fiber",
+          "count": 3
+        }
+      ],
+      "boss_keys_required": [],
+      "craft_time_s": 1.0,
+      "desc": "Brittle chipped pickaxe suited for cavern stone and surface copper veins.",
+      "max_quality": 4,
+      "upgrade_ingredients": [
+        {
+          "id": "flint",
+          "count": 3
+        },
+        {
+          "id": "wood",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "craft_antler_pickaxe",
+      "name": "Bone-Horn Pickaxe",
+      "category": "tool",
+      "output": "antler_pickaxe",
+      "output_count": 1,
+      "station": "workbench",
+      "station_level": 2,
+      "ingredients": [
+        {
+          "id": "wood",
+          "count": 8
+        },
+        {
+          "id": "ancient_bone",
+          "count": 6
+        },
+        {
+          "id": "stag_hide",
+          "count": 3
+        },
+        {
+          "id": "fiber",
+          "count": 4
+        }
+      ],
+      "boss_keys_required": [
+        "colossus_heartstone"
+      ],
+      "craft_time_s": 1.0,
+      "desc": "Heavy pick bound with ancient bone and cured hide. Unlocked by the Colossus Heartstone to crack Aether-Silver veins.",
+      "max_quality": 4,
+      "upgrade_ingredients": [
+        {
+          "id": "ancient_bone",
+          "count": 3
+        },
+        {
+          "id": "stag_hide",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "craft_copper_axe",
+      "name": "Copper Axe",
+      "category": "tool",
+      "output": "copper_axe",
+      "output_count": 1,
+      "station": "forge",
+      "station_level": 1,
+      "ingredients": [
+        {
+          "id": "wood",
+          "count": 4
+        },
+        {
+          "id": "copper_ingot",
+          "count": 8
+        },
+        {
+          "id": "boar_hide",
+          "count": 2
+        }
+      ],
+      "boss_keys_required": [
+        "colossus_heartstone"
+      ],
+      "craft_time_s": 1.0,
+      "desc": "Forged bronze-tinted blade able to bite into tough mycelial gnarlwood.",
+      "max_quality": 4,
+      "upgrade_ingredients": [
+        {
+          "id": "copper_ingot",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "craft_aether_axe",
+      "name": "Aether-Silver Axe",
+      "category": "tool",
+      "output": "aether_axe",
+      "output_count": 1,
+      "station": "forge",
+      "station_level": 2,
+      "ingredients": [
+        {
+          "id": "gnarlwood",
+          "count": 5
+        },
+        {
+          "id": "aether_silver_ingot",
+          "count": 10
+        },
+        {
+          "id": "fine_leather",
+          "count": 2
+        }
+      ],
+      "boss_keys_required": [
+        "colossus_heartstone"
+      ],
+      "craft_time_s": 1.0,
+      "desc": "Keened silver head that cleaves gnarlwood and dense drywood acacia.",
+      "max_quality": 4,
+      "upgrade_ingredients": [
+        {
+          "id": "aether_silver_ingot",
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "craft_aether_pickaxe",
+      "name": "Aether-Silver Pickaxe",
+      "category": "tool",
+      "output": "aether_pickaxe",
+      "output_count": 1,
+      "station": "forge",
+      "station_level": 2,
+      "ingredients": [
+        {
+          "id": "gnarlwood",
+          "count": 6
+        },
+        {
+          "id": "aether_silver_ingot",
+          "count": 12
+        },
+        {
+          "id": "carapace",
+          "count": 4
+        }
+      ],
+      "boss_keys_required": [
+        "colossus_heartstone"
+      ],
+      "craft_time_s": 1.0,
+      "desc": "Chilled silver head engineered to shatter deep Aether-Silver ore quickly.",
+      "max_quality": 4,
+      "upgrade_ingredients": [
+        {
+          "id": "aether_silver_ingot",
+          "count": 6
+        }
+      ]
+    },
+    {
+      "id": "craft_sunsteel_axe",
+      "name": "Sunsteel Axe",
+      "category": "tool",
+      "output": "sunsteel_axe",
+      "output_count": 1,
+      "station": "forge",
+      "station_level": 3,
+      "ingredients": [
+        {
+          "id": "acacia_wood",
+          "count": 6
+        },
+        {
+          "id": "sunsteel_ingot",
+          "count": 12
+        },
+        {
+          "id": "fine_cloth",
+          "count": 2
+        }
+      ],
+      "boss_keys_required": [
+        "sovereign_resin_core"
+      ],
+      "craft_time_s": 1.0,
+      "desc": "Heavy gilded hatchet that brings down the oldest canyon trunks in moments.",
+      "max_quality": 4,
+      "upgrade_ingredients": [
+        {
+          "id": "sunsteel_ingot",
+          "count": 6
+        }
+      ]
+    },
+    {
+      "id": "craft_sunsteel_pickaxe",
+      "name": "Sunsteel Pickaxe",
+      "category": "tool",
+      "output": "sunsteel_pickaxe",
+      "output_count": 1,
+      "station": "forge",
+      "station_level": 2,
+      "ingredients": [
+        {
+          "id": "acacia_wood",
+          "count": 6
+        },
+        {
+          "id": "aether_silver_ingot",
+          "count": 10
+        },
+        {
+          "id": "chitin_shard",
+          "count": 8
+        },
+        {
+          "id": "carapace",
+          "count": 6
+        }
+      ],
+      "boss_keys_required": [
+        "sovereign_resin_core"
+      ],
+      "craft_time_s": 1.0,
+      "desc": "Chitin-reinforced silver-core breaker forged under the Sovereign Resin Core to crack Sunsteel and Obsidian Gold.",
+      "max_quality": 4,
+      "upgrade_ingredients": [
+        {
+          "id": "aether_silver_ingot",
+          "count": 5
+        },
+        {
+          "id": "chitin_shard",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "craft_stone_club",
+      "name": "Stone Club",
+      "category": "weapon",
+      "output": "stone_club",
+      "output_count": 1,
+      "station": "hand",
+      "station_level": 0,
+      "ingredients": [
+        {
+          "id": "twigs",
+          "count": 4
+        },
+        {
+          "id": "stone",
+          "count": 3
+        },
+        {
+          "id": "fiber",
+          "count": 2
+        }
+      ],
+      "boss_keys_required": [],
+      "craft_time_s": 1.0,
+      "desc": "Knotted wood crowned with river stone. Blunt impact breaks brittle guards.",
+      "max_quality": 4,
+      "upgrade_ingredients": [
+        {
+          "id": "stone",
+          "count": 2
+        },
+        {
+          "id": "wood",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "craft_flint_dagger",
+      "name": "Flint Dagger",
+      "category": "weapon",
+      "output": "flint_dagger",
+      "output_count": 1,
+      "station": "workbench",
+      "station_level": 1,
+      "ingredients": [
+        {
+          "id": "wood",
+          "count": 2
+        },
+        {
+          "id": "flint",
+          "count": 5
+        },
+        {
+          "id": "boar_hide",
+          "count": 2
+        }
+      ],
+      "boss_keys_required": [],
+      "craft_time_s": 1.0,
+      "desc": "Quick close-quarters blade ideal for darting strikes and clean parries.",
+      "max_quality": 4,
+      "upgrade_ingredients": [
+        {
+          "id": "flint",
+          "count": 3
+        },
+        {
+          "id": "boar_hide",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "craft_flint_spear",
+      "name": "Flint Spear",
+      "category": "weapon",
+      "output": "flint_spear",
+      "output_count": 1,
+      "station": "workbench",
+      "station_level": 1,
+      "ingredients": [
+        {
+          "id": "wood",
+          "count": 6
+        },
+        {
+          "id": "flint",
+          "count": 6
+        },
+        {
+          "id": "fiber",
+          "count": 4
+        }
+      ],
+      "boss_keys_required": [],
+      "craft_time_s": 1.0,
+      "desc": "Long timber shaft tipped in knapped flint for holding hollow beasts at bay.",
+      "max_quality": 4,
+      "upgrade_ingredients": [
+        {
+          "id": "flint",
+          "count": 3
+        },
+        {
+          "id": "wood",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "craft_copper_sword",
+      "name": "Copper Sword",
+      "category": "weapon",
+      "output": "copper_sword",
+      "output_count": 1,
+      "station": "forge",
+      "station_level": 1,
+      "ingredients": [
+        {
+          "id": "wood",
+          "count": 2
+        },
+        {
+          "id": "copper_ingot",
+          "count": 8
+        },
+        {
+          "id": "boar_hide",
+          "count": 2
+        }
+      ],
+      "boss_keys_required": [
+        "colossus_heartstone"
+      ],
+      "craft_time_s": 1.0,
+      "desc": "Balanced forged blade that turns aside blows and answers swiftly.",
+      "max_quality": 4,
+      "upgrade_ingredients": [
+        {
+          "id": "copper_ingot",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "craft_copper_spear",
+      "name": "Copper Spear",
+      "category": "weapon",
+      "output": "copper_spear",
+      "output_count": 1,
+      "station": "forge",
+      "station_level": 1,
+      "ingredients": [
+        {
+          "id": "wood",
+          "count": 6
+        },
+        {
+          "id": "copper_ingot",
+          "count": 6
+        },
+        {
+          "id": "boar_hide",
+          "count": 2
+        }
+      ],
+      "boss_keys_required": [
+        "colossus_heartstone"
+      ],
+      "craft_time_s": 1.0,
+      "desc": "Broad leaf-headed spear for crisp lunges across narrow ledges.",
+      "max_quality": 4,
+      "upgrade_ingredients": [
+        {
+          "id": "copper_ingot",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "id": "craft_copper_waraxe",
+      "name": "Copper Waraxe",
+      "category": "weapon",
+      "output": "copper_waraxe",
+      "output_count": 1,
+      "station": "forge",
+      "station_level": 1,
+      "ingredients": [
+        {
+          "id": "wood",
+          "count": 5
+        },
+        {
+          "id": "copper_ingot",
+          "count": 10
+        },
+        {
+          "id": "boar_hide",
+          "count": 2
+        }
+      ],
+      "boss_keys_required": [
+        "colossus_heartstone"
+      ],
+      "craft_time_s": 1.0,
+      "desc": "Heavy bearded blade forged for crushing shields and staggered prey.",
+      "max_quality": 4,
+      "upgrade_ingredients": [
+        {
+          "id": "copper_ingot",
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "craft_aether_longsword",
+      "name": "Aether-Silver Longsword",
+      "category": "weapon",
+      "output": "aether_longsword",
+      "output_count": 1,
+      "station": "forge",
+      "station_level": 2,
+      "ingredients": [
+        {
+          "id": "gnarlwood",
+          "count": 3
+        },
+        {
+          "id": "aether_silver_ingot",
+          "count": 12
+        },
+        {
+          "id": "fine_leather",
+          "count": 3
+        }
+      ],
+      "boss_keys_required": [
+        "colossus_heartstone"
+      ],
+      "craft_time_s": 1.0,
+      "desc": "Crisp cold-forged edge favored by wardens descending into the fungal depths.",
+      "max_quality": 4,
+      "upgrade_ingredients": [
+        {
+          "id": "aether_silver_ingot",
+          "count": 6
+        }
+      ]
+    },
+    {
+      "id": "craft_aether_mace",
+      "name": "Aether-Silver Mace",
+      "category": "weapon",
+      "output": "aether_mace",
+      "output_count": 1,
+      "station": "forge",
+      "station_level": 2,
+      "ingredients": [
+        {
+          "id": "gnarlwood",
+          "count": 4
+        },
+        {
+          "id": "aether_silver_ingot",
+          "count": 12
+        },
+        {
+          "id": "carapace",
+          "count": 4
+        }
+      ],
+      "boss_keys_required": [
+        "colossus_heartstone"
+      ],
+      "craft_time_s": 1.0,
+      "desc": "Flanged silver crusher built to crack armored beetle carapaces.",
+      "max_quality": 4,
+      "upgrade_ingredients": [
+        {
+          "id": "aether_silver_ingot",
+          "count": 6
+        }
+      ]
+    },
+    {
+      "id": "craft_fungal_halberd",
+      "name": "Fungal Halberd",
+      "category": "weapon",
+      "output": "fungal_halberd",
+      "output_count": 1,
+      "station": "forge",
+      "station_level": 2,
+      "ingredients": [
+        {
+          "id": "gnarlwood",
+          "count": 8
+        },
+        {
+          "id": "chitin_shard",
+          "count": 10
+        },
+        {
+          "id": "carapace",
+          "count": 5
+        },
+        {
+          "id": "spore_silk",
+          "count": 3
+        }
+      ],
+      "boss_keys_required": [
+        "colossus_heartstone"
+      ],
+      "craft_time_s": 1.0,
+      "desc": "Sweeping polearm bound in gnarlwood and razor chitin for unmatched reach.",
+      "max_quality": 4,
+      "upgrade_ingredients": [
+        {
+          "id": "chitin_shard",
+          "count": 5
+        },
+        {
+          "id": "aether_silver_ingot",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "id": "craft_ruinwake_blade",
+      "name": "Ruinwake Blade",
+      "category": "weapon",
+      "output": "ruinwake_blade",
+      "output_count": 1,
+      "station": "forge",
+      "station_level": 2,
+      "ingredients": [
+        {
+          "id": "ancient_bone",
+          "count": 8
+        },
+        {
+          "id": "aether_silver_ingot",
+          "count": 16
+        },
+        {
+          "id": "aether_crystal",
+          "count": 4
+        },
+        {
+          "id": "fine_leather",
+          "count": 3
+        }
+      ],
+      "boss_keys_required": [
+        "colossus_heartstone"
+      ],
+      "craft_time_s": 1.0,
+      "desc": "Wide slab-forged greatsword restored from sunken viaduct armories.",
+      "max_quality": 4,
+      "upgrade_ingredients": [
+        {
+          "id": "aether_silver_ingot",
+          "count": 8
+        }
+      ]
+    },
+    {
+      "id": "craft_aether_greatsword",
+      "name": "Aether Greatsword",
+      "category": "weapon",
+      "output": "aether_greatsword",
+      "output_count": 1,
+      "station": "forge",
+      "station_level": 2,
+      "ingredients": [
+        {
+          "id": "gnarlwood",
+          "count": 4
+        },
+        {
+          "id": "aether_silver_ingot",
+          "count": 20
+        },
+        {
+          "id": "serpent_scale",
+          "count": 4
+        }
+      ],
+      "boss_keys_required": [
+        "colossus_heartstone"
+      ],
+      "craft_time_s": 1.0,
+      "desc": "Long sweeping two-hander whose silver weight cleaves multiple foes at once.",
+      "max_quality": 4,
+      "upgrade_ingredients": [
+        {
+          "id": "aether_silver_ingot",
+          "count": 10
+        }
+      ]
+    },
+    {
+      "id": "craft_sunsteel_blade",
+      "name": "Sunsteel Blade",
+      "category": "weapon",
+      "output": "sunsteel_blade",
+      "output_count": 1,
+      "station": "forge",
+      "station_level": 3,
+      "ingredients": [
+        {
+          "id": "acacia_wood",
+          "count": 3
+        },
+        {
+          "id": "sunsteel_ingot",
+          "count": 14
+        },
+        {
+          "id": "fine_cloth",
+          "count": 3
+        }
+      ],
+      "boss_keys_required": [
+        "sovereign_resin_core"
+      ],
+      "craft_time_s": 1.0,
+      "desc": "Gleaming golden saber drawn quickly for relentless combos and sharp parries.",
+      "max_quality": 4,
+      "upgrade_ingredients": [
+        {
+          "id": "sunsteel_ingot",
+          "count": 7
+        }
+      ]
+    },
+    {
+      "id": "craft_sunsteel_waraxe",
+      "name": "Sunsteel Waraxe",
+      "category": "weapon",
+      "output": "sunsteel_waraxe",
+      "output_count": 1,
+      "station": "forge",
+      "station_level": 3,
+      "ingredients": [
+        {
+          "id": "acacia_wood",
+          "count": 5
+        },
+        {
+          "id": "sunsteel_ingot",
+          "count": 16
+        },
+        {
+          "id": "pharaoh_dust",
+          "count": 6
+        }
+      ],
+      "boss_keys_required": [
+        "sovereign_resin_core"
+      ],
+      "craft_time_s": 1.0,
+      "desc": "Heavy radiant axe tuned to splinter colossus stone and gilded armor.",
+      "max_quality": 4,
+      "upgrade_ingredients": [
+        {
+          "id": "sunsteel_ingot",
+          "count": 8
+        }
+      ]
+    },
+    {
+      "id": "craft_obsidian_greatsword",
+      "name": "Obsidian Greatsword",
+      "category": "weapon",
+      "output": "obsidian_greatsword",
+      "output_count": 1,
+      "station": "forge",
+      "station_level": 3,
+      "ingredients": [
+        {
+          "id": "acacia_wood",
+          "count": 5
+        },
+        {
+          "id": "sunsteel_ingot",
+          "count": 14
+        },
+        {
+          "id": "obsidian_gold",
+          "count": 10
+        },
+        {
+          "id": "gilded_alloy",
+          "count": 4
+        }
+      ],
+      "boss_keys_required": [
+        "sovereign_resin_core"
+      ],
+      "craft_time_s": 1.0,
+      "desc": "Volcanic glass folded over sunsteel core; devastating cleave and poise break.",
+      "max_quality": 4,
+      "upgrade_ingredients": [
+        {
+          "id": "obsidian_gold",
+          "count": 5
+        },
+        {
+          "id": "sunsteel_ingot",
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "craft_khafre_edge",
+      "name": "Khafre's Edge",
+      "category": "weapon",
+      "output": "khafre_edge",
+      "output_count": 1,
+      "station": "artisan",
+      "station_level": 1,
+      "ingredients": [
+        {
+          "id": "gilded_alloy",
+          "count": 10
+        },
+        {
+          "id": "obsidian_gold",
+          "count": 8
+        },
+        {
+          "id": "golden_lotus",
+          "count": 4
+        },
+        {
+          "id": "pharaoh_dust",
+          "count": 10
+        }
+      ],
+      "boss_keys_required": [
+        "crown_of_khafre"
+      ],
+      "craft_time_s": 1.0,
+      "desc": "Peerless blade forged from the Sunless Colossus crown and gilded alloy. Pure steel perfection.",
+      "max_quality": 4,
+      "upgrade_ingredients": [
+        {
+          "id": "gilded_alloy",
+          "count": 4
+        },
+        {
+          "id": "obsidian_gold",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "craft_crude_bow",
+      "name": "Crude Bow",
+      "category": "bow",
+      "output": "crude_bow",
+      "output_count": 1,
+      "station": "workbench",
+      "station_level": 1,
+      "ingredients": [
+        {
+          "id": "wood",
+          "count": 8
+        },
+        {
+          "id": "fiber",
+          "count": 6
+        }
+      ],
+      "boss_keys_required": [],
+      "craft_time_s": 1.0,
+      "desc": "Bent hollow limb strung with braided root fiber. Short draw, honest aim.",
+      "max_quality": 4,
+      "upgrade_ingredients": [
+        {
+          "id": "wood",
+          "count": 4
+        },
+        {
+          "id": "fiber",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "id": "craft_gnarl_recurve_bow",
+      "name": "Gnarl Recurve Bow",
+      "category": "bow",
+      "output": "gnarl_recurve_bow",
+      "output_count": 1,
+      "station": "workbench",
+      "station_level": 2,
+      "ingredients": [
+        {
+          "id": "gnarlwood",
+          "count": 10
+        },
+        {
+          "id": "spore_silk",
+          "count": 6
+        },
+        {
+          "id": "fine_leather",
+          "count": 3
+        }
+      ],
+      "boss_keys_required": [
+        "colossus_heartstone"
+      ],
+      "craft_time_s": 1.0,
+      "desc": "Double-curved gnarlwood bow backed with spore silk for crisp flat volleys.",
+      "max_quality": 4,
+      "upgrade_ingredients": [
+        {
+          "id": "gnarlwood",
+          "count": 5
+        },
+        {
+          "id": "spore_silk",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "id": "craft_gale_sun_bow",
+      "name": "Gale-Sun Bow",
+      "category": "bow",
+      "output": "gale_sun_bow",
+      "output_count": 1,
+      "station": "artisan",
+      "station_level": 1,
+      "ingredients": [
+        {
+          "id": "acacia_wood",
+          "count": 10
+        },
+        {
+          "id": "sunsteel_ingot",
+          "count": 6
+        },
+        {
+          "id": "fine_cloth",
+          "count": 4
+        },
+        {
+          "id": "golden_lotus",
+          "count": 2
+        }
+      ],
+      "boss_keys_required": [
+        "sovereign_resin_core"
+      ],
+      "craft_time_s": 1.0,
+      "desc": "Sunsteel-inlaid acacia recurve that launches arrows across wide desert chasms.",
+      "max_quality": 4,
+      "upgrade_ingredients": [
+        {
+          "id": "sunsteel_ingot",
+          "count": 4
+        },
+        {
+          "id": "fine_cloth",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "craft_wood_arrow",
+      "name": "Wood Arrow",
+      "category": "ammo",
+      "output": "wood_arrow",
+      "output_count": 15,
+      "station": "hand",
+      "station_level": 0,
+      "ingredients": [
+        {
+          "id": "twigs",
+          "count": 4
+        },
+        {
+          "id": "fiber",
+          "count": 2
+        }
+      ],
+      "boss_keys_required": [],
+      "craft_time_s": 1.0,
+      "desc": "Fire-hardened twig shaft. Light, cheap, and better than throwing stones."
+    },
+    {
+      "id": "craft_flint_arrow",
+      "name": "Flint Arrow",
+      "category": "ammo",
+      "output": "flint_arrow",
+      "output_count": 20,
+      "station": "workbench",
+      "station_level": 1,
+      "ingredients": [
+        {
+          "id": "wood",
+          "count": 4
+        },
+        {
+          "id": "flint",
+          "count": 2
+        },
+        {
+          "id": "fiber",
+          "count": 2
+        }
+      ],
+      "boss_keys_required": [],
+      "craft_time_s": 1.0,
+      "desc": "Balanced shaft tipped with sharp river flint for hunting hollow game."
+    },
+    {
+      "id": "craft_chitin_arrow",
+      "name": "Chitin Arrow",
+      "category": "ammo",
+      "output": "chitin_arrow",
+      "output_count": 20,
+      "station": "workbench",
+      "station_level": 2,
+      "ingredients": [
+        {
+          "id": "gnarlwood",
+          "count": 4
+        },
+        {
+          "id": "chitin_shard",
+          "count": 3
+        },
+        {
+          "id": "luminous_spore",
+          "count": 2
+        }
+      ],
+      "boss_keys_required": [
+        "colossus_heartstone"
+      ],
+      "craft_time_s": 1.0,
+      "desc": "Serrated razor chitin tip that jars armored fungal beasts."
+    },
+    {
+      "id": "craft_aether_arrow",
+      "name": "Aether-Silver Arrow",
+      "category": "ammo",
+      "output": "aether_arrow",
+      "output_count": 20,
+      "station": "forge",
+      "station_level": 2,
+      "ingredients": [
+        {
+          "id": "gnarlwood",
+          "count": 4
+        },
+        {
+          "id": "aether_silver_ingot",
+          "count": 1
+        },
+        {
+          "id": "crystal_dust",
+          "count": 2
+        }
+      ],
+      "boss_keys_required": [
+        "colossus_heartstone"
+      ],
+      "craft_time_s": 1.0,
+      "desc": "Sleek silver-headed shaft that holds true through subterranean updrafts."
+    },
+    {
+      "id": "craft_sunsteel_arrow",
+      "name": "Sunsteel Arrow",
+      "category": "ammo",
+      "output": "sunsteel_arrow",
+      "output_count": 20,
+      "station": "forge",
+      "station_level": 3,
+      "ingredients": [
+        {
+          "id": "acacia_wood",
+          "count": 4
+        },
+        {
+          "id": "sunsteel_ingot",
+          "count": 1
+        },
+        {
+          "id": "crypt_wax",
+          "count": 1
+        }
+      ],
+      "boss_keys_required": [
+        "sovereign_resin_core"
+      ],
+      "craft_time_s": 1.0,
+      "desc": "Weighted golden broadhead capable of piercing thick sandstone plates."
+    },
+    {
+      "id": "craft_obsidian_arrow",
+      "name": "Obsidian Arrow",
+      "category": "ammo",
+      "output": "obsidian_arrow",
+      "output_count": 20,
+      "station": "forge",
+      "station_level": 3,
+      "ingredients": [
+        {
+          "id": "acacia_wood",
+          "count": 4
+        },
+        {
+          "id": "obsidian_gold",
+          "count": 2
+        },
+        {
+          "id": "pharaoh_dust",
+          "count": 2
+        }
+      ],
+      "boss_keys_required": [
+        "sovereign_resin_core"
+      ],
+      "craft_time_s": 1.0,
+      "desc": "Razor-flaked obsidian gold head built for felling colossi at range."
+    },
+    {
+      "id": "craft_wood_buckler",
+      "name": "Wood Buckler",
+      "category": "shield",
+      "output": "wood_buckler",
+      "output_count": 1,
+      "station": "workbench",
+      "station_level": 1,
+      "ingredients": [
+        {
+          "id": "wood",
+          "count": 6
+        },
+        {
+          "id": "boar_hide",
+          "count": 2
+        },
+        {
+          "id": "resin",
+          "count": 2
+        }
+      ],
+      "boss_keys_required": [],
+      "craft_time_s": 1.0,
+      "desc": "Compact strapped buckler rewarding crisp parry timing over raw blocking.",
+      "max_quality": 4,
+      "upgrade_ingredients": [
+        {
+          "id": "wood",
+          "count": 3
+        },
+        {
+          "id": "boar_hide",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "craft_copper_roundshield",
+      "name": "Copper Roundshield",
+      "category": "shield",
+      "output": "copper_roundshield",
+      "output_count": 1,
+      "station": "forge",
+      "station_level": 1,
+      "ingredients": [
+        {
+          "id": "wood",
+          "count": 6
+        },
+        {
+          "id": "copper_ingot",
+          "count": 8
+        },
+        {
+          "id": "boar_hide",
+          "count": 2
+        }
+      ],
+      "boss_keys_required": [
+        "colossus_heartstone"
+      ],
+      "craft_time_s": 1.0,
+      "desc": "Banded timber shield faced with beaten copper sheet.",
+      "max_quality": 4,
+      "upgrade_ingredients": [
+        {
+          "id": "copper_ingot",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "craft_aether_kite_shield",
+      "name": "Aether Kite Shield",
+      "category": "shield",
+      "output": "aether_kite_shield",
+      "output_count": 1,
+      "station": "forge",
+      "station_level": 2,
+      "ingredients": [
+        {
+          "id": "gnarlwood",
+          "count": 4
+        },
+        {
+          "id": "aether_silver_ingot",
+          "count": 10
+        },
+        {
+          "id": "fine_leather",
+          "count": 3
+        }
+      ],
+      "boss_keys_required": [
+        "colossus_heartstone"
+      ],
+      "craft_time_s": 1.0,
+      "desc": "Tapered silver-rimmed shield offering agile parries and reliable guard.",
+      "max_quality": 4,
+      "upgrade_ingredients": [
+        {
+          "id": "aether_silver_ingot",
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "craft_carapace_tower_shield",
+      "name": "Carapace Tower Shield",
+      "category": "shield",
+      "output": "carapace_tower_shield",
+      "output_count": 1,
+      "station": "forge",
+      "station_level": 2,
+      "ingredients": [
+        {
+          "id": "gnarlwood",
+          "count": 6
+        },
+        {
+          "id": "carapace",
+          "count": 12
+        },
+        {
+          "id": "serpent_scale",
+          "count": 4
+        },
+        {
+          "id": "aether_silver_ingot",
+          "count": 4
+        }
+      ],
+      "boss_keys_required": [
+        "colossus_heartstone"
+      ],
+      "craft_time_s": 1.0,
+      "desc": "Massive slab of layered beetle shell made to absorb heavy slams head-on.",
+      "max_quality": 4,
+      "upgrade_ingredients": [
+        {
+          "id": "carapace",
+          "count": 6
+        },
+        {
+          "id": "aether_silver_ingot",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "craft_sunsteel_aegis",
+      "name": "Sunsteel Aegis",
+      "category": "shield",
+      "output": "sunsteel_aegis",
+      "output_count": 1,
+      "station": "forge",
+      "station_level": 3,
+      "ingredients": [
+        {
+          "id": "acacia_wood",
+          "count": 4
+        },
+        {
+          "id": "sunsteel_ingot",
+          "count": 12
+        },
+        {
+          "id": "obsidian_gold",
+          "count": 4
+        },
+        {
+          "id": "fine_cloth",
+          "count": 2
+        }
+      ],
+      "boss_keys_required": [
+        "sovereign_resin_core"
+      ],
+      "craft_time_s": 1.0,
+      "desc": "Masterwork gilded shield uniting tower-grade guard with razor-sharp parry bounce.",
+      "max_quality": 4,
+      "upgrade_ingredients": [
+        {
+          "id": "sunsteel_ingot",
+          "count": 6
+        }
+      ]
+    },
+    {
+      "id": "craft_hide_hood",
+      "name": "Hide Hood",
+      "category": "armor_head",
+      "output": "hide_hood",
+      "output_count": 1,
+      "station": "workbench",
+      "station_level": 1,
+      "ingredients": [
+        {
+          "id": "boar_hide",
+          "count": 4
+        },
+        {
+          "id": "fiber",
+          "count": 3
+        }
+      ],
+      "boss_keys_required": [],
+      "craft_time_s": 1.0,
+      "desc": "Rough boar-hide cowl stitched against cavern drafts.",
+      "max_quality": 4,
+      "upgrade_ingredients": [
+        {
+          "id": "boar_hide",
+          "count": 2
+        },
+        {
+          "id": "fiber",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "craft_hide_tunic",
+      "name": "Hide Tunic",
+      "category": "armor_chest",
+      "output": "hide_tunic",
+      "output_count": 1,
+      "station": "workbench",
+      "station_level": 1,
+      "ingredients": [
+        {
+          "id": "boar_hide",
+          "count": 6
+        },
+        {
+          "id": "stag_hide",
+          "count": 2
+        },
+        {
+          "id": "fiber",
+          "count": 4
+        }
+      ],
+      "boss_keys_required": [],
+      "craft_time_s": 1.0,
+      "desc": "Layered hide jerkin that turns scratches and damp chill.",
+      "max_quality": 4,
+      "upgrade_ingredients": [
+        {
+          "id": "boar_hide",
+          "count": 3
+        },
+        {
+          "id": "stag_hide",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "craft_hide_leggings",
+      "name": "Hide Leggings",
+      "category": "armor_legs",
+      "output": "hide_leggings",
+      "output_count": 1,
+      "station": "workbench",
+      "station_level": 1,
+      "ingredients": [
+        {
+          "id": "boar_hide",
+          "count": 5
+        },
+        {
+          "id": "fiber",
+          "count": 3
+        }
+      ],
+      "boss_keys_required": [],
+      "craft_time_s": 1.0,
+      "desc": "Supple stitched greaves for scrambling over slick stone.",
+      "max_quality": 4,
+      "upgrade_ingredients": [
+        {
+          "id": "boar_hide",
+          "count": 3
+        },
+        {
+          "id": "fiber",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "craft_copper_helm",
+      "name": "Copper Helm",
+      "category": "armor_head",
+      "output": "copper_helm",
+      "output_count": 1,
+      "station": "forge",
+      "station_level": 1,
+      "ingredients": [
+        {
+          "id": "copper_ingot",
+          "count": 5
+        },
+        {
+          "id": "boar_hide",
+          "count": 2
+        }
+      ],
+      "boss_keys_required": [
+        "colossus_heartstone"
+      ],
+      "craft_time_s": 1.0,
+      "desc": "Riveted bronze-tinted dome helm forged to deflect glancing blows.",
+      "max_quality": 4,
+      "upgrade_ingredients": [
+        {
+          "id": "copper_ingot",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "id": "craft_copper_cuirass",
+      "name": "Copper Cuirass",
+      "category": "armor_chest",
+      "output": "copper_cuirass",
+      "output_count": 1,
+      "station": "forge",
+      "station_level": 1,
+      "ingredients": [
+        {
+          "id": "copper_ingot",
+          "count": 8
+        },
+        {
+          "id": "stag_hide",
+          "count": 2
+        }
+      ],
+      "boss_keys_required": [
+        "colossus_heartstone"
+      ],
+      "craft_time_s": 1.0,
+      "desc": "Overlapping copper plates lined with coarse hide padding.",
+      "max_quality": 4,
+      "upgrade_ingredients": [
+        {
+          "id": "copper_ingot",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "craft_copper_greaves",
+      "name": "Copper Greaves",
+      "category": "armor_legs",
+      "output": "copper_greaves",
+      "output_count": 1,
+      "station": "forge",
+      "station_level": 1,
+      "ingredients": [
+        {
+          "id": "copper_ingot",
+          "count": 6
+        },
+        {
+          "id": "boar_hide",
+          "count": 2
+        }
+      ],
+      "boss_keys_required": [
+        "colossus_heartstone"
+      ],
+      "craft_time_s": 1.0,
+      "desc": "Shinned metal plates buckled tightly around boots and knees.",
+      "max_quality": 4,
+      "upgrade_ingredients": [
+        {
+          "id": "copper_ingot",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "id": "craft_fungal_hood",
+      "name": "Fungal Cap Hood",
+      "category": "armor_head",
+      "output": "fungal_hood",
+      "output_count": 1,
+      "station": "workbench",
+      "station_level": 2,
+      "ingredients": [
+        {
+          "id": "jade_cap",
+          "count": 4
+        },
+        {
+          "id": "spore_silk",
+          "count": 4
+        },
+        {
+          "id": "fine_leather",
+          "count": 2
+        }
+      ],
+      "boss_keys_required": [
+        "colossus_heartstone"
+      ],
+      "craft_time_s": 1.0,
+      "desc": "Breathable jade-cap cowl that filters drifting cave spores.",
+      "max_quality": 4,
+      "upgrade_ingredients": [
+        {
+          "id": "spore_silk",
+          "count": 2
+        },
+        {
+          "id": "jade_cap",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "craft_fungal_mantle",
+      "name": "Fungal Cap Mantle",
+      "category": "armor_chest",
+      "output": "fungal_mantle",
+      "output_count": 1,
+      "station": "workbench",
+      "station_level": 2,
+      "ingredients": [
+        {
+          "id": "carapace",
+          "count": 4
+        },
+        {
+          "id": "spore_silk",
+          "count": 6
+        },
+        {
+          "id": "fine_leather",
+          "count": 3
+        }
+      ],
+      "boss_keys_required": [
+        "colossus_heartstone"
+      ],
+      "craft_time_s": 1.0,
+      "desc": "Supple spore-silk coat offering brisk footing in misty canyons.",
+      "max_quality": 4,
+      "upgrade_ingredients": [
+        {
+          "id": "spore_silk",
+          "count": 3
+        },
+        {
+          "id": "carapace",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "craft_fungal_leggings",
+      "name": "Fungal Cap Leggings",
+      "category": "armor_legs",
+      "output": "fungal_leggings",
+      "output_count": 1,
+      "station": "workbench",
+      "station_level": 2,
+      "ingredients": [
+        {
+          "id": "luminous_spore",
+          "count": 8
+        },
+        {
+          "id": "spore_silk",
+          "count": 5
+        },
+        {
+          "id": "fine_leather",
+          "count": 2
+        }
+      ],
+      "boss_keys_required": [
+        "colossus_heartstone"
+      ],
+      "craft_time_s": 1.0,
+      "desc": "Lightweight woven legwraps sealed with hardened amber.",
+      "max_quality": 4,
+      "upgrade_ingredients": [
+        {
+          "id": "spore_silk",
+          "count": 2
+        },
+        {
+          "id": "luminous_spore",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "craft_aether_helm",
+      "name": "Aether-Silver Helm",
+      "category": "armor_head",
+      "output": "aether_helm",
+      "output_count": 1,
+      "station": "forge",
+      "station_level": 2,
+      "ingredients": [
+        {
+          "id": "aether_silver_ingot",
+          "count": 8
+        },
+        {
+          "id": "fine_leather",
+          "count": 2
+        },
+        {
+          "id": "serpent_scale",
+          "count": 2
+        }
+      ],
+      "boss_keys_required": [
+        "colossus_heartstone"
+      ],
+      "craft_time_s": 1.0,
+      "desc": "Crested silver faceplate radiating quiet frostward stillness.",
+      "max_quality": 4,
+      "upgrade_ingredients": [
+        {
+          "id": "aether_silver_ingot",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "craft_aether_cuirass",
+      "name": "Aether-Silver Cuirass",
+      "category": "armor_chest",
+      "output": "aether_cuirass",
+      "output_count": 1,
+      "station": "forge",
+      "station_level": 2,
+      "ingredients": [
+        {
+          "id": "aether_silver_ingot",
+          "count": 12
+        },
+        {
+          "id": "fine_leather",
+          "count": 4
+        },
+        {
+          "id": "carapace",
+          "count": 3
+        }
+      ],
+      "boss_keys_required": [
+        "colossus_heartstone"
+      ],
+      "craft_time_s": 1.0,
+      "desc": "Thick hammered breastplate built to endure colossal slams.",
+      "max_quality": 4,
+      "upgrade_ingredients": [
+        {
+          "id": "aether_silver_ingot",
+          "count": 6
+        }
+      ]
+    },
+    {
+      "id": "craft_aether_greaves",
+      "name": "Aether-Silver Greaves",
+      "category": "armor_legs",
+      "output": "aether_greaves",
+      "output_count": 1,
+      "station": "forge",
+      "station_level": 2,
+      "ingredients": [
+        {
+          "id": "aether_silver_ingot",
+          "count": 10
+        },
+        {
+          "id": "fine_leather",
+          "count": 3
+        }
+      ],
+      "boss_keys_required": [
+        "colossus_heartstone"
+      ],
+      "craft_time_s": 1.0,
+      "desc": "Solid plated tassets strapped over cured leather straps.",
+      "max_quality": 4,
+      "upgrade_ingredients": [
+        {
+          "id": "aether_silver_ingot",
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "craft_crypt_cowl",
+      "name": "Crypt-Linen Cowl",
+      "category": "armor_head",
+      "output": "crypt_cowl",
+      "output_count": 1,
+      "station": "artisan",
+      "station_level": 1,
+      "ingredients": [
+        {
+          "id": "fine_cloth",
+          "count": 5
+        },
+        {
+          "id": "pharaoh_dust",
+          "count": 4
+        },
+        {
+          "id": "crypt_wax",
+          "count": 2
+        }
+      ],
+      "boss_keys_required": [
+        "sovereign_resin_core"
+      ],
+      "craft_time_s": 1.0,
+      "desc": "Layered sandstone-dyed hood shielding against searing dry vents.",
+      "max_quality": 4,
+      "upgrade_ingredients": [
+        {
+          "id": "fine_cloth",
+          "count": 3
+        },
+        {
+          "id": "pharaoh_dust",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "craft_crypt_wrappings",
+      "name": "Crypt-Linen Coat",
+      "category": "armor_chest",
+      "output": "crypt_wrappings",
+      "output_count": 1,
+      "station": "artisan",
+      "station_level": 1,
+      "ingredients": [
+        {
+          "id": "fine_cloth",
+          "count": 8
+        },
+        {
+          "id": "sunsteel_ingot",
+          "count": 4
+        },
+        {
+          "id": "pharaoh_dust",
+          "count": 6
+        }
+      ],
+      "boss_keys_required": [
+        "sovereign_resin_core"
+      ],
+      "craft_time_s": 1.0,
+      "desc": "Tight gilded wraps reinforcing agility through deep ruins.",
+      "max_quality": 4,
+      "upgrade_ingredients": [
+        {
+          "id": "fine_cloth",
+          "count": 4
+        },
+        {
+          "id": "sunsteel_ingot",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "craft_crypt_trousers",
+      "name": "Crypt-Linen Trousers",
+      "category": "armor_legs",
+      "output": "crypt_trousers",
+      "output_count": 1,
+      "station": "artisan",
+      "station_level": 1,
+      "ingredients": [
+        {
+          "id": "fine_cloth",
+          "count": 6
+        },
+        {
+          "id": "fine_leather",
+          "count": 3
+        },
+        {
+          "id": "crypt_wax",
+          "count": 2
+        }
+      ],
+      "boss_keys_required": [
+        "sovereign_resin_core"
+      ],
+      "craft_time_s": 1.0,
+      "desc": "Light reinforced trousers braided with saffron-dusted silk.",
+      "max_quality": 4,
+      "upgrade_ingredients": [
+        {
+          "id": "fine_cloth",
+          "count": 3
+        },
+        {
+          "id": "fine_leather",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "craft_sunsteel_helm",
+      "name": "Sunsteel Helm",
+      "category": "armor_head",
+      "output": "sunsteel_helm",
+      "output_count": 1,
+      "station": "forge",
+      "station_level": 3,
+      "ingredients": [
+        {
+          "id": "sunsteel_ingot",
+          "count": 10
+        },
+        {
+          "id": "obsidian_gold",
+          "count": 3
+        },
+        {
+          "id": "fine_cloth",
+          "count": 2
+        }
+      ],
+      "boss_keys_required": [
+        "sovereign_resin_core"
+      ],
+      "craft_time_s": 1.0,
+      "desc": "Radiant gilded helm forged to stare down the Sunless Colossus.",
+      "max_quality": 4,
+      "upgrade_ingredients": [
+        {
+          "id": "sunsteel_ingot",
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "craft_sunsteel_cuirass",
+      "name": "Sunsteel Cuirass",
+      "category": "armor_chest",
+      "output": "sunsteel_cuirass",
+      "output_count": 1,
+      "station": "forge",
+      "station_level": 3,
+      "ingredients": [
+        {
+          "id": "sunsteel_ingot",
+          "count": 16
+        },
+        {
+          "id": "obsidian_gold",
+          "count": 6
+        },
+        {
+          "id": "fine_cloth",
+          "count": 4
+        }
+      ],
+      "boss_keys_required": [
+        "sovereign_resin_core"
+      ],
+      "craft_time_s": 1.0,
+      "desc": "Masterwork gilded plate layered over obsidian-backed mail.",
+      "max_quality": 4,
+      "upgrade_ingredients": [
+        {
+          "id": "sunsteel_ingot",
+          "count": 8
+        }
+      ]
+    },
+    {
+      "id": "craft_sunsteel_greaves",
+      "name": "Sunsteel Greaves",
+      "category": "armor_legs",
+      "output": "sunsteel_greaves",
+      "output_count": 1,
+      "station": "forge",
+      "station_level": 3,
+      "ingredients": [
+        {
+          "id": "sunsteel_ingot",
+          "count": 12
+        },
+        {
+          "id": "obsidian_gold",
+          "count": 4
+        },
+        {
+          "id": "fine_cloth",
+          "count": 2
+        }
+      ],
+      "boss_keys_required": [
+        "sovereign_resin_core"
+      ],
+      "craft_time_s": 1.0,
+      "desc": "Balanced golden legplates allowing firm footing on shifting stone.",
+      "max_quality": 4,
+      "upgrade_ingredients": [
+        {
+          "id": "sunsteel_ingot",
+          "count": 6
+        }
+      ]
+    },
+    {
+      "id": "craft_glider_t1",
+      "name": "Hide Wing Glider",
+      "category": "glider",
+      "output": "glider_t1",
+      "output_count": 1,
+      "station": "workbench",
+      "station_level": 1,
+      "ingredients": [
+        {
+          "id": "wood",
+          "count": 8
+        },
+        {
+          "id": "stag_hide",
+          "count": 4
+        },
+        {
+          "id": "fiber",
+          "count": 6
+        },
+        {
+          "id": "resin",
+          "count": 2
+        }
+      ],
+      "boss_keys_required": [],
+      "craft_time_s": 1.0,
+      "desc": "Stretched stag hide over lashed timber struts. Opens safe descents off high ledges.",
+      "max_quality": 4,
+      "upgrade_ingredients": [
+        {
+          "id": "stag_hide",
+          "count": 2
+        },
+        {
+          "id": "wood",
+          "count": 3
+        },
+        {
+          "id": "fiber",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "id": "craft_glider_t2",
+      "name": "Spore Membrane Glider",
+      "category": "glider",
+      "output": "glider_t2",
+      "output_count": 1,
+      "station": "workbench",
+      "station_level": 2,
+      "ingredients": [
+        {
+          "id": "gnarlwood",
+          "count": 8
+        },
+        {
+          "id": "spore_membrane",
+          "count": 4
+        },
+        {
+          "id": "spore_silk",
+          "count": 4
+        },
+        {
+          "id": "amber_resin",
+          "count": 3
+        }
+      ],
+      "boss_keys_required": [
+        "colossus_heartstone"
+      ],
+      "craft_time_s": 1.0,
+      "desc": "Translucent fungal wings braced on gnarlwood. Catches updrafts effortlessly across wide basins.",
+      "max_quality": 4,
+      "upgrade_ingredients": [
+        {
+          "id": "spore_membrane",
+          "count": 2
+        },
+        {
+          "id": "spore_silk",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "craft_glider_t3",
+      "name": "Gilded Sunwing Glider",
+      "category": "glider",
+      "output": "glider_t3",
+      "output_count": 1,
+      "station": "artisan",
+      "station_level": 1,
+      "ingredients": [
+        {
+          "id": "acacia_wood",
+          "count": 8
+        },
+        {
+          "id": "fine_cloth",
+          "count": 6
+        },
+        {
+          "id": "sunsteel_ingot",
+          "count": 6
+        },
+        {
+          "id": "golden_lotus",
+          "count": 2
+        }
+      ],
+      "boss_keys_required": [
+        "sovereign_resin_core"
+      ],
+      "craft_time_s": 1.0,
+      "desc": "Feather-light gilded cloth framed in sunsteel. Crosses entire canyons with minimal sink.",
+      "max_quality": 4,
+      "upgrade_ingredients": [
+        {
+          "id": "fine_cloth",
+          "count": 3
+        },
+        {
+          "id": "sunsteel_ingot",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "id": "craft_hip_lantern_t1",
+      "name": "Amber Hip Lantern",
+      "category": "lantern",
+      "output": "hip_lantern_t1",
+      "output_count": 1,
+      "station": "workbench",
+      "station_level": 1,
+      "ingredients": [
+        {
+          "id": "wood",
+          "count": 2
+        },
+        {
+          "id": "resin",
+          "count": 5
+        },
+        {
+          "id": "flint",
+          "count": 2
+        },
+        {
+          "id": "monster_fang",
+          "count": 1
+        }
+      ],
+      "boss_keys_required": [],
+      "craft_time_s": 1.0,
+      "desc": "Brass-bound resin cage clipped at the belt, leaving both hands free for blade and shield.",
+      "max_quality": 4,
+      "upgrade_ingredients": [
+        {
+          "id": "resin",
+          "count": 3
+        },
+        {
+          "id": "crystal_dust",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "craft_hip_lantern_t2",
+      "name": "Jade Biolume Lantern",
+      "category": "lantern",
+      "output": "hip_lantern_t2",
+      "output_count": 1,
+      "station": "workbench",
+      "station_level": 2,
+      "ingredients": [
+        {
+          "id": "aether_silver_ingot",
+          "count": 3
+        },
+        {
+          "id": "aether_crystal",
+          "count": 3
+        },
+        {
+          "id": "luminous_spore",
+          "count": 6
+        },
+        {
+          "id": "amber_resin",
+          "count": 2
+        }
+      ],
+      "boss_keys_required": [
+        "colossus_heartstone"
+      ],
+      "craft_time_s": 1.0,
+      "desc": "Sealed crystal globe pulsing with steady jade spore light deep into damp fog.",
+      "max_quality": 4,
+      "upgrade_ingredients": [
+        {
+          "id": "aether_crystal",
+          "count": 2
+        },
+        {
+          "id": "luminous_spore",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "craft_hip_lantern_t3",
+      "name": "Sunsteel Beacon",
+      "category": "lantern",
+      "output": "hip_lantern_t3",
+      "output_count": 1,
+      "station": "artisan",
+      "station_level": 1,
+      "ingredients": [
+        {
+          "id": "sunsteel_ingot",
+          "count": 4
+        },
+        {
+          "id": "aether_crystal",
+          "count": 4
+        },
+        {
+          "id": "golden_lotus",
+          "count": 2
+        },
+        {
+          "id": "crypt_wax",
+          "count": 4
+        }
+      ],
+      "boss_keys_required": [
+        "sovereign_resin_core"
+      ],
+      "craft_time_s": 1.0,
+      "desc": "Brilliant sunsteel prism illuminating distant mesas and crypt arches like noon under earth.",
+      "max_quality": 4,
+      "upgrade_ingredients": [
+        {
+          "id": "sunsteel_ingot",
+          "count": 2
+        },
+        {
+          "id": "aether_crystal",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "craft_charred_shroom",
+      "name": "Charred Shroom",
+      "category": "food",
+      "output": "charred_shroom",
+      "output_count": 1,
+      "station": "campfire",
+      "station_level": 1,
+      "ingredients": [
+        {
+          "id": "cave_shroom",
+          "count": 1
+        }
+      ],
+      "boss_keys_required": [],
+      "craft_time_s": 3.0,
+      "desc": "Blistered cave cap toasted over embers for firmer warmth."
+    },
+    {
+      "id": "craft_roasted_meat",
+      "name": "Roasted Meat",
+      "category": "food",
+      "output": "roasted_meat",
+      "output_count": 1,
+      "station": "cooking_spit",
+      "station_level": 1,
+      "ingredients": [
+        {
+          "id": "raw_meat",
+          "count": 1
+        }
+      ],
+      "boss_keys_required": [],
+      "craft_time_s": 5.0,
+      "desc": "Juicy beast cut seared crisp on a camp spit."
+    },
+    {
+      "id": "craft_cooked_stag",
+      "name": "Cooked Stag Steak",
+      "category": "food",
+      "output": "cooked_stag",
+      "output_count": 1,
+      "station": "cooking_spit",
+      "station_level": 1,
+      "ingredients": [
+        {
+          "id": "stag_meat",
+          "count": 1
+        }
+      ],
+      "boss_keys_required": [],
+      "craft_time_s": 6.0,
+      "desc": "Savory haunch packed with lasting vigor for boss hunts."
+    },
+    {
+      "id": "craft_boar_jerky",
+      "name": "Boar Jerky",
+      "category": "food",
+      "output": "boar_jerky",
+      "output_count": 2,
+      "station": "cooking_spit",
+      "station_level": 1,
+      "ingredients": [
+        {
+          "id": "raw_meat",
+          "count": 1
+        },
+        {
+          "id": "raw_honey",
+          "count": 1
+        }
+      ],
+      "boss_keys_required": [],
+      "craft_time_s": 4.0,
+      "desc": "Salted dried strips that keep adventurers moving through long hauls."
+    },
+    {
+      "id": "craft_honey_cap",
+      "name": "Honey Cap",
+      "category": "food",
+      "output": "honey_cap",
+      "output_count": 1,
+      "station": "campfire",
+      "station_level": 1,
+      "ingredients": [
+        {
+          "id": "cave_shroom",
+          "count": 2
+        },
+        {
+          "id": "raw_honey",
+          "count": 2
+        }
+      ],
+      "boss_keys_required": [],
+      "craft_time_s": 3.5,
+      "desc": "Sweet wild honey glazed over sliced cave caps."
+    },
+    {
+      "id": "craft_moss_soup",
+      "name": "Warm Moss Soup",
+      "category": "food",
+      "output": "moss_soup",
+      "output_count": 2,
+      "station": "cooking_spit",
+      "station_level": 1,
+      "ingredients": [
+        {
+          "id": "hollow_moss",
+          "count": 3
+        },
+        {
+          "id": "wild_berries",
+          "count": 2
+        },
+        {
+          "id": "cave_shroom",
+          "count": 1
+        }
+      ],
+      "boss_keys_required": [],
+      "craft_time_s": 4.0,
+      "desc": "Steaming broth brewed from luminous moss and roots."
+    },
+    {
+      "id": "craft_jade_stew",
+      "name": "Jade Cap Stew",
+      "category": "food",
+      "output": "jade_stew",
+      "output_count": 2,
+      "station": "cooking_spit",
+      "station_level": 1,
+      "ingredients": [
+        {
+          "id": "jade_cap",
+          "count": 3
+        },
+        {
+          "id": "stag_meat",
+          "count": 1
+        },
+        {
+          "id": "raw_honey",
+          "count": 1
+        }
+      ],
+      "boss_keys_required": [],
+      "craft_time_s": 5.0,
+      "desc": "Thick emerald stew fortifying bone and sinew against heavy slams."
+    },
+    {
+      "id": "craft_fungal_skewer",
+      "name": "Fungal Skewer",
+      "category": "food",
+      "output": "fungal_skewer",
+      "output_count": 2,
+      "station": "cooking_spit",
+      "station_level": 1,
+      "ingredients": [
+        {
+          "id": "rose_cap",
+          "count": 2
+        },
+        {
+          "id": "jade_cap",
+          "count": 2
+        },
+        {
+          "id": "raw_meat",
+          "count": 1
+        }
+      ],
+      "boss_keys_required": [],
+      "craft_time_s": 4.5,
+      "desc": "Alternating rose cap, jade cap, and seared meat over coals."
+    },
+    {
+      "id": "craft_serpent_steak",
+      "name": "Serpent Steak",
+      "category": "food",
+      "output": "serpent_steak",
+      "output_count": 1,
+      "station": "cooking_spit",
+      "station_level": 1,
+      "ingredients": [
+        {
+          "id": "raw_serpent_meat",
+          "count": 1
+        }
+      ],
+      "boss_keys_required": [],
+      "craft_time_s": 7.0,
+      "desc": "Rich seared fillet cut from caustic lake serpents."
+    },
+    {
+      "id": "craft_rose_elixir",
+      "name": "Rose Cap Elixir",
+      "category": "food",
+      "output": "rose_elixir",
+      "output_count": 2,
+      "station": "cooking_spit",
+      "station_level": 1,
+      "ingredients": [
+        {
+          "id": "rose_cap",
+          "count": 3
+        },
+        {
+          "id": "luminous_spore",
+          "count": 2
+        },
+        {
+          "id": "raw_honey",
+          "count": 2
+        }
+      ],
+      "boss_keys_required": [],
+      "craft_time_s": 5.0,
+      "desc": "Bright floral infusion sustaining relentless dodges and glides."
+    },
+    {
+      "id": "craft_crypt_bread",
+      "name": "Crypt Bread",
+      "category": "food",
+      "output": "crypt_bread",
+      "output_count": 2,
+      "station": "cooking_spit",
+      "station_level": 1,
+      "ingredients": [
+        {
+          "id": "gilded_grain",
+          "count": 4
+        },
+        {
+          "id": "crypt_wax",
+          "count": 1
+        }
+      ],
+      "boss_keys_required": [
+        "sovereign_resin_core"
+      ],
+      "craft_time_s": 5.5,
+      "desc": "Dense spiced flatbread baked from heirloom tomb grain."
+    },
+    {
+      "id": "craft_roasted_lotus",
+      "name": "Roasted Lotus",
+      "category": "food",
+      "output": "roasted_lotus",
+      "output_count": 2,
+      "station": "cooking_spit",
+      "station_level": 1,
+      "ingredients": [
+        {
+          "id": "golden_lotus",
+          "count": 1
+        },
+        {
+          "id": "raw_honey",
+          "count": 2
+        }
+      ],
+      "boss_keys_required": [
+        "sovereign_resin_core"
+      ],
+      "craft_time_s": 5.0,
+      "desc": "Caramelized golden petals imparting deep endurance."
+    },
+    {
+      "id": "craft_gilded_feast",
+      "name": "Gilded Feast",
+      "category": "food",
+      "output": "gilded_feast",
+      "output_count": 2,
+      "station": "artisan",
+      "station_level": 1,
+      "ingredients": [
+        {
+          "id": "raw_serpent_meat",
+          "count": 1
+        },
+        {
+          "id": "golden_lotus",
+          "count": 1
+        },
+        {
+          "id": "gilded_grain",
+          "count": 3
+        },
+        {
+          "id": "jade_cap",
+          "count": 2
+        }
+      ],
+      "boss_keys_required": [
+        "sovereign_resin_core"
+      ],
+      "craft_time_s": 6.5,
+      "desc": "Banquet platter of serpent, lotus, and spiced bread fit for champions."
+    },
+    {
+      "id": "craft_golden_nectar",
+      "name": "Golden Nectar",
+      "category": "food",
+      "output": "golden_nectar",
+      "output_count": 2,
+      "station": "artisan",
+      "station_level": 1,
+      "ingredients": [
+        {
+          "id": "golden_lotus",
+          "count": 2
+        },
+        {
+          "id": "raw_honey",
+          "count": 3
+        },
+        {
+          "id": "rose_cap",
+          "count": 2
+        }
+      ],
+      "boss_keys_required": [
+        "sovereign_resin_core"
+      ],
+      "craft_time_s": 6.0,
+      "desc": "Clarified lotus-honey draught prized on long expeditions."
+    },
+    {
+      "id": "craft_healing_poultice",
+      "name": "Healing Poultice",
+      "category": "consumable",
+      "output": "healing_poultice",
+      "output_count": 2,
+      "station": "workbench",
+      "station_level": 1,
+      "ingredients": [
+        {
+          "id": "hollow_moss",
+          "count": 3
+        },
+        {
+          "id": "fiber",
+          "count": 2
+        },
+        {
+          "id": "wild_berries",
+          "count": 2
+        }
+      ],
+      "boss_keys_required": [],
+      "craft_time_s": 1.0,
+      "desc": "Moss-wrapped bandage restoring health steadily over a few seconds."
+    },
+    {
+      "id": "craft_stamina_tonic",
+      "name": "Stamina Tonic",
+      "category": "consumable",
+      "output": "stamina_tonic",
+      "output_count": 2,
+      "station": "workbench",
+      "station_level": 1,
+      "ingredients": [
+        {
+          "id": "raw_honey",
+          "count": 2
+        },
+        {
+          "id": "wild_berries",
+          "count": 3
+        },
+        {
+          "id": "resin",
+          "count": 1
+        }
+      ],
+      "boss_keys_required": [],
+      "craft_time_s": 1.0,
+      "desc": "Sharp resin-honey draft that speeds stamina recovery for one minute."
+    },
+    {
+      "id": "craft_spore_salve",
+      "name": "Spore Salve",
+      "category": "consumable",
+      "output": "spore_salve",
+      "output_count": 2,
+      "station": "workbench",
+      "station_level": 2,
+      "ingredients": [
+        {
+          "id": "jade_cap",
+          "count": 2
+        },
+        {
+          "id": "amber_resin",
+          "count": 1
+        },
+        {
+          "id": "hollow_moss",
+          "count": 2
+        }
+      ],
+      "boss_keys_required": [
+        "colossus_heartstone"
+      ],
+      "craft_time_s": 1.0,
+      "desc": "Thick jade balm reducing airborne spore irritation for five minutes."
+    },
+    {
+      "id": "craft_frost_balm",
+      "name": "Warming Balm",
+      "category": "consumable",
+      "output": "frost_balm",
+      "output_count": 2,
+      "station": "workbench",
+      "station_level": 2,
+      "ingredients": [
+        {
+          "id": "amber_resin",
+          "count": 2
+        },
+        {
+          "id": "resin",
+          "count": 3
+        },
+        {
+          "id": "raw_honey",
+          "count": 1
+        }
+      ],
+      "boss_keys_required": [
+        "colossus_heartstone"
+      ],
+      "craft_time_s": 1.0,
+      "desc": "Amber-spiced oil warding off deep cavern chill for five minutes."
+    },
+    {
+      "id": "craft_heat_draught",
+      "name": "Cooling Draught",
+      "category": "consumable",
+      "output": "heat_draught",
+      "output_count": 2,
+      "station": "artisan",
+      "station_level": 1,
+      "ingredients": [
+        {
+          "id": "golden_lotus",
+          "count": 1
+        },
+        {
+          "id": "rose_cap",
+          "count": 2
+        },
+        {
+          "id": "crystal_dust",
+          "count": 2
+        }
+      ],
+      "boss_keys_required": [
+        "sovereign_resin_core"
+      ],
+      "craft_time_s": 1.0,
+      "desc": "Lotus-steeped tonic protecting against scorching dry vents for five minutes."
+    },
+    {
+      "id": "craft_greater_poultice",
+      "name": "Gilded Poultice",
+      "category": "consumable",
+      "output": "greater_poultice",
+      "output_count": 2,
+      "station": "artisan",
+      "station_level": 1,
+      "ingredients": [
+        {
+          "id": "fine_cloth",
+          "count": 1
+        },
+        {
+          "id": "golden_lotus",
+          "count": 1
+        },
+        {
+          "id": "hollow_moss",
+          "count": 4
+        }
+      ],
+      "boss_keys_required": [
+        "sovereign_resin_core"
+      ],
+      "craft_time_s": 1.0,
+      "desc": "Fine linen wrap dressed in lotus salve for rapid recovery mid-hunt."
+    },
+    {
+      "id": "build_wood_floor",
+      "name": "Wood Floor",
+      "category": "build",
+      "piece_id": "wood_floor",
+      "build_group": "wood",
+      "output": "",
+      "output_count": 1,
+      "station": "hand",
+      "station_level": 0,
+      "build_requires_hammer": true,
+      "ingredients": [
+        {
+          "id": "wood",
+          "count": 2
+        }
+      ],
+      "boss_keys_required": [],
+      "craft_time_s": 0.0,
+      "icon_color": "#8D6843",
+      "desc": "2x2 m planked timber floor tile that snaps cleanly along edges."
+    },
+    {
+      "id": "build_wood_wall",
+      "name": "Wood Wall",
+      "category": "build",
+      "piece_id": "wood_wall",
+      "build_group": "wood",
+      "output": "",
+      "output_count": 1,
+      "station": "hand",
+      "station_level": 0,
+      "build_requires_hammer": true,
+      "ingredients": [
+        {
+          "id": "wood",
+          "count": 2
+        }
+      ],
+      "boss_keys_required": [],
+      "craft_time_s": 0.0,
+      "icon_color": "#825F3C",
+      "desc": "Full-height plank wall panel framing shelter against cave drafts."
+    },
+    {
+      "id": "build_wood_half_wall",
+      "name": "Wood Half Wall",
+      "category": "build",
+      "piece_id": "wood_half_wall",
+      "build_group": "wood",
+      "output": "",
+      "output_count": 1,
+      "station": "hand",
+      "station_level": 0,
+      "build_requires_hammer": true,
+      "ingredients": [
+        {
+          "id": "wood",
+          "count": 1
+        }
+      ],
+      "boss_keys_required": [],
+      "craft_time_s": 0.0,
+      "icon_color": "#8C6843",
+      "desc": "Low railing or parapet wall for cliffside decks and lofts."
+    },
+    {
+      "id": "build_wood_window_wall",
+      "name": "Wood Window Wall",
+      "category": "build",
+      "piece_id": "wood_window_wall",
+      "build_group": "wood",
+      "output": "",
+      "output_count": 1,
+      "station": "hand",
+      "station_level": 0,
+      "build_requires_hammer": true,
+      "ingredients": [
+        {
+          "id": "wood",
+          "count": 2
+        }
+      ],
+      "boss_keys_required": [],
+      "craft_time_s": 0.0,
+      "icon_color": "#7E5D3B",
+      "desc": "Framed wall opening for lantern light and bow sightlines."
+    },
+    {
+      "id": "build_wood_door",
+      "name": "Wood Door",
+      "category": "build",
+      "piece_id": "wood_door",
+      "build_group": "wood",
+      "output": "",
+      "output_count": 1,
+      "station": "hand",
+      "station_level": 0,
+      "build_requires_hammer": true,
+      "ingredients": [
+        {
+          "id": "wood",
+          "count": 4
+        },
+        {
+          "id": "boar_hide",
+          "count": 1
+        }
+      ],
+      "boss_keys_required": [],
+      "craft_time_s": 0.0,
+      "icon_color": "#6D4C2F",
+      "desc": "Hinged plank door frame providing safe camp entry."
+    },
+    {
+      "id": "build_wood_pillar",
+      "name": "Wood Pillar",
+      "category": "build",
+      "piece_id": "wood_pillar",
+      "build_group": "wood",
+      "output": "",
+      "output_count": 1,
+      "station": "hand",
+      "station_level": 0,
+      "build_requires_hammer": true,
+      "ingredients": [
+        {
+          "id": "wood",
+          "count": 2
+        }
+      ],
+      "boss_keys_required": [],
+      "craft_time_s": 0.0,
+      "icon_color": "#6E4F32",
+      "desc": "Vertical support post carrying roof weight high off the ground."
+    },
+    {
+      "id": "build_wood_beam",
+      "name": "Wood Beam",
+      "category": "build",
+      "piece_id": "wood_beam",
+      "build_group": "wood",
+      "output": "",
+      "output_count": 1,
+      "station": "hand",
+      "station_level": 0,
+      "build_requires_hammer": true,
+      "ingredients": [
+        {
+          "id": "wood",
+          "count": 2
+        }
+      ],
+      "boss_keys_required": [],
+      "craft_time_s": 0.0,
+      "icon_color": "#785738",
+      "desc": "Horizontal tie beam spanning between posts and walls."
+    },
+    {
+      "id": "build_wood_stair",
+      "name": "Wood Stair",
+      "category": "build",
+      "piece_id": "wood_stair",
+      "build_group": "wood",
+      "output": "",
+      "output_count": 1,
+      "station": "hand",
+      "station_level": 0,
+      "build_requires_hammer": true,
+      "ingredients": [
+        {
+          "id": "wood",
+          "count": 2
+        }
+      ],
+      "boss_keys_required": [],
+      "craft_time_s": 0.0,
+      "icon_color": "#8A6641",
+      "desc": "Sturdy angled stair run linking split-level timber floors."
+    },
+    {
+      "id": "build_wood_roof_26",
+      "name": "Wood Roof 26\u00b0",
+      "category": "build",
+      "piece_id": "wood_roof_26",
+      "build_group": "wood",
+      "output": "",
+      "output_count": 1,
+      "station": "hand",
+      "station_level": 0,
+      "build_requires_hammer": true,
+      "ingredients": [
+        {
+          "id": "wood",
+          "count": 2
+        }
+      ],
+      "boss_keys_required": [],
+      "craft_time_s": 0.0,
+      "icon_color": "#755233",
+      "desc": "Low-pitched shingled roof panel keeping rain-drip and drafts out."
+    },
+    {
+      "id": "build_wood_roof_45",
+      "name": "Wood Roof 45\u00b0",
+      "category": "build",
+      "piece_id": "wood_roof_45",
+      "build_group": "wood",
+      "output": "",
+      "output_count": 1,
+      "station": "hand",
+      "station_level": 0,
+      "build_requires_hammer": true,
+      "ingredients": [
+        {
+          "id": "wood",
+          "count": 2
+        }
+      ],
+      "boss_keys_required": [],
+      "craft_time_s": 0.0,
+      "icon_color": "#6B4A2D",
+      "desc": "Steep gabled roof panel for tall cavern halls."
+    },
+    {
+      "id": "build_wood_ridge",
+      "name": "Wood Roof Ridge",
+      "category": "build",
+      "piece_id": "wood_ridge",
+      "build_group": "wood",
+      "output": "",
+      "output_count": 1,
+      "station": "hand",
+      "station_level": 0,
+      "build_requires_hammer": true,
+      "ingredients": [
+        {
+          "id": "wood",
+          "count": 1
+        }
+      ],
+      "boss_keys_required": [],
+      "craft_time_s": 0.0,
+      "icon_color": "#614126",
+      "desc": "Peak cap beam sealing opposite roof slopes neatly."
+    },
+    {
+      "id": "build_stone_floor",
+      "name": "Stone Floor",
+      "category": "build",
+      "piece_id": "stone_floor",
+      "build_group": "stone",
+      "output": "",
+      "output_count": 1,
+      "station": "hand",
+      "station_level": 0,
+      "build_requires_hammer": true,
+      "ingredients": [
+        {
+          "id": "stone",
+          "count": 4
+        }
+      ],
+      "boss_keys_required": [
+        "sovereign_resin_core"
+      ],
+      "craft_time_s": 0.0,
+      "icon_color": "#82858B",
+      "desc": "Heavy dressed stone slab forming load-bearing fortress foundations."
+    },
+    {
+      "id": "build_stone_wall",
+      "name": "Stone Wall",
+      "category": "build",
+      "piece_id": "stone_wall",
+      "build_group": "stone",
+      "output": "",
+      "output_count": 1,
+      "station": "hand",
+      "station_level": 0,
+      "build_requires_hammer": true,
+      "ingredients": [
+        {
+          "id": "stone",
+          "count": 6
+        }
+      ],
+      "boss_keys_required": [
+        "sovereign_resin_core"
+      ],
+      "craft_time_s": 0.0,
+      "icon_color": "#767A80",
+      "desc": "Thick interlocking masonry wall shrugging off brutal siege strikes."
+    },
+    {
+      "id": "build_stone_pillar",
+      "name": "Stone Pillar",
+      "category": "build",
+      "piece_id": "stone_pillar",
+      "build_group": "stone",
+      "output": "",
+      "output_count": 1,
+      "station": "hand",
+      "station_level": 0,
+      "build_requires_hammer": true,
+      "ingredients": [
+        {
+          "id": "stone",
+          "count": 5
+        }
+      ],
+      "boss_keys_required": [
+        "sovereign_resin_core"
+      ],
+      "craft_time_s": 0.0,
+      "icon_color": "#6D7076",
+      "desc": "Carved load-bearing column supporting tall vaulted ceilings."
+    },
+    {
+      "id": "build_stone_arch",
+      "name": "Stone Arch",
+      "category": "build",
+      "piece_id": "stone_arch",
+      "build_group": "stone",
+      "output": "",
+      "output_count": 1,
+      "station": "hand",
+      "station_level": 0,
+      "build_requires_hammer": true,
+      "ingredients": [
+        {
+          "id": "stone",
+          "count": 4
+        }
+      ],
+      "boss_keys_required": [
+        "sovereign_resin_core"
+      ],
+      "craft_time_s": 0.0,
+      "icon_color": "#8A8D94",
+      "desc": "Curved vaulted doorway spanning masonry corridors."
+    },
+    {
+      "id": "build_stone_stair",
+      "name": "Stone Stair",
+      "category": "build",
+      "piece_id": "stone_stair",
+      "build_group": "stone",
+      "output": "",
+      "output_count": 1,
+      "station": "hand",
+      "station_level": 0,
+      "build_requires_hammer": true,
+      "ingredients": [
+        {
+          "id": "stone",
+          "count": 6
+        }
+      ],
+      "boss_keys_required": [
+        "sovereign_resin_core"
+      ],
+      "craft_time_s": 0.0,
+      "icon_color": "#7E8289",
+      "desc": "Solid carved staircase suited for cliffside citadels."
+    },
+    {
+      "id": "build_campfire",
+      "name": "Campfire",
+      "category": "build",
+      "piece_id": "campfire",
+      "build_group": "lighting",
+      "output": "",
+      "output_count": 1,
+      "station": "hand",
+      "station_level": 0,
+      "build_requires_hammer": true,
+      "ingredients": [
+        {
+          "id": "stone",
+          "count": 5
+        },
+        {
+          "id": "twigs",
+          "count": 3
+        }
+      ],
+      "boss_keys_required": [],
+      "craft_time_s": 0.0,
+      "icon_color": "#FF9A3C",
+      "desc": "Open hearth providing warmth, light, and Comfort recovery.",
+      "provides_station": "campfire"
+    },
+    {
+      "id": "build_wall_torch",
+      "name": "Wall Torch",
+      "category": "build",
+      "piece_id": "wall_torch",
+      "build_group": "lighting",
+      "output": "",
+      "output_count": 1,
+      "station": "hand",
+      "station_level": 0,
+      "build_requires_hammer": true,
+      "ingredients": [
+        {
+          "id": "wood",
+          "count": 1
+        },
+        {
+          "id": "resin",
+          "count": 2
+        }
+      ],
+      "boss_keys_required": [],
+      "craft_time_s": 0.0,
+      "icon_color": "#FFB354",
+      "desc": "Mounted resin sconce illuminating corridors and crafting corners."
+    },
+    {
+      "id": "build_standing_brazier",
+      "name": "Standing Brazier",
+      "category": "build",
+      "piece_id": "standing_brazier",
+      "build_group": "lighting",
+      "output": "",
+      "output_count": 1,
+      "station": "hand",
+      "station_level": 0,
+      "build_requires_hammer": true,
+      "ingredients": [
+        {
+          "id": "stone",
+          "count": 4
+        },
+        {
+          "id": "copper_ingot",
+          "count": 2
+        },
+        {
+          "id": "coal",
+          "count": 4
+        }
+      ],
+      "boss_keys_required": [
+        "colossus_heartstone"
+      ],
+      "craft_time_s": 0.0,
+      "icon_color": "#FFC25C",
+      "desc": "Tall iron-style basin blazing bright amber across outdoor courtyards."
+    },
+    {
+      "id": "build_cooking_spit",
+      "name": "Cooking Spit",
+      "category": "build",
+      "piece_id": "cooking_spit",
+      "build_group": "station",
+      "output": "",
+      "output_count": 1,
+      "station": "hand",
+      "station_level": 0,
+      "build_requires_hammer": true,
+      "ingredients": [
+        {
+          "id": "wood",
+          "count": 4
+        },
+        {
+          "id": "fiber",
+          "count": 2
+        }
+      ],
+      "boss_keys_required": [],
+      "craft_time_s": 0.0,
+      "icon_color": "#B56F42",
+      "desc": "Tripod roasting rack placed beside a campfire for meats, stews, and skewers.",
+      "provides_station": "cooking_spit"
+    },
+    {
+      "id": "build_workbench",
+      "name": "Workbench",
+      "category": "build",
+      "piece_id": "workbench",
+      "build_group": "station",
+      "output": "",
+      "output_count": 1,
+      "station": "hand",
+      "station_level": 0,
+      "build_requires_hammer": true,
+      "ingredients": [
+        {
+          "id": "wood",
+          "count": 8
+        },
+        {
+          "id": "stone",
+          "count": 2
+        }
+      ],
+      "boss_keys_required": [],
+      "craft_time_s": 0.0,
+      "icon_color": "#9E7347",
+      "desc": "Foundational crafting bench enabling tools, hides, arrows, and gear repairs.",
+      "provides_station": "workbench"
+    },
+    {
+      "id": "build_kiln",
+      "name": "Charcoal Kiln",
+      "category": "build",
+      "piece_id": "kiln",
+      "build_group": "station",
+      "output": "",
+      "output_count": 1,
+      "station": "hand",
+      "station_level": 0,
+      "build_requires_hammer": true,
+      "ingredients": [
+        {
+          "id": "stone",
+          "count": 16
+        },
+        {
+          "id": "wood",
+          "count": 4
+        },
+        {
+          "id": "resin",
+          "count": 2
+        }
+      ],
+      "boss_keys_required": [],
+      "craft_time_s": 0.0,
+      "icon_color": "#70665E",
+      "desc": "Domed stone oven charring cavern timber into hot smelting coal.",
+      "provides_station": "kiln"
+    },
+    {
+      "id": "build_smelter",
+      "name": "Smelter",
+      "category": "build",
+      "piece_id": "smelter",
+      "build_group": "station",
+      "output": "",
+      "output_count": 1,
+      "station": "hand",
+      "station_level": 0,
+      "build_requires_hammer": true,
+      "ingredients": [
+        {
+          "id": "stone",
+          "count": 20
+        },
+        {
+          "id": "aether_crystal",
+          "count": 4
+        },
+        {
+          "id": "copper_ore",
+          "count": 2
+        }
+      ],
+      "boss_keys_required": [
+        "colossus_heartstone"
+      ],
+      "craft_time_s": 0.0,
+      "icon_color": "#9B6D52",
+      "desc": "Stone furnace reducing raw copper and aether-silver ore into ingots.",
+      "provides_station": "smelter"
+    },
+    {
+      "id": "build_forge",
+      "name": "Forge",
+      "category": "build",
+      "piece_id": "forge",
+      "build_group": "station",
+      "output": "",
+      "output_count": 1,
+      "station": "hand",
+      "station_level": 0,
+      "build_requires_hammer": true,
+      "ingredients": [
+        {
+          "id": "stone",
+          "count": 8
+        },
+        {
+          "id": "wood",
+          "count": 4
+        },
+        {
+          "id": "coal",
+          "count": 6
+        },
+        {
+          "id": "copper_ore",
+          "count": 4
+        }
+      ],
+      "boss_keys_required": [
+        "colossus_heartstone"
+      ],
+      "craft_time_s": 0.0,
+      "icon_color": "#A66A46",
+      "desc": "Anvil and hearth for shaping copper, silver, and sunsteel arms.",
+      "provides_station": "forge"
+    },
+    {
+      "id": "build_blast_furnace",
+      "name": "Blast Furnace",
+      "category": "build",
+      "piece_id": "blast_furnace",
+      "build_group": "station",
+      "output": "",
+      "output_count": 1,
+      "station": "hand",
+      "station_level": 0,
+      "build_requires_hammer": true,
+      "ingredients": [
+        {
+          "id": "stone",
+          "count": 24
+        },
+        {
+          "id": "aether_silver_ingot",
+          "count": 8
+        },
+        {
+          "id": "coal",
+          "count": 10
+        },
+        {
+          "id": "carapace",
+          "count": 4
+        }
+      ],
+      "boss_keys_required": [
+        "sovereign_resin_core"
+      ],
+      "craft_time_s": 0.0,
+      "icon_color": "#C48A45",
+      "desc": "High-heat kiln capable of smelting Sunsteel Ore and Gilded Alloy.",
+      "provides_station": "blast_furnace"
+    },
+    {
+      "id": "build_artisan_bench",
+      "name": "Artisan Bench",
+      "category": "build",
+      "piece_id": "artisan_bench",
+      "build_group": "station",
+      "output": "",
+      "output_count": 1,
+      "station": "hand",
+      "station_level": 0,
+      "build_requires_hammer": true,
+      "ingredients": [
+        {
+          "id": "acacia_wood",
+          "count": 10
+        },
+        {
+          "id": "aether_silver_ingot",
+          "count": 6
+        },
+        {
+          "id": "fine_leather",
+          "count": 4
+        },
+        {
+          "id": "amber_resin",
+          "count": 4
+        }
+      ],
+      "boss_keys_required": [
+        "sovereign_resin_core"
+      ],
+      "craft_time_s": 0.0,
+      "icon_color": "#C9A660",
+      "desc": "Master drafting table for gilded gliders, linens, beacons, and feasts.",
+      "provides_station": "artisan"
+    },
+    {
+      "id": "build_chopping_block",
+      "name": "Chopping Block",
+      "category": "build",
+      "piece_id": "chopping_block",
+      "build_group": "station_upgrade",
+      "output": "",
+      "output_count": 1,
+      "station": "hand",
+      "station_level": 0,
+      "build_requires_hammer": true,
+      "ingredients": [
+        {
+          "id": "wood",
+          "count": 10
+        },
+        {
+          "id": "flint",
+          "count": 8
+        }
+      ],
+      "boss_keys_required": [],
+      "craft_time_s": 0.0,
+      "icon_color": "#8C633B",
+      "desc": "Place beside a Workbench to raise it to Level 2.",
+      "station_upgrade": {
+        "station": "workbench",
+        "bonus_level": 1
+      }
+    },
+    {
+      "id": "build_tanning_rack",
+      "name": "Tanning Rack",
+      "category": "build",
+      "piece_id": "tanning_rack",
+      "build_group": "station_upgrade",
+      "output": "",
+      "output_count": 1,
+      "station": "hand",
+      "station_level": 0,
+      "build_requires_hammer": true,
+      "ingredients": [
+        {
+          "id": "wood",
+          "count": 10
+        },
+        {
+          "id": "stag_hide",
+          "count": 6
+        },
+        {
+          "id": "fiber",
+          "count": 8
+        },
+        {
+          "id": "flint",
+          "count": 6
+        }
+      ],
+      "boss_keys_required": [],
+      "craft_time_s": 0.0,
+      "icon_color": "#A67C52",
+      "desc": "Place beside a Workbench to reach Level 3 craft quality.",
+      "station_upgrade": {
+        "station": "workbench",
+        "bonus_level": 1
+      }
+    },
+    {
+      "id": "build_bellows",
+      "name": "Forge Bellows",
+      "category": "build",
+      "piece_id": "bellows",
+      "build_group": "station_upgrade",
+      "output": "",
+      "output_count": 1,
+      "station": "hand",
+      "station_level": 0,
+      "build_requires_hammer": true,
+      "ingredients": [
+        {
+          "id": "wood",
+          "count": 6
+        },
+        {
+          "id": "stag_hide",
+          "count": 4
+        },
+        {
+          "id": "copper_ingot",
+          "count": 4
+        }
+      ],
+      "boss_keys_required": [
+        "colossus_heartstone"
+      ],
+      "craft_time_s": 0.0,
+      "icon_color": "#B88156",
+      "desc": "Place beside a Forge to raise its blast heat to Level 2.",
+      "station_upgrade": {
+        "station": "forge",
+        "bonus_level": 1
+      }
+    },
+    {
+      "id": "build_aether_anvil",
+      "name": "Aether Anvil",
+      "category": "build",
+      "piece_id": "aether_anvil",
+      "build_group": "station_upgrade",
+      "output": "",
+      "output_count": 1,
+      "station": "hand",
+      "station_level": 0,
+      "build_requires_hammer": true,
+      "ingredients": [
+        {
+          "id": "gnarlwood",
+          "count": 6
+        },
+        {
+          "id": "aether_silver_ingot",
+          "count": 10
+        },
+        {
+          "id": "stone",
+          "count": 6
+        }
+      ],
+      "boss_keys_required": [
+        "colossus_heartstone"
+      ],
+      "craft_time_s": 0.0,
+      "icon_color": "#98C5E3",
+      "desc": "Place beside a Forge to reach Level 3 masterwork smithing.",
+      "station_upgrade": {
+        "station": "forge",
+        "bonus_level": 1
+      }
+    },
+    {
+      "id": "build_bed",
+      "name": "Camp Bed",
+      "category": "build",
+      "piece_id": "bed",
+      "build_group": "furniture",
+      "output": "",
+      "output_count": 1,
+      "station": "hand",
+      "station_level": 0,
+      "build_requires_hammer": true,
+      "ingredients": [
+        {
+          "id": "wood",
+          "count": 8
+        },
+        {
+          "id": "boar_hide",
+          "count": 3
+        },
+        {
+          "id": "fiber",
+          "count": 4
+        }
+      ],
+      "boss_keys_required": [],
+      "craft_time_s": 0.0,
+      "icon_color": "#9E7858",
+      "desc": "Claim as your spawn point and rest beside fire to restore vigor."
+    },
+    {
+      "id": "build_storage_chest",
+      "name": "Storage Chest",
+      "category": "build",
+      "piece_id": "storage_chest",
+      "build_group": "furniture",
+      "output": "",
+      "output_count": 1,
+      "station": "hand",
+      "station_level": 0,
+      "build_requires_hammer": true,
+      "ingredients": [
+        {
+          "id": "wood",
+          "count": 10
+        },
+        {
+          "id": "fiber",
+          "count": 2
+        }
+      ],
+      "boss_keys_required": [],
+      "craft_time_s": 0.0,
+      "icon_color": "#7A5634",
+      "desc": "Sturdy timber chest keeping spare ores, foods, and hides safe."
+    },
+    {
+      "id": "build_camp_chair",
+      "name": "Camp Chair",
+      "category": "build",
+      "piece_id": "camp_chair",
+      "build_group": "furniture",
+      "output": "",
+      "output_count": 1,
+      "station": "hand",
+      "station_level": 0,
+      "build_requires_hammer": true,
+      "ingredients": [
+        {
+          "id": "wood",
+          "count": 4
+        }
+      ],
+      "boss_keys_required": [],
+      "craft_time_s": 0.0,
+      "icon_color": "#87623E",
+      "desc": "Simple bench seat adding comfort beside hearth and table."
+    },
+    {
+      "id": "build_banner",
+      "name": "Abyssal Banner",
+      "category": "build",
+      "piece_id": "banner",
+      "build_group": "furniture",
+      "output": "",
+      "output_count": 1,
+      "station": "hand",
+      "station_level": 0,
+      "build_requires_hammer": true,
+      "ingredients": [
+        {
+          "id": "wood",
+          "count": 3
+        },
+        {
+          "id": "boar_hide",
+          "count": 2
+        },
+        {
+          "id": "hollow_moss",
+          "count": 3
+        }
+      ],
+      "boss_keys_required": [],
+      "craft_time_s": 0.0,
+      "icon_color": "#4CA6CC",
+      "desc": "Woven camp pennant marking allied outposts along dark ridges."
+    },
+    {
+      "id": "build_waystone_portal",
+      "name": "Waystone Portal",
+      "category": "build",
+      "piece_id": "waystone_portal",
+      "build_group": "monument",
+      "output": "",
+      "output_count": 1,
+      "station": "hand",
+      "station_level": 0,
+      "build_requires_hammer": true,
+      "ingredients": [
+        {
+          "id": "stone",
+          "count": 16
+        },
+        {
+          "id": "gnarlwood",
+          "count": 10
+        },
+        {
+          "id": "aether_crystal",
+          "count": 6
+        },
+        {
+          "id": "crystal_dust",
+          "count": 6
+        }
+      ],
+      "boss_keys_required": [
+        "colossus_heartstone"
+      ],
+      "craft_time_s": 0.0,
+      "icon_color": "#64D4FF",
+      "desc": "Resonating arch linking two outpost coordinates for swift co-op travel."
+    },
+    {
+      "id": "build_trophy_shrine",
+      "name": "Trophy Shrine",
+      "category": "build",
+      "piece_id": "trophy_shrine",
+      "build_group": "monument",
+      "output": "",
+      "output_count": 1,
+      "station": "hand",
+      "station_level": 0,
+      "build_requires_hammer": true,
+      "ingredients": [
+        {
+          "id": "stone",
+          "count": 14
+        },
+        {
+          "id": "wood",
+          "count": 8
+        },
+        {
+          "id": "ancient_bone",
+          "count": 6
+        },
+        {
+          "id": "aether_crystal",
+          "count": 2
+        }
+      ],
+      "boss_keys_required": [],
+      "craft_time_s": 0.0,
+      "icon_color": "#C4B17C",
+      "desc": "Carved pedestal ring celebrating slain colossi with mounted trophies."
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+# Godot 4+ caches and generated artifacts
+.godot/
+.nomedia
+*.translation
+*.tmp
+*.bak
+*.swp
+*~
+
+# Exported builds
+builds/
+export/
+*.pck
+*.zip
+*.exe
+*.x86_64
+*.apk
+*.aab
+*.dmg
+
+# Local / OS / editor artifacts
+.DS_Store
+Thumbs.db
+*.log
+__pycache__/
+*.pyc
+.vscode/
+.idea/
