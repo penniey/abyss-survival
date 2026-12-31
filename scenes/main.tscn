@@ -1,0 +1,68 @@
+[gd_scene load_steps=17 format=3 uid="uid://abyss_main_root_01"]
+
+[ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="Script" path="res://scripts/world/subterranean_env.gd" id="2_env"]
+[ext_resource type="Script" path="res://scripts/world/light_budget_manager.gd" id="3_light"]
+[ext_resource type="Script" path="res://scripts/world/cavern_vault.gd" id="4_vault"]
+[ext_resource type="Script" path="res://scripts/world/chunk_streamer.gd" id="5_chunks"]
+[ext_resource type="Script" path="res://scripts/world/foliage_generator.gd" id="6_foliage"]
+[ext_resource type="Script" path="res://scripts/world/stone_generator.gd" id="7_stone"]
+[ext_resource type="Script" path="res://scripts/world/poi_hollows.gd" id="8_poih"]
+[ext_resource type="Script" path="res://scripts/world/poi_mycelial.gd" id="9_poim"]
+[ext_resource type="Script" path="res://scripts/world/poi_gilded.gd" id="10_poig"]
+[ext_resource type="Script" path="res://scripts/building/build_system.gd" id="11_build"]
+[ext_resource type="Script" path="res://scripts/monsters/monster_spawner.gd" id="12_spawner"]
+[ext_resource type="Script" path="res://scripts/player/player_controller.gd" id="13_player"]
+[ext_resource type="Script" path="res://scripts/player/player_rig.gd" id="14_rig"]
+[ext_resource type="Script" path="res://scripts/player/melee_combat.gd" id="15_melee"]
+[ext_resource type="Script" path="res://scripts/player/bow_combat.gd" id="16_bow"]
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1_main")
+
+[node name="SubterraneanEnv" type="Node3D" parent="."]
+script = ExtResource("2_env")
+
+[node name="LightBudgetManager" type="Node" parent="."]
+script = ExtResource("3_light")
+
+[node name="CavernVault" type="Node3D" parent="."]
+script = ExtResource("4_vault")
+
+[node name="ChunkStreamer" type="Node3D" parent="."]
+script = ExtResource("5_chunks")
+
+[node name="FoliageGenerator" type="Node3D" parent="."]
+script = ExtResource("6_foliage")
+
+[node name="StoneGenerator" type="Node3D" parent="."]
+script = ExtResource("7_stone")
+
+[node name="PoiHollows" type="Node3D" parent="."]
+script = ExtResource("8_poih")
+
+[node name="PoiMycelial" type="Node3D" parent="."]
+script = ExtResource("9_poim")
+
+[node name="PoiGilded" type="Node3D" parent="."]
+script = ExtResource("10_poig")
+
+[node name="BuildSystem" type="Node3D" parent="."]
+script = ExtResource("11_build")
+
+[node name="MonsterSpawner" type="Node3D" parent="."]
+script = ExtResource("12_spawner")
+
+[node name="Gravestones" type="Node3D" parent="."]
+
+[node name="Player" type="CharacterBody3D" parent="."]
+script = ExtResource("13_player")
+
+[node name="PlayerRig" type="Node3D" parent="Player"]
+script = ExtResource("14_rig")
+
+[node name="MeleeCombat" type="Node" parent="Player"]
+script = ExtResource("15_melee")
+
+[node name="BowCombat" type="Node" parent="Player"]
+script = ExtResource("16_bow")
