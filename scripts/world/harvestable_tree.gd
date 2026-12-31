@@ -157,7 +157,7 @@ func setup_forage_visual(
 static func default_required_tier(species_name: String) -> int:
 	match species_name:
 		"acacia":
-			return Contracts.ToolTier.SUNSTEEL
+			return Contracts.ToolTier.AETHER
 		"gnarl":
 			return Contracts.ToolTier.AETHER
 		"oak", "ash":

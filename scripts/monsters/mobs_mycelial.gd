@@ -1000,6 +1000,7 @@ static func create_splitjaw_serpent(pos: Vector3) -> GiantMonsterBase:
 	m.set_base_stats(950.0, 260.0)
 	m.loot_table = [
 		{"item_id": "serpent_scale", "min": 3, "max": 6, "chance": 1.0},
+		{"item_id": "raw_serpent_meat", "min": 1, "max": 3, "chance": 1.0},
 		{"item_id": "monster_fang", "min": 1, "max": 3, "chance": 0.90},
 		{"item_id": "aether_silver_ore", "min": 2, "max": 4, "chance": 0.70},
 		{"item_id": "spore_crown", "min": 1, "max": 1, "chance": 0.45},

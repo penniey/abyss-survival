@@ -64,6 +64,13 @@ func _initialize() -> void:
 				{"id": "w1_03_gilded_wastes", "builder": "_build_w1_gilded"},
 				{"id": "w1_04_hero_glider_rig", "builder": "_build_w1_hero"},
 			]
+		2:
+			_shots = [
+				{"id": "w2_01_hollows_lush", "builder": "_build_w1_hollows"},
+				{"id": "w2_02_mycelial_depths", "builder": "_build_w1_mycelial"},
+				{"id": "w2_03_gilded_wastes", "builder": "_build_w1_gilded"},
+				{"id": "w2_04_hero_sculpted_glider", "builder": "_build_w1_hero"},
+			]
 		_:
 			printerr("[live-shots] Unknown batch=%d" % _batch)
 			quit(1)

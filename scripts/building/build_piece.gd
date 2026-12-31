@@ -129,7 +129,13 @@ func _ready() -> void:
 		add_to_group(Contracts.GRP_INTERACT)
 	if not piece_id.is_empty() and not _initialized_visuals:
 		_rebuild_geometry()
+	else:
+		_register_lights()
 	set_process(piece_id == "waystone_portal")
+
+
+func _exit_tree() -> void:
+	_unregister_lights()
 
 
 func _process(delta: float) -> void:
@@ -599,6 +605,7 @@ func _find_recipe_db_node() -> Node:
 
 func _rebuild_geometry(p_add_collision: bool = true) -> void:
 	_initialized_visuals = true
+	_unregister_lights()
 	_lights.clear()
 	_door_pivot = null
 	_portal_mat = null
@@ -620,13 +627,57 @@ func _rebuild_geometry(p_add_collision: bool = true) -> void:
 				var preset_name: String = "stone_prop" if support_material == "stone" else "wood"
 				SlimeMat.apply_to_glb(inst, {"preset": preset_name})
 				_visual_root.add_child(inst)
+				_attach_glb_fire_and_light(_visual_root, piece_id)
 				loaded_glb = true
 
 	if not loaded_glb:
 		_build_procedural_piece(_visual_root, piece_id)
 
+	_register_lights()
+
 	if p_add_collision:
 		_rebuild_collision()
+
+
+func _attach_glb_fire_and_light(root: Node3D, id: String) -> void:
+	match id:
+		"standing_brazier":
+			_add_fire_volume(root, Vector3(0.0, 1.40, 0.0), 0.42, 6)
+			_add_warm_light(root, Vector3(0.0, 1.95, 0.0), Color(1.0, 0.64, 0.28, 1.0), 3.1, 14.0)
+		"wall_torch":
+			_add_fire_volume(root, Vector3(0.0, 0.50, 0.30), 0.26, 0)
+			_add_warm_light(root, Vector3(0.0, 0.74, 0.38), Color(1.0, 0.66, 0.32, 1.0), 1.9, 9.0)
+		"forge":
+			_add_fire_volume(root, Vector3(-0.28, 1.05, 0.02), 0.42, 5)
+			_add_warm_light(root, Vector3(-0.28, 1.46, 0.32), Color(1.0, 0.56, 0.24, 1.0), 2.2, 10.0)
+		"kiln":
+			_add_fire_volume(root, Vector3(0.0, 0.36, 0.72), 0.22, 3)
+			_add_warm_light(root, Vector3(0.0, 0.50, 1.05), Color(1.0, 0.50, 0.20, 1.0), 1.6, 7.0)
+		"smelter":
+			_add_fire_volume(root, Vector3(0.0, 0.46, 0.74), 0.22, 3)
+			_add_warm_light(root, Vector3(0.0, 0.58, 1.08), Color(1.0, 0.52, 0.22, 1.0), 1.9, 8.0)
+
+
+func _register_lights() -> void:
+	if not is_inside_tree() or _lights.is_empty():
+		return
+	var mgr: Node = get_tree().get_first_node_in_group(&"light_budget_manager")
+	if mgr == null or not mgr.has_method("register_light"):
+		return
+	for l: OmniLight3D in _lights:
+		if is_instance_valid(l):
+			mgr.call("register_light", l, 2, false)
+
+
+func _unregister_lights() -> void:
+	if not is_inside_tree() or _lights.is_empty():
+		return
+	var mgr: Node = get_tree().get_first_node_in_group(&"light_budget_manager")
+	if mgr == null or not mgr.has_method("unregister_light"):
+		return
+	for l: OmniLight3D in _lights:
+		if is_instance_valid(l):
+			mgr.call("unregister_light", l)
 
 
 func _rebuild_collision() -> void:

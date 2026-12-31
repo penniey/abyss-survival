@@ -13,15 +13,15 @@ const MYCELIAL: int = 1
 const GILDED: int = 2
 
 const _BIOME_NAMES: Array[String] = [
-	"The Sunken Hollows",
-	"The Mycelial Depths",
-	"The Gilded Sunless Wastes",
+	"Forest Dungeon Ruins",
+	"Mystic Spore Jungle",
+	"Frostbound Peaks",
 ]
 
 const _BIOME_TINTS: Array[Color] = [
-	Color(0.28, 0.56, 0.44, 1.0),
-	Color(0.22, 0.74, 0.78, 1.0),
-	Color(0.78, 0.60, 0.30, 1.0),
+	Color(0.28, 0.68, 0.42, 1.0),
+	Color(0.20, 0.80, 0.72, 1.0),
+	Color(0.76, 0.88, 0.98, 1.0),
 ]
 
 # Radial Hollows transition band around ~520 m (warped organically by low-freq FBM noise).

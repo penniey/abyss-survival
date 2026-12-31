@@ -1,0 +1,190 @@
+name: Build Playtest Packages
+
+on:
+  workflow_dispatch:
+    inputs:
+      godot_version:
+        description: "Godot version tag (e.g. 4.8-stable)"
+        required: false
+        default: "4.8-stable"
+      run_tests:
+        description: "Run headless 4-shard test suite before exporting"
+        required: false
+        type: boolean
+        default: true
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-playtest-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: ${{ inputs.godot_version || '4.8-stable' }}
+  GODOT_DIR_NAME: "4.8.stable"
+  EXPORT_NAME: "AbyssalVale"
+
+jobs:
+  build:
+    name: Export Windows & Linux Playtest Builds
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve Godot template folder name
+        id: godot_meta
+        shell: bash
+        run: |
+          set -euo pipefail
+          ver="${GODOT_VERSION}"
+          # Godot stores templates under e.g. 4.8.stable (hyphens replaced by dots)
+          tmpl_dir="${ver//-/.}"
+          tag_name="${GITHUB_REF_NAME:-manual}"
+          safe_tag="$(echo "$tag_name" | tr '/:' '__')"
+          echo "version=${ver}" >> "$GITHUB_OUTPUT"
+          echo "tmpl_dir=${tmpl_dir}" >> "$GITHUB_OUTPUT"
+          echo "safe_tag=${safe_tag}" >> "$GITHUB_OUTPUT"
+          echo "Resolved Godot ${ver} (template dir: ${tmpl_dir}, artifact tag: ${safe_tag})"
+
+      - name: Cache Godot editor & export templates
+        id: cache_godot
+        uses: actions/cache@v4
+        with:
+          path: |
+            /tmp/godot-bin
+            ~/.local/share/godot/export_templates/${{ steps.godot_meta.outputs.tmpl_dir }}
+          key: godot-${{ steps.godot_meta.outputs.version }}-linux-x86_64-templates-v1
+
+      - name: Download Godot binary and export templates
+        if: steps.cache_godot.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          ver="${{ steps.godot_meta.outputs.version }}"
+          tmpl_dir="${{ steps.godot_meta.outputs.tmpl_dir }}"
+          base_builds="https://github.com/godotengine/godot-builds/releases/download/${ver}"
+          base_main="https://github.com/godotengine/godot/releases/download/${ver}"
+
+          editor_zip="Godot_v${ver}_linux.x86_64.zip"
+          tmpl_tpz="Godot_v${ver}_export_templates.tpz"
+
+          fetch_asset() {
+            local file="$1"
+            local out="$2"
+            if curl -fsSLI "${base_builds}/${file}" >/dev/null 2>&1; then
+              echo "Downloading ${base_builds}/${file}"
+              curl -fL --retry 3 --retry-delay 5 -o "$out" "${base_builds}/${file}"
+            elif curl -fsSLI "${base_main}/${file}" >/dev/null 2>&1; then
+              echo "Downloading ${base_main}/${file}"
+              curl -fL --retry 3 --retry-delay 5 -o "$out" "${base_main}/${file}"
+            else
+              echo "ERROR: Could not find ${file} at godot-builds or godot releases for tag ${ver}" >&2
+              exit 1
+            fi
+          }
+
+          mkdir -p /tmp/godot-bin /tmp/godot-dl
+          fetch_asset "$editor_zip" "/tmp/godot-dl/${editor_zip}"
+          unzip -q -o "/tmp/godot-dl/${editor_zip}" -d /tmp/godot-bin
+          chmod +x "/tmp/godot-bin/Godot_v${ver}_linux.x86_64"
+          ln -sf "/tmp/godot-bin/Godot_v${ver}_linux.x86_64" /tmp/godot-bin/godot
+
+          fetch_asset "$tmpl_tpz" "/tmp/godot-dl/${tmpl_tpz}"
+          mkdir -p "/tmp/godot-dl/templates" "$HOME/.local/share/godot/export_templates/${tmpl_dir}"
+          unzip -q -o "/tmp/godot-dl/${tmpl_tpz}" -d /tmp/godot-dl/templates
+          mv /tmp/godot-dl/templates/templates/* "$HOME/.local/share/godot/export_templates/${tmpl_dir}/"
+          rm -rf /tmp/godot-dl
+
+          /tmp/godot-bin/godot --version
+
+      - name: Verify Godot & templates
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmpl_dir="${{ steps.godot_meta.outputs.tmpl_dir }}"
+          ln -sf "/tmp/godot-bin/Godot_v${{ steps.godot_meta.outputs.version }}_linux.x86_64" /tmp/godot-bin/godot
+          echo "GODOT_BIN=/tmp/godot-bin/godot" >> "$GITHUB_ENV"
+          /tmp/godot-bin/godot --version
+          ls -lh "$HOME/.local/share/godot/export_templates/${tmpl_dir}" | grep -E "windows_release_x86_64|linux_release.x86_64"
+
+      - name: Import project resources
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$GODOT_BIN" --headless --path "$PWD" --import
+
+      - name: Run 4-shard headless test suite
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.run_tests != false }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          GODOT_BIN="$GODOT_BIN" bash -c '
+            NUM_SHARDS=4
+            BAD_PATTERN="SCRIPT ERROR|Parse Error|SHADER ERROR|PUSH_ERROR|\\[FAIL\\]"
+            overall=0
+            for i in 0 1 2 3; do
+              log="/tmp/shard_${i}.log"
+              "$GODOT_BIN" --headless --path "$PWD" -s res://tests/run_all_tests.gd -- --shard="${i}/${NUM_SHARDS}" >"$log" 2>&1 || overall=1
+              cat "$log"
+              if grep -qE "$BAD_PATTERN" "$log"; then
+                echo "Shard ${i} reported errors!" >&2
+                overall=1
+              fi
+              if ! grep -q "\[SHARD_SUMMARY\]" "$log"; then
+                echo "Shard ${i} missing summary!" >&2
+                overall=1
+              fi
+            done
+            exit "$overall"
+          '
+
+      - name: Export Windows Desktop build
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p builds/AbyssalVale_Windows
+          "$GODOT_BIN" --headless --path "$PWD" --export-release "Windows Desktop" "builds/AbyssalVale_Windows/AbyssalVale.exe"
+          cp -f README.md builds/AbyssalVale_Windows/PLAYTEST_README.md
+          ls -lh builds/AbyssalVale_Windows/
+
+      - name: Export Linux/X11 build
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p builds/AbyssalVale_Linux
+          "$GODOT_BIN" --headless --path "$PWD" --export-release "Linux/X11" "builds/AbyssalVale_Linux/AbyssalVale.x86_64"
+          chmod +x builds/AbyssalVale_Linux/AbyssalVale.x86_64
+          cp -f README.md builds/AbyssalVale_Linux/PLAYTEST_README.md
+          ls -lh builds/AbyssalVale_Linux/
+
+      - name: Package playtest zip archives
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="${{ steps.godot_meta.outputs.safe_tag }}"
+          (cd builds && zip -r "${EXPORT_NAME}_Windows_${tag}.zip" AbyssalVale_Windows/)
+          (cd builds && zip -r "${EXPORT_NAME}_Linux_${tag}.zip" AbyssalVale_Linux/)
+          ls -lh builds/*.zip
+
+      - name: Upload Windows playtest artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AbyssalVale-Windows-${{ steps.godot_meta.outputs.safe_tag }}
+          path: builds/AbyssalVale_Windows_*.zip
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Upload Linux playtest artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AbyssalVale-Linux-${{ steps.godot_meta.outputs.safe_tag }}
+          path: builds/AbyssalVale_Linux_*.zip
+          retention-days: 30
+          if-no-files-found: error

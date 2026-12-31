@@ -96,6 +96,8 @@ static func create_cave_boar(pos: Vector3) -> _GiantMonsterBase:
 	m.loot_table = [
 		{"item_id": "boar_hide", "min": 1, "max": 2, "chance": 1.0},
 		{"item_id": "raw_meat", "min": 1, "max": 2, "chance": 1.0},
+		{"item_id": "stag_hide", "min": 1, "max": 2, "chance": 0.85},
+		{"item_id": "stag_meat", "min": 1, "max": 2, "chance": 0.85},
 	]
 	m.set_base_stats(55.0, 38.0)
 	m.position = pos
@@ -501,6 +503,12 @@ static func _attach_warlord_gear(model: Node3D, cel_opts: Dictionary) -> void:
 			var g3 := gear_node as Node3D
 			g3.name = node_name
 			_apply_socket_transform(g3, sock_cfg)
+			if sock_key == "Socket_Shield_L":
+				# Align shield face (+Z) to bone -Z (forward in idle/hit, outward -X in run)
+				# and tall axis (+Y) to bone -X so it never lies flat across the chest.
+				var sh_scl: Vector3 = g3.scale
+				g3.position = Vector3(0.0, 0.135, -0.055) * WARLORD_BONE_UNIT_SCALE
+				g3.basis = Basis(Vector3(0.0, -1.0, 0.0), Vector3(-1.0, 0.0, 0.0), Vector3(0.0, 0.0, -1.0)).scaled(sh_scl)
 			att.add_child(g3)
 			SlimeMat.apply_to_glb(g3, cel_opts)
 

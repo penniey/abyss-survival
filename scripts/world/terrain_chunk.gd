@@ -10,7 +10,8 @@ signal chunk_unloading(coord: Vector2i)
 
 const CHUNK_SIZE_M: float = Contracts.CHUNK_SIZE_M
 const NEAR_RES: int = 32
-const FAR_RES: int = 8
+const FAR_RES: int = 16
+const SKIRT_DEPTH_M: float = 18.0
 const SPLAT_RES: int = 32
 const WATER_RES: int = 16
 const WATER_QUAD_MARGIN_M: float = 1.25
@@ -263,17 +264,21 @@ func _apply_terrain_material(mat: Material) -> void:
 func _generate_terrain_array_mesh(world_gen: WorldGen, res: int) -> ArrayMesh:
 	var verts_per_side: int = res + 1
 	var heights: PackedFloat32Array = world_gen.sample_chunk_heights(cx, cz, verts_per_side)
-	var vert_count: int = verts_per_side * verts_per_side
+	var top_vert_count: int = verts_per_side * verts_per_side
+	var skirt_vert_count: int = verts_per_side * 4
+	var total_vert_count: int = top_vert_count + skirt_vert_count
+	var top_index_count: int = res * res * 6
+	var skirt_index_count: int = res * 4 * 6
 
 	var vertices: PackedVector3Array = PackedVector3Array()
 	var normals: PackedVector3Array = PackedVector3Array()
 	var uvs: PackedVector2Array = PackedVector2Array()
 	var indices: PackedInt32Array = PackedInt32Array()
 
-	vertices.resize(vert_count)
-	normals.resize(vert_count)
-	uvs.resize(vert_count)
-	indices.resize(res * res * 6)
+	vertices.resize(total_vert_count)
+	normals.resize(total_vert_count)
+	uvs.resize(total_vert_count)
+	indices.resize(top_index_count + skirt_index_count)
 
 	var step: float = CHUNK_SIZE_M / float(res)
 	var inv_res: float = 1.0 / float(res)
@@ -309,6 +314,102 @@ func _generate_terrain_array_mesh(world_gen: WorldGen, res: int) -> ArrayMesh:
 			indices[i_idx + 4] = i11
 			indices[i_idx + 5] = i01
 			i_idx += 6
+
+	# Downward border skirts (-SKIRT_DEPTH_M) along all 4 edges with CW outward winding
+	# so NEAR_RES=32 meeting FAR_RES=16 never reveals black horizon T-junction cracks.
+	var sv: int = top_vert_count
+	var north_base: int = sv
+	for ix in range(verts_per_side):
+		var ti: int = ix
+		var tv: Vector3 = vertices[ti]
+		vertices[sv] = Vector3(tv.x, tv.y - SKIRT_DEPTH_M, tv.z)
+		normals[sv] = normals[ti]
+		uvs[sv] = uvs[ti]
+		sv += 1
+
+	var south_base: int = sv
+	var south_row: int = res * verts_per_side
+	for ix in range(verts_per_side):
+		var ti: int = south_row + ix
+		var tv: Vector3 = vertices[ti]
+		vertices[sv] = Vector3(tv.x, tv.y - SKIRT_DEPTH_M, tv.z)
+		normals[sv] = normals[ti]
+		uvs[sv] = uvs[ti]
+		sv += 1
+
+	var west_base: int = sv
+	for iz in range(verts_per_side):
+		var ti: int = iz * verts_per_side
+		var tv: Vector3 = vertices[ti]
+		vertices[sv] = Vector3(tv.x, tv.y - SKIRT_DEPTH_M, tv.z)
+		normals[sv] = normals[ti]
+		uvs[sv] = uvs[ti]
+		sv += 1
+
+	var east_base: int = sv
+	for iz in range(verts_per_side):
+		var ti: int = iz * verts_per_side + res
+		var tv: Vector3 = vertices[ti]
+		vertices[sv] = Vector3(tv.x, tv.y - SKIRT_DEPTH_M, tv.z)
+		normals[sv] = normals[ti]
+		uvs[sv] = uvs[ti]
+		sv += 1
+
+	# North edge (iz = 0, outward = -Z): CW viewed from -Z is t(ix+1) -> t(ix) -> b(ix), t(ix+1) -> b(ix) -> b(ix+1).
+	for ix in range(res):
+		var t0: int = ix
+		var t1: int = ix + 1
+		var b0: int = north_base + ix
+		var b1: int = b0 + 1
+		indices[i_idx] = t1
+		indices[i_idx + 1] = t0
+		indices[i_idx + 2] = b0
+		indices[i_idx + 3] = t1
+		indices[i_idx + 4] = b0
+		indices[i_idx + 5] = b1
+		i_idx += 6
+
+	# South edge (iz = res, outward = +Z): CW viewed from +Z is t(ix) -> t(ix+1) -> b(ix+1), t(ix) -> b(ix+1) -> b(ix).
+	for ix in range(res):
+		var t0: int = south_row + ix
+		var t1: int = t0 + 1
+		var b0: int = south_base + ix
+		var b1: int = b0 + 1
+		indices[i_idx] = t0
+		indices[i_idx + 1] = t1
+		indices[i_idx + 2] = b1
+		indices[i_idx + 3] = t0
+		indices[i_idx + 4] = b1
+		indices[i_idx + 5] = b0
+		i_idx += 6
+
+	# West edge (ix = 0, outward = -X): CW viewed from -X is t(iz) -> t(iz+1) -> b(iz+1), t(iz) -> b(iz+1) -> b(iz).
+	for iz in range(res):
+		var t0: int = iz * verts_per_side
+		var t1: int = (iz + 1) * verts_per_side
+		var b0: int = west_base + iz
+		var b1: int = b0 + 1
+		indices[i_idx] = t0
+		indices[i_idx + 1] = t1
+		indices[i_idx + 2] = b1
+		indices[i_idx + 3] = t0
+		indices[i_idx + 4] = b1
+		indices[i_idx + 5] = b0
+		i_idx += 6
+
+	# East edge (ix = res, outward = +X): CW viewed from +X is t(iz+1) -> t(iz) -> b(iz), t(iz+1) -> b(iz) -> b(iz+1).
+	for iz in range(res):
+		var t0: int = iz * verts_per_side + res
+		var t1: int = (iz + 1) * verts_per_side + res
+		var b0: int = east_base + iz
+		var b1: int = b0 + 1
+		indices[i_idx] = t1
+		indices[i_idx + 1] = t0
+		indices[i_idx + 2] = b0
+		indices[i_idx + 3] = t1
+		indices[i_idx + 4] = b0
+		indices[i_idx + 5] = b1
+		i_idx += 6
 
 	var arrays: Array = []
 	arrays.resize(Mesh.ARRAY_MAX)

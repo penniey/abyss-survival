@@ -8,7 +8,7 @@ extends Node
 ## refreshes incur zero heap allocations per frame.
 
 const UPDATE_INTERVAL_S: float = 0.15
-const MAX_ACTIVE_LIGHTS: int = 64
+const MAX_ACTIVE_LIGHTS: int = 96
 const MAX_SHADOW_LIGHTS: int = Contracts.MAX_SHADOW_LIGHTS
 const CULL_DISTANCE_M: float = 95.0
 const CULL_DISTANCE_SQ: float = CULL_DISTANCE_M * CULL_DISTANCE_M
@@ -46,6 +46,7 @@ func _init() -> void:
 
 func _ready() -> void:
 	name = "LightBudgetManager"
+	add_to_group(&"light_budget_manager")
 	set_process(true)
 
 
@@ -262,7 +263,7 @@ func _resolve_focus_position() -> Vector3:
 			if cam != null and is_instance_valid(cam):
 				return cam.global_position
 		var player_node: Node = get_tree().get_first_node_in_group(Contracts.GRP_PLAYER)
-		if player_node is Node3D and is_instance_valid(player_node):
+		if is_instance_valid(player_node) and player_node is Node3D:
 			var p3d := player_node as Node3D
 			return p3d.global_position if p3d.is_inside_tree() else p3d.position
 	return Vector3.ZERO

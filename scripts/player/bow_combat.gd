@@ -211,6 +211,8 @@ class ArrowProjectile:
 			is_weakpoint,
 			false
 		)
+		if is_weakpoint:
+			packet["pre_multiplied"] = true
 
 		var result: Dictionary = {}
 		if target.has_method("apply_hit"):

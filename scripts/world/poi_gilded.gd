@@ -55,13 +55,13 @@ const TEX_D_COL_PAINT: String = "res://assets/textures/stratum_d/d_column_paint.
 const TEX_D_GOLDLINE: String = "res://assets/textures/stratum_d/d_goldline_albedo.png"
 const TEX_NOISE: String = "res://assets/textures/floor1/f1_shared_noise.png"
 
-# Calm Gilded Crypt palette (deep bronze/ochre, warm amber light, dusk-blue shade accents)
-const COL_BRONZE: Color = Color(0.68, 0.49, 0.24, 1.0)
-const COL_BRONZE_DARK: Color = Color(0.46, 0.31, 0.16, 1.0)
+# Frostbound Peaks palette (weathered pale frost-bronze, icy fog, roaring orange-amber fires!)
+const COL_BRONZE: Color = Color(0.72, 0.68, 0.58, 1.0)
+const COL_BRONZE_DARK: Color = Color(0.44, 0.48, 0.56, 1.0)
 const COL_AMBER_LIGHT: Color = Color(1.00, 0.66, 0.26, 1.0)
 const COL_EMBER_LIGHT: Color = Color(0.98, 0.50, 0.18, 1.0)
-const COL_FOG_ALBEDO: Color = Color(0.62, 0.44, 0.28, 1.0)
-const COL_FOG_EMISSION: Color = Color(0.06, 0.032, 0.012, 1.0)
+const COL_FOG_ALBEDO: Color = Color(0.70, 0.86, 1.00, 1.0)
+const COL_FOG_EMISSION: Color = Color(0.02, 0.048, 0.085, 1.0)
 
 const FIRE_WIDE: float = 0.62
 const FIRE_TOP: float = 1.44
@@ -184,7 +184,7 @@ var _relic_shrines: Array[Node3D] = []
 var _shrine_by_id: Dictionary = {} # String shrine_id -> RelicShrineInteractable
 var _claimed_shrines: Dictionary = {} # String shrine_id -> bool
 var _chests: Array[ChestContainer] = []
-var _lights: Array[OmniLight3D] = []
+var _lights: Array[Light3D] = []
 var _fog_volumes: Array[FogVolume] = []
 var _floating_nodes: Array[Dictionary] = [] # {node: Node3D, base_y: float, phase: float, speed: float}
 var _flicker_lights: Array[Dictionary] = [] # {light: OmniLight3D, base_energy: float, phase: float}
@@ -481,8 +481,9 @@ func _build_pharaoh_dais(center: Vector3) -> void:
 	root.add_child(prism_root)
 	_floating_nodes.append({"node": prism_root, "base_y": 3.65, "phase": 0.0, "speed": 1.35})
 
-	# Soft warm glow anchored right over the altar sigil (no shadow slot spent on core glow).
+	# Soft warm glow anchored right over the altar sigil + crisp glacial ice-blue canopy shaft.
 	_spawn_omni_light(root, "DaisSigilGlow", Vector3(0.0, 4.1, 0.0), COL_AMBER_LIGHT, 2.8, 22.0, PRIO_DAIS_SHADOW - 1, false)
+	_add_canopy_shaft(root, "PharaohDaisCanopyShaft", Vector3(0.0, 34.0, 0.0), Color(0.68, 0.88, 1.0, 1.0), 8.0, 58.0, 32.0, PRIO_DAIS_SHADOW - 1)
 
 	# 6 tall flaming braziers circling the dais casting dramatic Volumetric Fog shadows.
 	var brazier_radius: float = 18.5
@@ -1495,9 +1496,9 @@ func _init_shared_materials() -> void:
 	if _mat_stone_world != null:
 		return
 
-	_mat_stone_world = _make_d_stone_mat(Color(0.96, 0.88, 0.74, 1.0), 3.6, 0.44, 0.42, 0.0, false)
-	_mat_stone_warm = _make_d_stone_mat(Color(1.02, 0.91, 0.72, 1.0), 3.2, 0.36, 0.38, 0.0, false)
-	_mat_stone_column = _make_d_stone_mat(Color(1.00, 0.90, 0.74, 1.0), 3.0, 0.34, 0.36, 0.0, true)
+	_mat_stone_world = _make_d_stone_mat(Color(0.84, 0.91, 1.00, 1.0), 3.6, 0.48, 0.40, 0.0, false)
+	_mat_stone_warm = _make_d_stone_mat(Color(0.88, 0.94, 1.00, 1.0), 3.2, 0.40, 0.36, 0.0, false)
+	_mat_stone_column = _make_d_stone_mat(Color(0.82, 0.90, 1.00, 1.0), 3.0, 0.38, 0.34, 0.0, true)
 
 	_mat_bronze = SlimeMat.make_cel({
 		"preset": "metal",
@@ -1509,8 +1510,8 @@ func _init_shared_materials() -> void:
 		"self_glow": 0.15,
 		"edge_strength": 0.46,
 		"under_fade": 0.28,
-		"rim_color": Color(0.98, 0.82, 0.48, 1.0),
-		"rim_intensity": 0.18,
+		"rim_color": Color(0.78, 0.90, 1.00, 1.0),
+		"rim_intensity": 0.20,
 	})
 	_mat_bronze.next_pass = null
 
@@ -1523,8 +1524,8 @@ func _init_shared_materials() -> void:
 		"self_glow": 0.12,
 		"edge_strength": 0.44,
 		"under_fade": 0.30,
-		"rim_color": Color(0.88, 0.68, 0.40, 1.0),
-		"rim_intensity": 0.14,
+		"rim_color": Color(0.68, 0.84, 1.00, 1.0),
+		"rim_intensity": 0.16,
 	})
 	_mat_bronze_dark.next_pass = null
 
@@ -1537,18 +1538,18 @@ func _init_shared_materials() -> void:
 	_mat_coals.set_shader_parameter("power", 1.25)
 
 	_mat_crystal_amber = _make_crystal_mat(
-		Color(0.42, 0.22, 0.08, 1.0),
-		Color(0.84, 0.48, 0.14, 1.0),
-		Color(0.99, 0.78, 0.34, 1.0),
-		Color(1.00, 0.94, 0.66, 1.0),
-		1.25
+		Color(0.12, 0.31, 0.55, 1.0),
+		Color(0.29, 0.66, 0.94, 1.0),
+		Color(0.56, 0.94, 1.00, 1.0),
+		Color(0.93, 0.98, 1.00, 1.0),
+		1.35
 	)
 	_mat_crystal_relic = _make_crystal_mat(
-		Color(0.48, 0.24, 0.08, 1.0),
-		Color(0.92, 0.58, 0.16, 1.0),
-		Color(1.00, 0.84, 0.38, 1.0),
-		Color(1.00, 0.97, 0.74, 1.0),
-		1.55
+		Color(0.18, 0.43, 0.65, 1.0),
+		Color(0.41, 0.80, 0.97, 1.0),
+		Color(0.78, 0.96, 1.00, 1.0),
+		Color(1.00, 1.00, 1.00, 1.0),
+		1.65
 	)
 
 
@@ -1573,15 +1574,16 @@ func _make_d_stone_mat(
 	m.set_shader_parameter("sand_tex", _load_tex(TEX_D_SAND))
 	m.set_shader_parameter("noise_tex", _load_tex(TEX_NOISE))
 	m.set_shader_parameter("tile", tile)
-	# Disable dungeon room-height ceiling darkening because open-world Gilded mesas sit at Y = 24..64 m.
+	# Disable dungeon room-height ceiling darkening because open-world peaks sit at Y = 24..64 m.
 	m.set_shader_parameter("top_dark", 0.0)
 	m.set_shader_parameter("dust", dust)
 	m.set_shader_parameter("joints", joints)
 	m.set_shader_parameter("glow", glow)
+	m.set_shader_parameter("glow_color", Vector3(0.46, 0.84, 1.0))
 	m.set_shader_parameter("tint", tint)
-	m.set_shader_parameter("saturation", 0.84)
+	m.set_shader_parameter("saturation", 0.28)
 	m.set_shader_parameter("plaster", Color(1.0, 1.0, 1.0, 0.0))
-	m.set_shader_parameter("shade_tint", Color(0.70, 0.78, 0.96, 1.0))
+	m.set_shader_parameter("shade_tint", Color(0.58, 0.74, 0.98, 1.0))
 	m.set_shader_parameter("light_gain", 1.22)
 	return m
 
@@ -1825,9 +1827,41 @@ func _on_relic_shrine_claimed(shrine_id: String, item_id: String, count: int) ->
 	relic_shrine_claimed.emit(shrine_id, item_id, count)
 
 
-func _register_light(omni: OmniLight3D, priority: int, wants_shadow: bool) -> void:
+func _add_canopy_shaft(
+	parent: Node3D,
+	node_name: String,
+	local_pos: Vector3,
+	color: Color,
+	energy: float = 7.5,
+	spot_range: float = 55.0,
+	spot_angle: float = 30.0,
+	priority: int = 8
+) -> SpotLight3D:
+	var s := SpotLight3D.new()
+	s.name = node_name
+	s.position = local_pos
+	s.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
+	s.light_color = color
+	s.light_energy = energy
+	s.light_volumetric_fog_energy = 6.5
+	s.spot_range = spot_range
+	s.spot_angle = spot_angle
+	s.spot_attenuation = 0.85
+	s.shadow_enabled = false
+	s.distance_fade_enabled = true
+	s.distance_fade_begin = Contracts.LIGHT_FADE_BEGIN
+	s.distance_fade_length = Contracts.LIGHT_FADE_LENGTH
+	parent.add_child(s)
+	_lights.append(s)
+	_register_light(s, priority, false)
+	if _stats.has("lights"):
+		_stats["lights"] = int(_stats["lights"]) + 1
+	return s
+
+
+func _register_light(light: Light3D, priority: int, wants_shadow: bool) -> void:
 	if _light_mgr != null and is_instance_valid(_light_mgr) and _light_mgr.has_method("register_light"):
-		_light_mgr.call("register_light", omni, priority, wants_shadow)
+		_light_mgr.call("register_light", light, priority, wants_shadow)
 
 
 func _unregister_all_lights() -> void:

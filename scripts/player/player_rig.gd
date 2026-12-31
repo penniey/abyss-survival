@@ -433,29 +433,35 @@ const GLIDER_TIER_SPECS: Dictionary = {
 	},
 }
 
+const GLIDER_GLB_PATHS: Dictionary = {
+	1: "res://assets/models/props/glider_t1.glb",
+	2: "res://assets/models/props/glider_t2.glb",
+	3: "res://assets/models/props/glider_t3.glb",
+}
+
 const LANTERN_TIER_SPECS: Dictionary = {
 	1: {
 		"glass": Color(1.0, 0.74, 0.36, 1.0),
 		"frame": Color(0.48, 0.36, 0.24, 1.0),
 		"light_color": Color(1.0, 0.76, 0.42, 1.0),
-		"range": 14.0,
-		"energy": 2.4,
+		"range": 18.0,
+		"energy": 3.4,
 		"gloss": 0.56,
 	},
 	2: {
 		"glass": Color(0.36, 0.92, 0.74, 1.0),
 		"frame": Color(0.36, 0.48, 0.46, 1.0),
 		"light_color": Color(0.42, 0.94, 0.78, 1.0),
-		"range": 19.0,
-		"energy": 3.0,
+		"range": 24.0,
+		"energy": 4.0,
 		"gloss": 0.64,
 	},
 	3: {
 		"glass": Color(1.0, 0.88, 0.56, 1.0),
 		"frame": Color(0.74, 0.58, 0.28, 1.0),
 		"light_color": Color(1.0, 0.90, 0.62, 1.0),
-		"range": 26.0,
-		"energy": 3.8,
+		"range": 32.0,
+		"energy": 4.8,
 		"gloss": 0.78,
 	},
 }
@@ -479,6 +485,9 @@ var _cloth_dye_color: Color = Color(0.24, 0.44, 0.68, 1.0)
 var _using_fallback_rig: bool = false
 
 var _glider_root: Node3D = null
+var _glider_procedural_root: Node3D = null
+var _glider_glb_holder: Node3D = null
+var _glider_glb_tier: int = 0
 var _glider_left_wing: Node3D = null
 var _glider_right_wing: Node3D = null
 var _glider_sail_mat: ShaderMaterial = null
@@ -576,16 +585,20 @@ func set_player_dye(cloth: Color, cream: Color, leather: Color, steel: Color) ->
 	_cloth_dye_color = cloth
 	if _hero_mat == null:
 		return
-	_hero_mat.set_shader_parameter("dye_cloth", cloth)
-	_hero_mat.set_shader_parameter("dye_cream", cream)
-	_hero_mat.set_shader_parameter("dye_leather", leather)
-	_hero_mat.set_shader_parameter("dye_steel", steel)
 	if _dye_mask_tex != null:
 		_hero_mat.set_shader_parameter("dye_mask", _dye_mask_tex)
+		_hero_mat.set_shader_parameter("dye_cloth", Color(cloth.r, cloth.g, cloth.b, 1.0))
+		_hero_mat.set_shader_parameter("dye_cream", Color(cream.r, cream.g, cream.b, 1.0))
+		_hero_mat.set_shader_parameter("dye_leather", Color(leather.r, leather.g, leather.b, 1.0))
+		_hero_mat.set_shader_parameter("dye_steel", Color(steel.r, steel.g, steel.b, 1.0))
 		_hero_mat.set_shader_parameter("rim_color", Color(0.72, 0.97, 1.0, 1.0))
 		_hero_mat.set_shader_parameter("rim_intensity", 0.16)
 	else:
-		# Without hero_dye.png in the repo, use a calm cloth-colored top rim so co-op peers stay distinct.
+		# hint_default_black has alpha=1.0; force dye alphas to 0.0 so the painted skin/hair/armor stays intact.
+		_hero_mat.set_shader_parameter("dye_cloth", Color(cloth.r, cloth.g, cloth.b, 0.0))
+		_hero_mat.set_shader_parameter("dye_cream", Color(cream.r, cream.g, cream.b, 0.0))
+		_hero_mat.set_shader_parameter("dye_leather", Color(leather.r, leather.g, leather.b, 0.0))
+		_hero_mat.set_shader_parameter("dye_steel", Color(steel.r, steel.g, steel.b, 0.0))
 		var calm_rim: Color = cloth.lerp(Color(0.86, 0.92, 0.98, 1.0), 0.35)
 		calm_rim.a = 1.0
 		_hero_mat.set_shader_parameter("rim_color", calm_rim)
@@ -715,6 +728,11 @@ func set_glider_visual(tier: int, deployed: bool) -> void:
 		_glider_trim_mat.set_shader_parameter("gloss", float(spec["trim_gloss"]))
 		_glider_trim_mat.set_shader_parameter("rim_color", rim_col)
 		_glider_trim_mat.set_shader_parameter("rim_intensity", 0.20)
+	var has_glb: bool = _ensure_glider_glb_loaded(_glider_tier)
+	if _glider_glb_holder != null:
+		_glider_glb_holder.visible = has_glb
+	if _glider_procedural_root != null:
+		_glider_procedural_root.visible = not has_glb
 	var span_ratio: float = float(spec["span"]) / 1.62
 	var chord_ratio: float = float(spec["chord"]) / 0.82
 	if _glider_left_wing != null:
@@ -723,6 +741,8 @@ func set_glider_visual(tier: int, deployed: bool) -> void:
 		_glider_right_wing.scale = Vector3(span_ratio, 1.0, chord_ratio)
 	if _glider_deployed:
 		_glider_open_blend = maxf(_glider_open_blend, 0.22)
+	else:
+		_glider_open_blend = 0.0
 	_apply_glider_pose(0.0, 0.0)
 
 
@@ -991,8 +1011,8 @@ func _attach_sockets() -> void:
 	# Back glider socket: rest-compensated onto Spine2 so +Y is up and +Z is behind the back.
 	back_glider = _make_aligned_bone_socket("mixamorig_Spine2", Vector3(0.0, 1.36, 0.24), "back_glider")
 
-	# Hip lantern socket: rest-compensated onto Hips at right-rear belt clear of weapon & shield.
-	hip_lantern = _make_aligned_bone_socket("mixamorig_Hips", Vector3(0.28, 0.96, 0.16), "hip_lantern")
+	# Hip lantern socket: rest-compensated onto Hips at right-front belt so it lights the path and stays visible.
+	hip_lantern = _make_aligned_bone_socket("mixamorig_Hips", Vector3(0.38, 0.95, -0.06), "hip_lantern")
 
 
 func _make_bone_attachment(bone_name: String, fallback_parent: Node3D) -> Node3D:
@@ -1074,37 +1094,92 @@ func _build_glider_rig() -> void:
 		"self_glow": 0.14,
 		"edge_strength": 0.50,
 	})
-	# Use anime_cel_hero (cull_disabled, no dye mask) on thin sail shells as extra safeguard.
+	# Use anime_cel_hero (cull_disabled, dye alphas zeroed) on thin sail shells as extra safeguard.
 	var two_sided := ResourceLoader.load(SHADER_HERO_CEL_PATH) as Shader
 	if two_sided != null and _glider_sail_mat != null:
 		_glider_sail_mat.shader = two_sided
+		_glider_sail_mat.set_shader_parameter("dye_cloth", Color(0.0, 0.0, 0.0, 0.0))
+		_glider_sail_mat.set_shader_parameter("dye_cream", Color(0.0, 0.0, 0.0, 0.0))
+		_glider_sail_mat.set_shader_parameter("dye_leather", Color(0.0, 0.0, 0.0, 0.0))
+		_glider_sail_mat.set_shader_parameter("dye_steel", Color(0.0, 0.0, 0.0, 0.0))
+
+	_glider_glb_holder = Node3D.new()
+	_glider_glb_holder.name = "GliderGlbHolder"
+	_glider_glb_holder.visible = false
+	_glider_root.add_child(_glider_glb_holder)
+
+	_glider_procedural_root = Node3D.new()
+	_glider_procedural_root.name = "GliderProceduralFallback"
+	_glider_root.add_child(_glider_procedural_root)
 
 	# Compact central spine pack / keel spar.
 	var keel := MeshInstance3D.new()
 	var km := CylinderMesh.new()
-	km.top_radius = 0.032
-	km.bottom_radius = 0.044
-	km.height = 0.92
+	km.top_radius = 0.026
+	km.bottom_radius = 0.040
+	km.height = 0.88
 	km.radial_segments = 10
 	keel.mesh = km
 	keel.rotation.x = PI * 0.5
 	keel.position = Vector3(0.0, 0.02, 0.08)
 	keel.material_override = _glider_trim_mat
-	_glider_root.add_child(keel)
+	_glider_procedural_root.add_child(keel)
 
 	var clasp := MeshInstance3D.new()
 	var cm := BoxMesh.new()
-	cm.size = Vector3(0.24, 0.14, 0.16)
+	cm.size = Vector3(0.22, 0.12, 0.16)
 	clasp.mesh = cm
 	clasp.position = Vector3(0.0, 0.0, -0.02)
 	clasp.material_override = _glider_trim_mat
-	_glider_root.add_child(clasp)
+	_glider_procedural_root.add_child(clasp)
 
 	_glider_left_wing = _build_glider_wing_half(-1.0)
 	_glider_right_wing = _build_glider_wing_half(1.0)
-	_glider_root.add_child(_glider_left_wing)
-	_glider_root.add_child(_glider_right_wing)
+	_glider_procedural_root.add_child(_glider_left_wing)
+	_glider_procedural_root.add_child(_glider_right_wing)
 	_apply_glider_pose(0.0, 0.0)
+
+
+func _ensure_glider_glb_loaded(tier: int) -> bool:
+	if _glider_glb_holder == null:
+		return false
+	if _glider_glb_tier == tier and _glider_glb_holder.get_child_count() > 0:
+		return true
+	var glb_path: String = str(GLIDER_GLB_PATHS.get(tier, ""))
+	if glb_path.is_empty() or not ResourceLoader.exists(glb_path):
+		return false
+	var inst: Node3D = _instantiate_glb(glb_path)
+	if inst == null:
+		return false
+	_clear_children(_glider_glb_holder)
+	inst.name = "SculptedGliderT%d" % tier
+	_glider_glb_holder.add_child(inst)
+	_glider_glb_tier = tier
+	_style_glider_glb(inst)
+	return true
+
+
+func _style_glider_glb(root: Node3D) -> void:
+	var meshes: Array[MeshInstance3D] = []
+	_collect_meshes(root, meshes)
+	for mi in meshes:
+		if mi.mesh == null:
+			continue
+		var m_low: String = mi.name.to_lower()
+		for si in range(mi.mesh.get_surface_count()):
+			var src: Material = mi.mesh.surface_get_material(si)
+			var s_low: String = src.resource_name.to_lower() if src != null else ""
+			var is_sail: bool = (
+				s_low.contains("fabric")
+				or s_low.contains("sail")
+				or s_low.contains("wing")
+				or s_low.contains("membrane")
+				or m_low.contains("fabric")
+				or m_low.contains("sail")
+				or m_low.contains("membrane")
+			)
+			mi.set_surface_override_material(si, _glider_sail_mat if is_sail else _glider_trim_mat)
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 
 
 func _build_glider_wing_half(side_sign: float) -> Node3D:
@@ -1117,59 +1192,59 @@ func _build_glider_wing_half(side_sign: float) -> Node3D:
 	sail.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	wing.add_child(sail)
 
-	# Leading-edge curved wooden/gilded spar.
+	# Tapered leading-edge curved wooden/gilded spar swept back slightly.
 	var spar := MeshInstance3D.new()
 	var sm := CylinderMesh.new()
-	sm.top_radius = 0.020
-	sm.bottom_radius = 0.028
-	sm.height = 1.66
+	sm.top_radius = 0.011
+	sm.bottom_radius = 0.026
+	sm.height = 1.62
 	sm.radial_segments = 8
 	spar.mesh = sm
-	spar.position = Vector3(side_sign * 0.80, 0.16, -0.10)
-	spar.rotation = Vector3(0.0, side_sign * 0.22, -side_sign * 1.44)
+	spar.position = Vector3(side_sign * 0.78, 0.14, 0.0)
+	spar.rotation = Vector3(0.0, side_sign * -0.26, -side_sign * 1.46)
 	spar.material_override = _glider_trim_mat
 	wing.add_child(spar)
 
-	# Mid-wing rib.
+	# Mid-wing curved rib.
 	var rib := MeshInstance3D.new()
 	var rm := CylinderMesh.new()
-	rm.top_radius = 0.011
-	rm.bottom_radius = 0.015
-	rm.height = 0.72
+	rm.top_radius = 0.009
+	rm.bottom_radius = 0.014
+	rm.height = 0.62
 	rm.radial_segments = 6
 	rib.mesh = rm
-	rib.position = Vector3(side_sign * 0.72, 0.12, 0.22)
-	rib.rotation = Vector3(PI * 0.5, side_sign * 0.12, 0.0)
+	rib.position = Vector3(side_sign * 0.68, 0.13, 0.24)
+	rib.rotation = Vector3(PI * 0.5, side_sign * 0.14, 0.0)
 	rib.material_override = _glider_trim_mat
 	wing.add_child(rib)
 	return wing
 
 
 func _build_curved_sail_mesh(side_sign: float) -> ArrayMesh:
-	var segs_u: int = 8
+	var segs_u: int = 10
 	var segs_v: int = 4
 	var half_span: float = 1.62
-	var thickness: float = 0.018
+	var thickness: float = 0.016
 	var verts := PackedVector3Array()
 	var norms := PackedVector3Array()
 	var uvs := PackedVector2Array()
 	var idxs := PackedInt32Array()
 
-	# Build a smooth cambered top and bottom shell so wings read cleanly from every angle.
+	# Build a smooth swept, tapered cambered top and bottom shell so wings read sleekly from every angle.
 	for layer in range(2):
 		var y_off: float = thickness * 0.5 if layer == 0 else -thickness * 0.5
 		var base_idx: int = verts.size()
 		for iu in range(segs_u + 1):
 			var u: float = float(iu) / float(segs_u)
 			var x: float = side_sign * (0.06 + u * half_span)
-			var arch_y: float = sin(u * PI * 0.78) * 0.26 - u * u * 0.04
-			var lead_z: float = -0.22 + u * 0.36
-			var chord: float = 0.82 * (1.0 - 0.58 * u) + sin(u * PI) * 0.14
+			var arch_y: float = sin(u * PI * 0.82) * 0.24 - u * u * 0.10
+			var lead_z: float = -0.22 + u * 0.42 + u * u * 0.12
+			var chord: float = 0.78 * (1.0 - 0.72 * u) + sin(u * PI) * 0.16
 			for iv in range(segs_v + 1):
 				var v: float = float(iv) / float(segs_v)
 				var z: float = lead_z + v * chord
-				var camber: float = sin(v * PI) * 0.08 * (1.0 - 0.35 * u)
-				var scallop: float = -0.05 * sin(u * PI * 3.0) * v * v
+				var camber: float = sin(v * PI) * 0.09 * (1.0 - 0.40 * u)
+				var scallop: float = -0.07 * sin(u * PI * 3.0) * v * v
 				verts.append(Vector3(x, arch_y + camber + y_off, z + scallop))
 				norms.append(Vector3(0.0, 1.0 if layer == 0 else -1.0, 0.0))
 				uvs.append(Vector2(u, v))
@@ -1198,16 +1273,26 @@ func _build_curved_sail_mesh(side_sign: float) -> ArrayMesh:
 
 
 func _apply_glider_pose(pitch: float, bank: float) -> void:
-	if _glider_root == null or _glider_left_wing == null or _glider_right_wing == null:
+	if _glider_root == null:
 		return
 	var open_t: float = clampf(_glider_open_blend, 0.0, 1.0)
 	var ease_t: float = open_t * open_t * (3.0 - 2.0 * open_t)
-	_glider_root.position = Vector3(0.0, lerpf(-0.08, 0.42, ease_t), lerpf(0.04, 0.0, ease_t))
+	# Lifted and set back behind shoulders with slight nose-up tilt when deployed;
+	# folded compactly (shoulder-width flat pack) behind cloak when stowed on foot.
+	_glider_root.position = Vector3(0.0, lerpf(0.02, 0.44, ease_t), lerpf(0.14, 0.22, ease_t))
 	_glider_root.rotation = Vector3(
-		lerpf(0.18, clampf(pitch * 0.45, -0.55, 0.45), ease_t),
+		lerpf(0.12, clampf(pitch * 0.45, -0.55, 0.45), ease_t),
 		0.0,
 		clampf(bank * 0.35, -0.45, 0.45) * ease_t
 	)
+	var glb_active: bool = _glider_glb_holder != null and _glider_glb_holder.visible
+	if glb_active:
+		var fold_s: Vector3 = Vector3(lerpf(0.14, 1.0, ease_t), lerpf(0.36, 1.0, ease_t), lerpf(0.30, 1.0, ease_t))
+		_glider_glb_holder.scale = fold_s
+		_glider_glb_holder.rotation = Vector3(lerpf(1.42, 0.17, ease_t), 0.0, 0.0)
+		return
+	if _glider_left_wing == null or _glider_right_wing == null:
+		return
 	var fold_scale_x: float = lerpf(0.18, 1.0, ease_t)
 	var fold_scale_z: float = lerpf(0.55, 1.0, ease_t)
 	var spec: Dictionary = GLIDER_TIER_SPECS.get(maxi(_glider_tier, 1), GLIDER_TIER_SPECS[1]) as Dictionary
@@ -1276,10 +1361,11 @@ func _build_lantern_rig() -> void:
 
 	_lantern_light = OmniLight3D.new()
 	_lantern_light.name = "HipLanternLight"
-	_lantern_light.position = Vector3(0.0, -0.06, 0.04)
+	_lantern_light.position = Vector3(0.06, -0.05, -0.08)
 	_lantern_light.visible = false
 	_lantern_light.shadow_enabled = false
-	_lantern_light.omni_attenuation = 1.35
+	_lantern_light.omni_attenuation = 1.25
+	_lantern_light.light_volumetric_fog_energy = 1.8
 	_lantern_light.distance_fade_enabled = true
 	_lantern_light.distance_fade_begin = Contracts.LIGHT_FADE_BEGIN
 	_lantern_light.distance_fade_length = Contracts.LIGHT_FADE_LENGTH
@@ -1565,6 +1651,7 @@ func _make_hero_cel_material() -> ShaderMaterial:
 			"base_color": Color.WHITE,
 			"use_texture": tex != null,
 			"albedo_tex": tex,
+			"albedo_saturation": 1.15,
 			"dye_mask": _dye_mask_tex,
 			"rim_intensity": 0.16,
 			"edge_strength": 0.56,
@@ -1579,13 +1666,22 @@ func _make_hero_cel_material() -> ShaderMaterial:
 		if tex != null:
 			mat.set_shader_parameter("use_texture", true)
 			mat.set_shader_parameter("albedo_tex", tex)
+		mat.set_shader_parameter("albedo_saturation", 1.15)
 		mat.set_shader_parameter("rim_intensity", 0.16)
 		mat.set_shader_parameter("edge_strength", 0.56)
+	else:
+		mat.set_shader_parameter("base_color", Color.WHITE)
+		mat.set_shader_parameter("albedo_saturation", 1.15)
 	if m_tex != null:
 		mat.set_shader_parameter("use_metallic_map", true)
 		mat.set_shader_parameter("metallic_tex", m_tex)
 	if _dye_mask_tex != null:
 		mat.set_shader_parameter("dye_mask", _dye_mask_tex)
+	else:
+		mat.set_shader_parameter("dye_cloth", Color(0.0, 0.0, 0.0, 0.0))
+		mat.set_shader_parameter("dye_cream", Color(0.0, 0.0, 0.0, 0.0))
+		mat.set_shader_parameter("dye_leather", Color(0.0, 0.0, 0.0, 0.0))
+		mat.set_shader_parameter("dye_steel", Color(0.0, 0.0, 0.0, 0.0))
 	return mat
 
 

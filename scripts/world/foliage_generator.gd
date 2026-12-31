@@ -23,20 +23,23 @@ const SHADER_GRASS_PATH: String = "res://shaders/arena_grass.gdshader"
 const SHADER_CEL_PATH: String = "res://shaders/anime_cel.gdshader"
 
 const CHUNK_SIZE_M: float = Contracts.CHUNK_SIZE_M
-const TREE_LOD_DIST: float = 68.0
-const TREE_LOD_MARGIN: float = 6.0
-const VIS_BIG: float = 122.0
-const VIS_MID: float = 98.0
-const VIS_LOW: float = 84.0
-const VIS_GRASS: float = 58.0
+const TREE_LOD_DIST: float = 115.0
+const TREE_LOD_MARGIN: float = 8.0
+const VIS_BIG: float = 148.0
+const VIS_MID: float = 122.0
+const VIS_LOW: float = 108.0
+const VIS_GRASS: float = 96.0
 
 const MAX_ROAD_WEIGHT: float = 0.35
-const MAX_SLOPE: float = 0.52
+const MAX_SLOPE: float = 0.54
 const MAX_WORLD_R: float = 1052.0
-const MAX_MYCELIAL_LIGHTS_PER_CHUNK: int = 2
+const MAX_MYCELIAL_LIGHTS_PER_CHUNK: int = 6
+const MAX_HOLLOWS_LIGHTS_PER_CHUNK: int = 5
+const MAX_GILDED_LIGHTS_PER_CHUNK: int = 4
+const FIREFLY_MOTES_PER_CHUNK: int = 140
 
 const TREE_SPECIES_GLBS: Dictionary = {
-	"oak": ["oak_a", "oak_b", "oak_c", "oak_d"],
+	"oak": ["oak_a", "oak_b", "oak_c", "oak_d", "old_tree"],
 	"ash": ["ash_a", "ash_b", "ash_c"],
 	"sapling": ["sapling_a", "sapling_b", "sapling_c"],
 	"shrub": ["shrub_a", "shrub_b", "shrub_c", "shrub_d"],
@@ -78,17 +81,17 @@ const TREE_SPECS: Dictionary = {
 	"oak": {
 		"tier": Contracts.ToolTier.FLINT,
 		"hp": 90.0,
-		"scale_min": 0.85,
-		"scale_max": 1.24,
+		"scale_min": 1.65,
+		"scale_max": 2.80,
 		"radius": 0.58,
 		"height": 7.8,
-		"drops": [{"item_id": "wood", "count": 4}, {"item_id": "resin", "count": 2}, {"item_id": "twigs", "count": 2}],
+		"drops": [{"item_id": "wood", "count": 4}, {"item_id": "resin", "count": 2}, {"item_id": "twigs", "count": 2}, {"item_id": "raw_honey", "count": 1}],
 	},
 	"ash": {
 		"tier": Contracts.ToolTier.FLINT,
 		"hp": 70.0,
-		"scale_min": 0.88,
-		"scale_max": 1.22,
+		"scale_min": 1.45,
+		"scale_max": 2.35,
 		"radius": 0.42,
 		"height": 5.8,
 		"drops": [{"item_id": "wood", "count": 3}, {"item_id": "resin", "count": 1}, {"item_id": "twigs", "count": 2}],
@@ -96,8 +99,8 @@ const TREE_SPECS: Dictionary = {
 	"sapling": {
 		"tier": Contracts.ToolTier.HAND,
 		"hp": 30.0,
-		"scale_min": 0.86,
-		"scale_max": 1.20,
+		"scale_min": 1.05,
+		"scale_max": 1.45,
 		"radius": 0.24,
 		"height": 2.6,
 		"drops": [{"item_id": "twigs", "count": 3}, {"item_id": "wood", "count": 1}, {"item_id": "fiber", "count": 1}],
@@ -105,8 +108,8 @@ const TREE_SPECS: Dictionary = {
 	"shrub": {
 		"tier": Contracts.ToolTier.HAND,
 		"hp": 20.0,
-		"scale_min": 0.90,
-		"scale_max": 1.32,
+		"scale_min": 1.15,
+		"scale_max": 1.65,
 		"radius": 0.38,
 		"height": 1.35,
 		"drops": [{"item_id": "twigs", "count": 2}, {"item_id": "fiber", "count": 2}, {"item_id": "wild_berries", "count": 1}],
@@ -114,17 +117,17 @@ const TREE_SPECS: Dictionary = {
 	"gnarl": {
 		"tier": Contracts.ToolTier.AETHER,
 		"hp": 125.0,
-		"scale_min": 0.90,
-		"scale_max": 1.28,
+		"scale_min": 1.65,
+		"scale_max": 2.75,
 		"radius": 0.56,
 		"height": 6.8,
 		"drops": [{"item_id": "gnarlwood", "count": 4}, {"item_id": "amber_resin", "count": 2}, {"item_id": "luminous_spore", "count": 1}],
 	},
 	"acacia": {
-		"tier": Contracts.ToolTier.SUNSTEEL,
+		"tier": Contracts.ToolTier.AETHER,
 		"hp": 160.0,
-		"scale_min": 0.92,
-		"scale_max": 1.30,
+		"scale_min": 1.55,
+		"scale_max": 2.55,
 		"radius": 0.48,
 		"height": 5.8,
 		"drops": [{"item_id": "acacia_wood", "count": 4}, {"item_id": "resin", "count": 2}, {"item_id": "gilded_grain", "count": 1}],
@@ -132,180 +135,194 @@ const TREE_SPECS: Dictionary = {
 }
 
 const MAT_CONFIGS: Dictionary = {
-	# Biome 0 — The Sunken Hollows
+	# Region 0 — Forest Dungeon Ruins (sunny Ghibli emerald canopy, wildflowers, warm sunlit moss)
 	"H_tree_leaf": {
 		"shader": "leaf", "tex": "tree_leaves",
-		"col_deep": Color("2a5e54"), "col_mid": Color("488e58"), "col_light": Color("92c462"),
-		"wood_col": Color("4a3b2e"), "light_gain": 0.44, "self_glow": 0.16, "through": 0.85,
-		"wind": 0.065, "far_end": 195.0, "fade_near": 1.5, "bend": 0.0,
+		"col_deep": Color("1b5e38"), "col_mid": Color("3c984c"), "col_light": Color("a6e664"),
+		"wood_col": Color("4e3d2e"), "light_gain": 0.56, "self_glow": 0.22, "through": 1.35,
+		"wind": 0.075, "far_end": 240.0, "fade_near": 1.5, "bend": 0.0,
 	},
 	"H_leaf": {
 		"shader": "leaf", "tex": "atlas",
-		"col_deep": Color("24544f"), "col_mid": Color("3c7c4e"), "col_light": Color("88b85a"),
-		"wood_col": Color("4a3b2e"), "light_gain": 0.36, "self_glow": 0.14, "through": 0.72,
-		"wind": 0.085, "far_end": VIS_BIG, "bend": 0.34,
+		"col_deep": Color("1c5a38"), "col_mid": Color("388c48"), "col_light": Color("9ad85c"),
+		"wood_col": Color("4e3d2e"), "light_gain": 0.52, "self_glow": 0.20, "through": 1.18,
+		"wind": 0.09, "far_end": VIS_BIG, "bend": 0.34,
 	},
 	"H_plant": {
 		"shader": "plant",
-		"col_deep": Color("1f4b44"), "col_mid": Color("3a784c"), "col_light": Color("82b458"),
-		"accent_a": Color("dcd8a0"), "accent_b": Color("eee6ae"), "core_col": Color("544430"),
-		"light_gain": 0.40, "self_glow": 0.15, "through": 0.90, "wind": 0.10, "far_end": VIS_MID, "bend": 0.48,
+		"col_deep": Color("195434"), "col_mid": Color("368e4a"), "col_light": Color("98dc60"),
+		"accent_a": Color("fff4bc"), "accent_b": Color("a4e0ff"), "core_col": Color("58442e"),
+		"glow_col": Color("d8ffaa"), "glow_strength": 0.20,
+		"light_gain": 0.54, "self_glow": 0.20, "through": 1.22, "wind": 0.105, "far_end": VIS_MID, "bend": 0.48,
 	},
 	"H_flower": {
 		"shader": "plant",
-		"col_deep": Color("1e4842"), "col_mid": Color("367048"), "col_light": Color("76a856"),
-		"accent_a": Color("f8f6ee"), "accent_b": Color("f6e89e"), "core_col": Color("e8ae3a"),
-		"glow_col": Color("f8f2cc"), "glow_strength": 0.28,
-		"light_gain": 0.42, "self_glow": 0.17, "through": 0.85, "wind": 0.09, "far_end": VIS_LOW, "bend": 0.52,
+		"col_deep": Color("1d5838"), "col_mid": Color("3a8c4e"), "col_light": Color("8ed262"),
+		"accent_a": Color("fff8dc"), "accent_b": Color("7ed6ff"), "core_col": Color("f6c242"),
+		"glow_col": Color("fff4c2"), "glow_strength": 0.62,
+		"light_gain": 0.56, "self_glow": 0.22, "through": 1.15, "wind": 0.095, "far_end": VIS_LOW, "bend": 0.52,
 	},
 	"H_berry": {
 		"shader": "plant",
-		"col_deep": Color("1e4a3f"), "col_mid": Color("367247"), "col_light": Color("72a452"),
-		"accent_a": Color("c4384e"), "accent_b": Color("e85c62"), "core_col": Color("6a2838"),
-		"glow_col": Color("e85866"), "glow_strength": 0.16,
-		"light_gain": 0.44, "self_glow": 0.18, "through": 0.72, "wind": 0.07, "far_end": VIS_LOW, "bend": 0.36,
+		"col_deep": Color("1d5636"), "col_mid": Color("3a884c"), "col_light": Color("8ece60"),
+		"accent_a": Color("e0465e"), "accent_b": Color("ff7c88"), "core_col": Color("6a283c"),
+		"glow_col": Color("ff7892"), "glow_strength": 0.42,
+		"light_gain": 0.52, "self_glow": 0.20, "through": 0.96, "wind": 0.075, "far_end": VIS_LOW, "bend": 0.36,
 	},
 	"H_cave_shroom": {
 		"shader": "plant",
-		"col_deep": Color("2d3b46"), "col_mid": Color("526d74"), "col_light": Color("8cb2b0"),
-		"accent_a": Color("b8c9d4"), "accent_b": Color("f0e2b2"), "core_col": Color("8e7e6c"),
-		"glow_col": Color("d8f2ee"), "glow_strength": 0.55,
-		"light_gain": 0.42, "self_glow": 0.20, "through": 0.55, "wind": 0.03, "far_end": VIS_LOW, "bend": 0.20,
+		"col_deep": Color("16485e"), "col_mid": Color("2a8fa8"), "col_light": Color("62ecff"),
+		"accent_a": Color("3ef4ff"), "accent_b": Color("a6ffff"), "core_col": Color("7ed8e8"),
+		"glow_col": Color("44f8ff"), "glow_strength": 0.95,
+		"light_gain": 0.54, "self_glow": 0.26, "through": 0.85, "wind": 0.035, "far_end": VIS_LOW, "bend": 0.20,
 	},
 	"H_water": {
 		"shader": "plant",
-		"col_deep": Color("1a4648"), "col_mid": Color("32725c"), "col_light": Color("6cac74"),
-		"accent_a": Color("dff4f2"), "accent_b": Color("f4f2dc"), "core_col": Color("5a3c26"),
-		"light_gain": 0.38, "self_glow": 0.15, "through": 0.82, "wind": 0.085, "far_end": VIS_MID, "bend": 0.36,
+		"col_deep": Color("18523e"), "col_mid": Color("328a64"), "col_light": Color("84d27e"),
+		"accent_a": Color("e6f8ff"), "accent_b": Color("fff4cf"), "core_col": Color("5a442e"),
+		"glow_col": Color("9af2ff"), "glow_strength": 0.25,
+		"light_gain": 0.52, "self_glow": 0.20, "through": 1.08, "wind": 0.09, "far_end": VIS_MID, "bend": 0.36,
 	},
 	"H_lily": {
 		"shader": "plant",
-		"col_deep": Color("1b484c"), "col_mid": Color("347864"), "col_light": Color("70b47c"),
-		"accent_a": Color("eef8f6"), "accent_b": Color("f8f2d8"), "core_col": Color("f2c248"),
-		"glow_col": Color("a4eef6"), "glow_strength": 0.24,
-		"light_gain": 0.40, "self_glow": 0.16, "through": 0.78, "wind": 0.05, "far_end": VIS_LOW, "bend": 0.20,
+		"col_deep": Color("195642"), "col_mid": Color("328e6c"), "col_light": Color("84d88c"),
+		"accent_a": Color("f6fbff"), "accent_b": Color("ffeaa8"), "core_col": Color("f4c446"),
+		"glow_col": Color("b8f8ff"), "glow_strength": 0.45,
+		"light_gain": 0.54, "self_glow": 0.22, "through": 1.02, "wind": 0.05, "far_end": VIS_LOW, "bend": 0.20,
 	},
 
-	# Biome 1 — The Mycelial Depths
+	# Region 1 — Mystic Spore Jungle (emerald-cyan canopy, jade/violet mushrooms, crimson exotic flora accents)
 	"M_tree_leaf": {
 		"shader": "leaf", "tex": "tree_leaves",
-		"col_deep": Color("1e5c66"), "col_mid": Color("328d8c"), "col_light": Color("74dcc6"),
-		"wood_col": Color("364644"), "light_gain": 0.46, "self_glow": 0.20, "through": 1.05,
-		"wind": 0.070, "far_end": 195.0, "fade_near": 1.5, "bend": 0.0,
+		"col_deep": Color("0e5060"), "col_mid": Color("1c9094"), "col_light": Color("62f0dc"),
+		"wood_col": Color("2c464a"), "light_gain": 0.58, "self_glow": 0.32, "through": 1.32,
+		"wind": 0.075, "far_end": 240.0, "fade_near": 1.5, "bend": 0.0,
 	},
 	"M_leaf": {
 		"shader": "leaf", "tex": "atlas",
-		"col_deep": Color("1c4c56"), "col_mid": Color("2e7c7e"), "col_light": Color("6cc8b8"),
-		"wood_col": Color("364644"), "light_gain": 0.42, "self_glow": 0.16, "through": 0.95,
-		"wind": 0.085, "far_end": VIS_BIG, "bend": 0.36,
+		"col_deep": Color("104c5c"), "col_mid": Color("1f888e"), "col_light": Color("5ce4d0"),
+		"wood_col": Color("2c464a"), "light_gain": 0.54, "self_glow": 0.28, "through": 1.20,
+		"wind": 0.09, "far_end": VIS_BIG, "bend": 0.36,
 	},
 	"M_ivy": {
 		"shader": "leaf", "tex": "atlas",
-		"col_deep": Color("1a4854"), "col_mid": Color("2c787e"), "col_light": Color("66c6ba"),
-		"wood_col": Color("344442"), "light_gain": 0.40, "self_glow": 0.17, "through": 0.90,
-		"wind": 0.11, "far_end": VIS_BIG, "bend": 0.18,
+		"col_deep": Color("105264"), "col_mid": Color("22949c"), "col_light": Color("62f2e8"),
+		"wood_col": Color("2b4549"), "light_gain": 0.54, "self_glow": 0.30, "through": 1.24,
+		"wind": 0.12, "far_end": VIS_BIG, "bend": 0.18,
 	},
 	"M_plant": {
 		"shader": "plant",
-		"col_deep": Color("184c54"), "col_mid": Color("2c847c"), "col_light": Color("6cd4b2"),
-		"accent_a": Color("7ce2d4"), "accent_b": Color("b4f0e4"), "core_col": Color("324e4a"),
-		"light_gain": 0.44, "self_glow": 0.17, "through": 1.05, "wind": 0.10, "far_end": VIS_MID, "bend": 0.48,
+		"col_deep": Color("104d5c"), "col_mid": Color("1e908c"), "col_light": Color("5ce8cc"),
+		"accent_a": Color("5cf6ff"), "accent_b": Color("b8f8ff"), "core_col": Color("264c4e"),
+		"glow_col": Color("3cf6ee"), "glow_strength": 0.58,
+		"light_gain": 0.56, "self_glow": 0.28, "through": 1.24, "wind": 0.105, "far_end": VIS_MID, "bend": 0.48,
+	},
+	"M_crimson": {
+		"shader": "plant",
+		"col_deep": Color("164844"), "col_mid": Color("247864"), "col_light": Color("e64254"),
+		"accent_a": Color("e64254"), "accent_b": Color("ff7a66"), "core_col": Color("ffd494"),
+		"glow_col": Color("ff6e62"), "glow_strength": 0.88,
+		"light_gain": 0.56, "self_glow": 0.28, "through": 1.15, "wind": 0.095, "far_end": VIS_MID, "bend": 0.46,
 	},
 	"M_shroom_jade": {
 		"shader": "plant",
-		"col_deep": Color("1a4a4e"), "col_mid": Color("308c8e"), "col_light": Color("64dcd6"),
-		"accent_a": Color("2898a4"), "accent_b": Color("4ef6f0"), "core_col": Color("8ed2ca"),
-		"glow_col": Color("42faf2"), "glow_strength": 0.88,
-		"light_gain": 0.44, "self_glow": 0.22, "through": 0.55, "wind": 0.035, "far_end": VIS_LOW, "bend": 0.22,
+		"col_deep": Color("104c56"), "col_mid": Color("1fa0a4"), "col_light": Color("5cf8f0"),
+		"accent_a": Color("26f0e8"), "accent_b": Color("86ffff"), "core_col": Color("8cf2ec"),
+		"glow_col": Color("3efcf2"), "glow_strength": 1.35,
+		"light_gain": 0.58, "self_glow": 0.32, "through": 0.90, "wind": 0.035, "far_end": VIS_LOW, "bend": 0.22,
 	},
 	"M_shroom_rose": {
 		"shader": "plant",
-		"col_deep": Color("4c283e"), "col_mid": Color("8e426c"), "col_light": Color("df8ab2"),
-		"accent_a": Color("c85088"), "accent_b": Color("ff8cc2"), "core_col": Color("d8b2be"),
-		"glow_col": Color("ff78b4"), "glow_strength": 0.92,
-		"light_gain": 0.44, "self_glow": 0.22, "through": 0.55, "wind": 0.035, "far_end": VIS_LOW, "bend": 0.22,
+		"col_deep": Color("441f56"), "col_mid": Color("9a38b8"), "col_light": Color("eb8aff"),
+		"accent_a": Color("d448f4"), "accent_b": Color("f69eff"), "core_col": Color("dfbef0"),
+		"glow_col": Color("e866ff"), "glow_strength": 1.30,
+		"light_gain": 0.58, "self_glow": 0.32, "through": 0.90, "wind": 0.035, "far_end": VIS_LOW, "bend": 0.22,
 	},
 	"M_water": {
 		"shader": "plant",
-		"col_deep": Color("16464e"), "col_mid": Color("287a76"), "col_light": Color("62c4a8"),
-		"accent_a": Color("6ce6ec"), "accent_b": Color("b88cf6"), "core_col": Color("544030"),
-		"light_gain": 0.42, "self_glow": 0.17, "through": 0.92, "wind": 0.085, "far_end": VIS_MID, "bend": 0.36,
+		"col_deep": Color("104a56"), "col_mid": Color("1f8a88"), "col_light": Color("5ce2c8"),
+		"accent_a": Color("6ef6ff"), "accent_b": Color("d08cff"), "core_col": Color("3c484c"),
+		"glow_col": Color("48faf0"), "glow_strength": 0.55,
+		"light_gain": 0.54, "self_glow": 0.26, "through": 1.12, "wind": 0.09, "far_end": VIS_MID, "bend": 0.36,
 	},
 	"M_lily": {
 		"shader": "plant",
-		"col_deep": Color("164c54"), "col_mid": Color("2a847e"), "col_light": Color("66cca8"),
-		"accent_a": Color("76f2f8"), "accent_b": Color("c89cff"), "core_col": Color("f6dc76"),
-		"glow_col": Color("72f0fa"), "glow_strength": 0.36,
-		"light_gain": 0.44, "self_glow": 0.19, "through": 0.85, "wind": 0.05, "far_end": VIS_LOW, "bend": 0.20,
+		"col_deep": Color("12505c"), "col_mid": Color("22948e"), "col_light": Color("60e6cc"),
+		"accent_a": Color("72f8ff"), "accent_b": Color("de94ff"), "core_col": Color("a4fbff"),
+		"glow_col": Color("64f4ff"), "glow_strength": 0.85,
+		"light_gain": 0.56, "self_glow": 0.28, "through": 1.05, "wind": 0.05, "far_end": VIS_LOW, "bend": 0.20,
 	},
 
-	# Biome 2 — The Gilded Sunless Wastes
+	# Region 2 — Frostbound Peaks (snow-laden alpine frost pines, frost-rimed ferns, glowing ice-lotus)
 	"G_tree_leaf": {
 		"shader": "leaf", "tex": "tree_leaves",
-		"col_deep": Color("4e5b3a"), "col_mid": Color("7e8d56"), "col_light": Color("c2c482"),
-		"wood_col": Color("785c40"), "light_gain": 0.48, "self_glow": 0.14, "through": 0.78,
-		"wind": 0.065, "far_end": 195.0, "fade_near": 1.5, "bend": 0.0,
+		"col_deep": Color("204c5e"), "col_mid": Color("4c8296"), "col_light": Color("e4f4ff"),
+		"wood_col": Color("4a4c56"), "light_gain": 0.52, "self_glow": 0.16, "through": 0.70,
+		"wind": 0.065, "far_end": 240.0, "fade_near": 1.5, "bend": 0.0,
 	},
 	"G_scrub": {
 		"shader": "leaf", "tex": "atlas",
-		"col_deep": Color("48543a"), "col_mid": Color("788856"), "col_light": Color("b8be80"),
-		"wood_col": Color("785c40"), "light_gain": 0.46, "self_glow": 0.12, "through": 0.70,
-		"wind": 0.08, "far_end": VIS_BIG, "bend": 0.28,
+		"col_deep": Color("285266"), "col_mid": Color("588aa0"), "col_light": Color("dcf0ff"),
+		"wood_col": Color("4a4c56"), "light_gain": 0.50, "self_glow": 0.16, "through": 0.68,
+		"wind": 0.075, "far_end": VIS_BIG, "bend": 0.24,
 	},
 	"G_grass": {
 		"shader": "plant",
-		"col_deep": Color("685832"), "col_mid": Color("ac944e"), "col_light": Color("e6cc7c"),
-		"accent_a": Color("e4ce86"), "accent_b": Color("f4e0a0"), "core_col": Color("765e3c"),
-		"light_gain": 0.48, "self_glow": 0.12, "through": 0.95, "wind": 0.11, "far_end": VIS_LOW, "bend": 0.46,
+		"col_deep": Color("30586e"), "col_mid": Color("6ca0ba"), "col_light": Color("e2f2ff"),
+		"accent_a": Color("b8ebff"), "accent_b": Color("f0f8ff"), "core_col": Color("4a5866"),
+		"glow_col": Color("8ee6ff"), "glow_strength": 0.30,
+		"light_gain": 0.52, "self_glow": 0.18, "through": 0.85, "wind": 0.10, "far_end": VIS_LOW, "bend": 0.42,
 	},
 	"G_aloe": {
 		"shader": "plant",
-		"col_deep": Color("346256"), "col_mid": Color("5e9476"), "col_light": Color("98be92"),
-		"accent_a": Color("d45234"), "accent_b": Color("f2784a"), "core_col": Color("6e5c42"),
-		"light_gain": 0.46, "self_glow": 0.12, "through": 0.45, "wind": 0.035, "far_end": VIS_MID, "bend": 0.16,
+		"col_deep": Color("2a566a"), "col_mid": Color("5e98b2"), "col_light": Color("d6eeff"),
+		"accent_a": Color("82e8ff"), "accent_b": Color("e6f6ff"), "core_col": Color("4c5c6a"),
+		"glow_col": Color("84f2ff"), "glow_strength": 0.48,
+		"light_gain": 0.52, "self_glow": 0.18, "through": 0.62, "wind": 0.035, "far_end": VIS_MID, "bend": 0.14,
 	},
 	"G_oasis": {
 		"shader": "plant",
-		"col_deep": Color("245c34"), "col_mid": Color("489048"), "col_light": Color("94ca5e"),
-		"accent_a": Color("6e4a2c"), "accent_b": Color("8e643a"), "core_col": Color("76563a"),
-		"light_gain": 0.48, "self_glow": 0.13, "through": 0.95, "wind": 0.095, "far_end": VIS_MID, "bend": 0.40,
+		"col_deep": Color("265466"), "col_mid": Color("5490a8"), "col_light": Color("d8efff"),
+		"accent_a": Color("96ecff"), "accent_b": Color("eef8ff"), "core_col": Color("4e5a64"),
+		"glow_col": Color("84eaff"), "glow_strength": 0.38,
+		"light_gain": 0.52, "self_glow": 0.18, "through": 0.80, "wind": 0.085, "far_end": VIS_MID, "bend": 0.36,
 	},
 	"G_lotus": {
 		"shader": "plant",
-		"col_deep": Color("205a3c"), "col_mid": Color("409054"), "col_light": Color("84c668"),
-		"accent_a": Color("f2c858"), "accent_b": Color("fae498"), "core_col": Color("d68c28"),
-		"glow_col": Color("ffd970"), "glow_strength": 0.45,
-		"light_gain": 0.48, "self_glow": 0.18, "through": 0.80, "wind": 0.05, "far_end": VIS_MID, "bend": 0.25,
+		"col_deep": Color("1c4f68"), "col_mid": Color("4698ba"), "col_light": Color("ccf2ff"),
+		"accent_a": Color("84f2ff"), "accent_b": Color("e6f8ff"), "core_col": Color("9cf6ff"),
+		"glow_col": Color("84f2ff"), "glow_strength": 0.95,
+		"light_gain": 0.54, "self_glow": 0.28, "through": 0.96, "wind": 0.05, "far_end": VIS_MID, "bend": 0.22,
 	},
 }
 
 const GRASS_CONFIGS: Dictionary = {
 	Contracts.BiomeId.HOLLOWS: {
 		"ground_tex": ARENA_TEX_DIR + "ground_grass_albedo.png",
-		"ground_tint": Color(0.86, 0.96, 0.90, 1.0),
-		"tip_tint": Color(0.76, 0.94, 0.64, 1.0),
-		"hemi_sky": Color(0.32, 0.56, 0.68, 1.0),
-		"shade_tint": Color(0.56, 0.76, 0.98, 1.0),
-		"ground_size": 5.5,
-		"tip_gain": 1.48,
+		"ground_tint": Color(0.94, 1.05, 0.84, 1.0),
+		"tip_tint": Color(0.64, 0.92, 0.42, 1.0),
+		"hemi_sky": Color(0.56, 0.80, 0.96, 1.0),
+		"shade_tint": Color(0.54, 0.76, 0.98, 1.0),
+		"ground_size": 6.2,
+		"tip_gain": 1.62,
 	},
 	Contracts.BiomeId.MYCELIAL: {
 		"ground_tex": ARENA_TEX_DIR + "ground_mossfloor_albedo.png",
-		"ground_tint": Color(0.72, 0.94, 0.90, 1.0),
-		"tip_tint": Color(0.46, 0.94, 0.84, 1.0),
-		"hemi_sky": Color(0.24, 0.66, 0.62, 1.0),
-		"shade_tint": Color(0.48, 0.78, 0.92, 1.0),
-		"ground_size": 5.5,
-		"tip_gain": 1.42,
+		"ground_tint": Color(0.62, 0.98, 0.88, 1.0),
+		"tip_tint": Color(0.28, 0.98, 0.88, 1.0),
+		"hemi_sky": Color(0.32, 0.86, 0.82, 1.0),
+		"shade_tint": Color(0.50, 0.84, 0.92, 1.0),
+		"ground_size": 5.2,
+		"tip_gain": 1.72,
 	},
 	Contracts.BiomeId.GILDED: {
-		"ground_tex": ARENA_TEX_DIR + "ground_sandstone_albedo.png",
-		"ground_tint": Color(0.96, 0.88, 0.68, 1.0),
-		"tip_tint": Color(0.96, 0.84, 0.52, 1.0),
-		"hemi_sky": Color(0.54, 0.44, 0.34, 1.0),
-		"shade_tint": Color(0.72, 0.64, 0.78, 1.0),
-		"ground_size": 6.0,
-		"tip_gain": 1.32,
+		"ground_tex": "res://assets/textures/stratum_d/d_sand_albedo.png",
+		"ground_tint": Color(0.80, 0.90, 1.0, 1.0),
+		"tip_tint": Color(0.88, 0.96, 1.04, 1.0),
+		"hemi_sky": Color(0.68, 0.86, 1.0, 1.0),
+		"shade_tint": Color(0.52, 0.72, 1.0, 1.0),
+		"ground_size": 6.2,
+		"tip_gain": 1.54,
 	},
 }
 
@@ -355,6 +372,8 @@ static var _material_cache: Dictionary = {}
 static var _bark_material_cache: Dictionary = {}
 static var _grass_material_cache: Dictionary = {}
 static var _grass_tuft_meshes: Array[ArrayMesh] = []
+static var _firefly_mesh: ArrayMesh = null
+static var _firefly_mat_cache: Dictionary = {}
 static var _white_mask_tex: ImageTexture = null
 static var _noise_tex: Texture2D = null
 static var _atlas_tex: Texture2D = null
@@ -373,6 +392,8 @@ static func clear_static_caches() -> void:
 	_bark_material_cache.clear()
 	_grass_material_cache.clear()
 	_grass_tuft_meshes.clear()
+	_firefly_mat_cache.clear()
+	_firefly_mesh = null
 
 
 static func get_all_expected_glb_paths() -> Array[String]:
@@ -432,16 +453,20 @@ func populate_chunk(coord: Vector2i, chunk_node: Node3D, is_near: bool) -> void:
 	var tree_buckets: Dictionary = {}
 	var grass_buckets: Dictionary = {} # biome_id -> [ [xfs0], [xfs1], [xfs2] ]
 	var entries: Dictionary = {} # node_id -> entry dict
-	var lights: Array[OmniLight3D] = []
+	var lights: Array[Light3D] = []
 	var tree_idx: int = 0
 	var forage_idx: int = 0
 
-	# --- 1. Trees (deterministic species per biome) ---
+	# --- 1. Trees (towering Avatar/Pandora jungle canopy + 15% cathedral giants) ---
 	var center_biome: int = _sample_biome(origin_x + CHUNK_SIZE_M * 0.5, origin_z + CHUNK_SIZE_M * 0.5)
-	var tree_attempts: int = 34 if center_biome != Contracts.BiomeId.GILDED else 20
+	var tree_attempts: int = 230 if center_biome != Contracts.BiomeId.GILDED else 180
 	if not is_near:
-		tree_attempts = int(roundf(float(tree_attempts) * 0.72))
+		tree_attempts = int(roundf(float(tree_attempts) * 0.78))
 	var placed_tree_xz: Array[Vector2] = []
+	var placed_tree_meta: Array[Dictionary] = []
+	var hollows_lights: int = 0
+	var mycelial_lights: int = 0
+	var gilded_lights: int = 0
 
 	for _i: int in range(tree_attempts):
 		var wx: float = rng.randf_range(origin_x + 4.0, origin_x + CHUNK_SIZE_M - 4.0)
@@ -460,7 +485,7 @@ func populate_chunk(coord: Vector2i, chunk_node: Node3D, is_near: bool) -> void:
 			continue
 		if _sample_slope(wx, wz) > MAX_SLOPE:
 			continue
-		if _too_close_2d(wx, wz, placed_tree_xz, 6.2):
+		if _too_close_2d(wx, wz, placed_tree_xz, 3.4):
 			continue
 
 		var biome_id: int = _sample_biome(wx, wz)
@@ -469,12 +494,16 @@ func populate_chunk(coord: Vector2i, chunk_node: Node3D, is_near: bool) -> void:
 		var model_list: Array = TREE_SPECIES_GLBS[species]
 		var model_id: String = String(model_list[rng.randi() % model_list.size()])
 		var sc: float = rng.randf_range(float(spec["scale_min"]), float(spec["scale_max"]))
+		# ~15% towering cathedral canopy giants
+		if species in ["oak", "ash", "gnarl", "acacia"] and rng.randf() < 0.15:
+			sc += 0.55
 		var yaw: float = rng.randf_range(0.0, TAU)
 		var low_y: float = _tree_embed_y(wx, wz, sc)
 		var pos: Vector3 = Vector3(wx, low_y, wz)
 		var xf: Transform3D = Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * sc), pos)
 
 		placed_tree_xz.append(Vector2(wx, wz))
+		placed_tree_meta.append({"pos": pos, "biome_id": biome_id, "species": species, "sc": sc})
 		if _harvested_ids.has(tid):
 			continue
 
@@ -491,7 +520,7 @@ func populate_chunk(coord: Vector2i, chunk_node: Node3D, is_near: bool) -> void:
 			"hp": float(spec["hp"]),
 			"max_hp": float(spec["hp"]),
 			"drops": drops_copy,
-			"trunk_radius": float(spec["radius"]) * sc,
+			"trunk_radius": float(spec["radius"]) * minf(sc, 1.75),
 			"trunk_height": float(spec["height"]) * sc,
 			"is_forageable": false,
 			"harvested": false,
@@ -511,8 +540,104 @@ func populate_chunk(coord: Vector2i, chunk_node: Node3D, is_near: bool) -> void:
 			var proxy: _HarvestProxy = _spawn_proxy_collider(holder, rec)
 			rec["collider"] = proxy
 
+	# --- 1b. Dense glowing grove clusters & hanging vines around trees in ALL 3 biomes ---
+	if is_near:
+		for tm: Dictionary in placed_tree_meta:
+			var tp: Vector3 = tm["pos"]
+			var tb_id: int = int(tm["biome_id"])
+			var tsp: String = String(tm["species"])
+			var tsc: float = float(tm["sc"])
+			var ring_count: int = 3 + (rng.randi() % 3) # 3..5 lush understory props per tree grove
+			for r_i: int in range(ring_count):
+				var ga: float = (float(r_i) / float(ring_count)) * TAU + rng.randf_range(-0.65, 0.65)
+				var gd: float = rng.randf_range(2.0, 5.4)
+				var cx_p: float = tp.x + cos(ga) * gd
+				var cz_p: float = tp.z + sin(ga) * gd
+				if sqrt(cx_p * cx_p + cz_p * cz_p) > MAX_WORLD_R:
+					continue
+				if _is_excluded(cx_p, cz_p, 1.2, chunk_excl) or _is_road_blocked(cx_p, cz_p) or _is_water(cx_p, cz_p):
+					continue
+				if _sample_slope(cx_p, cz_p) > MAX_SLOPE:
+					continue
+				var cy_p: float = _sample_height(cx_p, cz_p)
+				if tb_id == Contracts.BiomeId.HOLLOWS:
+					if r_i == 0:
+						var sk_h: String = ["bush_dome", "bush_wide", "bush_tall"][rng.randi() % 3]
+						_push_foliage(mm_buckets, sk_h, "H_leaf", Vector3(cx_p, cy_p - 0.04, cz_p), rng, 1.35, 2.25)
+					else:
+						var rr_h: float = rng.randf()
+						if rr_h < 0.45:
+							var fk_h: String = ["fern_bed", "broad_leaf", "seed_grass"][rng.randi() % 3]
+							_push_foliage(mm_buckets, fk_h, "H_plant", Vector3(cx_p, cy_p - 0.02, cz_p), rng, 1.35, 2.30)
+						elif rr_h < 0.78:
+							_push_foliage(mm_buckets, "flower_carpet", "H_flower", Vector3(cx_p, cy_p - 0.01, cz_p), rng, 1.35, 2.15)
+						else:
+							_push_foliage(mm_buckets, "glow_shroom", "H_cave_shroom", Vector3(cx_p, cy_p - 0.02, cz_p), rng, 1.40, 2.45)
+							if hollows_lights < MAX_HOLLOWS_LIGHTS_PER_CHUNK:
+								hollows_lights += 1
+								var h_col: Color = Color(0.28, 0.90, 1.0) if rng.randf() < 0.72 else Color(0.64, 0.56, 1.0)
+								lights.append(_spawn_bio_light(holder, Vector3(cx_p, cy_p + 1.45, cz_p), h_col, rng.randf_range(3.2, 4.2), rng.randf_range(22.0, 27.0), 3.0))
+				elif tb_id == Contracts.BiomeId.MYCELIAL:
+					if r_i == 0:
+						var sm_g: String = "M_shroom_jade" if rng.randf() < 0.54 else "M_shroom_rose"
+						_push_foliage(mm_buckets, "glow_shroom", sm_g, Vector3(cx_p, cy_p - 0.02, cz_p), rng, 1.50, 2.90)
+						if mycelial_lights < MAX_MYCELIAL_LIGHTS_PER_CHUNK and rng.randf() < 0.35:
+							mycelial_lights += 1
+							var lc_g: Color = Color(0.18, 0.98, 0.90) if sm_g == "M_shroom_jade" else Color(0.92, 0.38, 1.0)
+							lights.append(_spawn_bio_light(holder, Vector3(cx_p, cy_p + 1.65, cz_p), lc_g, rng.randf_range(3.4, 4.4), rng.randf_range(23.0, 28.0), 3.4))
+					elif r_i == 1 and rng.randf() < 0.45:
+						var ck_m: String = "flower_carpet" if rng.randf() < 0.55 else "broad_leaf"
+						_push_foliage(mm_buckets, ck_m, "M_crimson", Vector3(cx_p, cy_p - 0.02, cz_p), rng, 1.38, 2.30)
+					else:
+						var fk_m: String = ["fern_bed", "broad_leaf", "bush_wide"][rng.randi() % 3]
+						var mk_m: String = "M_leaf" if fk_m == "bush_wide" else "M_plant"
+						_push_foliage(mm_buckets, fk_m, mk_m, Vector3(cx_p, cy_p - 0.03, cz_p), rng, 1.40, 2.35)
+				else:
+					if r_i == 0:
+						_push_foliage(mm_buckets, "palm_seedling" if rng.randf() < 0.55 else "bush_tall", "G_oasis" if rng.randf() < 0.55 else "G_scrub", Vector3(cx_p, cy_p - 0.04, cz_p), rng, 1.35, 2.25)
+					else:
+						var rr_g: float = rng.randf()
+						if rr_g < 0.45:
+							_push_foliage(mm_buckets, "fern_bed" if rng.randf() < 0.55 else "broad_leaf", "G_oasis", Vector3(cx_p, cy_p - 0.02, cz_p), rng, 1.35, 2.30)
+						elif rr_g < 0.78:
+							_push_foliage(mm_buckets, "flower_carpet", "G_lotus", Vector3(cx_p, cy_p - 0.01, cz_p), rng, 1.35, 2.15)
+							if gilded_lights < MAX_GILDED_LIGHTS_PER_CHUNK and rng.randf() < 0.25:
+								gilded_lights += 1
+								var g_col: Color = Color(0.56, 0.90, 1.0)
+								lights.append(_spawn_bio_light(holder, Vector3(cx_p, cy_p + 1.40, cz_p), g_col, rng.randf_range(3.2, 4.2), rng.randf_range(22.0, 26.0), 3.0))
+						else:
+							_push_foliage(mm_buckets, "aloe", "G_aloe", Vector3(cx_p, cy_p - 0.02, cz_p), rng, 1.30, 2.15)
+
+			# Companion saplings/shrubs near trunk edges for multi-tier jungle canopy
+			if rng.randf() < 0.65:
+				var sa: float = rng.randf_range(0.0, TAU)
+				var sd: float = rng.randf_range(2.6, 5.4)
+				var sx: float = tp.x + cos(sa) * sd
+				var sz: float = tp.z + sin(sa) * sd
+				if sqrt(sx * sx + sz * sz) <= MAX_WORLD_R and not _is_excluded(sx, sz, 1.6, chunk_excl) and not _is_road_blocked(sx, sz) and not _is_water(sx, sz) and _sample_slope(sx, sz) <= MAX_SLOPE:
+					var sy_p: float = _sample_height(sx, sz)
+					if tb_id == Contracts.BiomeId.HOLLOWS:
+						_push_foliage(mm_buckets, "bush_tall" if rng.randf() < 0.5 else "hedge_low", "H_leaf", Vector3(sx, sy_p - 0.05, sz), rng, 1.45, 2.35)
+					elif tb_id == Contracts.BiomeId.MYCELIAL:
+						_push_foliage(mm_buckets, "bush_dome" if rng.randf() < 0.5 else "bush_tall", "M_leaf", Vector3(sx, sy_p - 0.05, sz), rng, 1.45, 2.35)
+					else:
+						_push_foliage(mm_buckets, "bush_tall" if rng.randf() < 0.5 else "bush_dome", "G_scrub", Vector3(sx, sy_p - 0.05, sz), rng, 1.40, 2.28)
+
+			# Hanging glowing vine curtains draped from tall canopy trees (lush in Regions 0 & 1; sparse frost vines in Region 2)
+			var vine_chance: float = 0.58 if tb_id != Contracts.BiomeId.GILDED else 0.22
+			var vine_mat_k: String = "M_ivy" if tb_id == Contracts.BiomeId.MYCELIAL else ("H_leaf" if tb_id == Contracts.BiomeId.HOLLOWS else "G_scrub")
+			if tsp in ["oak", "ash", "gnarl", "acacia"] and rng.randf() < vine_chance:
+				var v_count: int = 1 + (rng.randi() % 2)
+				for _vi: int in range(v_count):
+					var a_v: float = rng.randf_range(0.0, TAU)
+					var vr: float = rng.randf_range(1.6, 3.8)
+					var vx: float = tp.x + cos(a_v) * vr
+					var vz: float = tp.z + sin(a_v) * vr
+					var vy_off: float = rng.randf_range(5.5, 9.5) * clampf(tsc * 0.55, 0.85, 1.45)
+					_push_foliage(mm_buckets, "vine_hang", vine_mat_k, Vector3(vx, tp.y + vy_off, vz), rng, 1.30, 2.30)
+
 	# --- 2. Understory, water flora, cliff ivy, and forageables ---
-	var bush_attempts: int = 72 if is_near else 18
+	var bush_attempts: int = 620 if is_near else 110
 	for _j: int in range(bush_attempts):
 		var bx: float = rng.randf_range(origin_x + 2.0, origin_x + CHUNK_SIZE_M - 2.0)
 		var bz: float = rng.randf_range(origin_z + 2.0, origin_z + CHUNK_SIZE_M - 2.0)
@@ -533,72 +658,81 @@ func populate_chunk(coord: Vector2i, chunk_node: Node3D, is_near: bool) -> void:
 			var depth: float = water_y - by
 			if depth >= 0.12 and depth <= 4.2:
 				if depth <= 1.15 and rng.randf() < 0.55:
-					_push_foliage(mm_buckets, "reeds", _shore_mat(biome_id), Vector3(bx, by - 0.05, bz), rng, 0.92, 1.38)
+					_push_foliage(mm_buckets, "reeds", _shore_mat(biome_id), Vector3(bx, by - 0.05, bz), rng, 1.25, 1.95)
 				else:
-					_push_foliage(mm_buckets, "lily_pad", _lily_mat(biome_id), Vector3(bx, water_y + 0.04, bz), rng, 0.78, 1.18)
+					_push_foliage(mm_buckets, "lily_pad", _lily_mat(biome_id), Vector3(bx, water_y + 0.04, bz), rng, 1.05, 1.75)
 			continue
 
 		if slope > MAX_SLOPE:
+			if slope <= 0.85 and rng.randf() < 0.35:
+				var cliff_vine_k: String = "M_ivy" if biome_id == Contracts.BiomeId.MYCELIAL else ("H_leaf" if biome_id == Contracts.BiomeId.HOLLOWS else "G_scrub")
+				_push_foliage(mm_buckets, "ivy_wall", cliff_vine_k, Vector3(bx, by + 0.4, bz), rng, 1.35, 2.25)
 			continue
 
 		if biome_id == Contracts.BiomeId.HOLLOWS:
 			if by < 13.8 and rng.randf() < 0.35:
 				var mk_h: String = "reeds" if rng.randf() < 0.65 else "lily_pad"
-				_push_foliage(mm_buckets, mk_h, "H_water" if mk_h == "reeds" else "H_lily", Vector3(bx, by - 0.02, bz), rng, 0.85, 1.25)
+				_push_foliage(mm_buckets, mk_h, "H_water" if mk_h == "reeds" else "H_lily", Vector3(bx, by - 0.02, bz), rng, 1.25, 1.95)
+			elif slope >= 0.32 and rng.randf() < 0.40:
+				_push_foliage(mm_buckets, "ivy_wall", "H_leaf", Vector3(bx, by + 0.2, bz), rng, 1.30, 2.15)
 			else:
 				var r_h: float = rng.randf()
-				if r_h < 0.34:
+				if r_h < 0.32:
 					var bk: String = ["bush_dome", "bush_wide", "bush_tall", "hedge_low"][rng.randi() % 4]
-					_push_foliage(mm_buckets, bk, "H_leaf", Vector3(bx, by - 0.04, bz), rng, 1.05, 1.58)
-				elif r_h < 0.74:
+					_push_foliage(mm_buckets, bk, "H_leaf", Vector3(bx, by - 0.04, bz), rng, 1.35, 2.25)
+				elif r_h < 0.66:
 					var pk: String = ["fern_bed", "seed_grass", "broad_leaf"][rng.randi() % 3]
-					_push_foliage(mm_buckets, pk, "H_plant", Vector3(bx, by - 0.02, bz), rng, 0.92, 1.42)
+					_push_foliage(mm_buckets, pk, "H_plant", Vector3(bx, by - 0.02, bz), rng, 1.35, 2.25)
+				elif r_h < 0.88:
+					_push_foliage(mm_buckets, "flower_carpet", "H_flower", Vector3(bx, by - 0.01, bz), rng, 1.35, 2.15)
 				else:
-					_push_foliage(mm_buckets, "flower_carpet", "H_flower", Vector3(bx, by - 0.01, bz), rng, 0.95, 1.38)
+					_push_foliage(mm_buckets, "glow_shroom", "H_cave_shroom", Vector3(bx, by - 0.02, bz), rng, 1.45, 2.40)
+					if is_near and hollows_lights < MAX_HOLLOWS_LIGHTS_PER_CHUNK and rng.randf() < 0.24:
+						hollows_lights += 1
+						lights.append(_spawn_bio_light(holder, Vector3(bx, by + 1.45, bz), Color(0.28, 0.90, 1.0), rng.randf_range(3.2, 4.2), rng.randf_range(22.0, 27.0), 3.0))
 		elif biome_id == Contracts.BiomeId.MYCELIAL:
 			var water_m: float = _get_water_level(biome_id)
 			if by >= water_m - 0.25 and by <= water_m + 1.45 and rng.randf() < 0.45:
-				_push_foliage(mm_buckets, "reeds", "M_water", Vector3(bx, by - 0.03, bz), rng, 0.95, 1.42)
-			elif slope >= 0.30 and rng.randf() < 0.50:
-				var vk: String = "ivy_wall" if rng.randf() < 0.55 else "vine_hang"
-				var y_off: float = 0.0 if vk == "ivy_wall" else 2.2
-				_push_foliage(mm_buckets, vk, "M_ivy", Vector3(bx, by + y_off, bz), rng, 0.95, 1.38)
+				_push_foliage(mm_buckets, "reeds", "M_water", Vector3(bx, by - 0.03, bz), rng, 1.30, 2.10)
+			elif slope >= 0.30 and rng.randf() < 0.52:
+				var vk: String = "ivy_wall" if rng.randf() < 0.60 else "vine_hang"
+				var y_off: float = 0.0 if vk == "ivy_wall" else 3.2
+				_push_foliage(mm_buckets, vk, "M_ivy", Vector3(bx, by + y_off, bz), rng, 1.35, 2.25)
 			else:
 				var r_m: float = rng.randf()
-				if r_m < 0.36:
-					var sm: String = "M_shroom_jade" if rng.randf() < 0.56 else "M_shroom_rose"
-					_push_foliage(mm_buckets, "glow_shroom", sm, Vector3(bx, by - 0.02, bz), rng, 0.95, 1.52)
-					if is_near and lights.size() < MAX_MYCELIAL_LIGHTS_PER_CHUNK and rng.randf() < 0.16:
-						var lc: Color = Color(0.28, 0.94, 0.88) if sm == "M_shroom_jade" else Color(0.96, 0.44, 0.72)
-						lights.append(_spawn_bio_light(holder, Vector3(bx, by + 0.95, bz), lc))
+				if r_m < 0.34:
+					var sm: String = "M_shroom_jade" if rng.randf() < 0.52 else "M_shroom_rose"
+					_push_foliage(mm_buckets, "glow_shroom", sm, Vector3(bx, by - 0.02, bz), rng, 1.50, 2.90)
+					if is_near and mycelial_lights < MAX_MYCELIAL_LIGHTS_PER_CHUNK and rng.randf() < 0.18:
+						mycelial_lights += 1
+						var lc: Color = Color(0.18, 0.98, 0.90) if sm == "M_shroom_jade" else Color(0.92, 0.38, 1.0)
+						lights.append(_spawn_bio_light(holder, Vector3(bx, by + 1.60, bz), lc, rng.randf_range(3.4, 4.4), rng.randf_range(23.0, 28.0), 3.6))
+				elif r_m < 0.52:
+					# Rich crimson-scarlet exotic jungle flora accents (image_7.png inspiration).
+					var cm_k: String = "flower_carpet" if rng.randf() < 0.55 else "broad_leaf"
+					_push_foliage(mm_buckets, cm_k, "M_crimson", Vector3(bx, by - 0.02, bz), rng, 1.35, 2.30)
 				elif r_m < 0.78:
-					var pk_m: String = "fern_bed" if rng.randf() < 0.60 else "broad_leaf"
-					_push_foliage(mm_buckets, pk_m, "M_plant", Vector3(bx, by - 0.02, bz), rng, 1.05, 1.55)
+					var pk_m: String = "fern_bed" if rng.randf() < 0.58 else "broad_leaf"
+					_push_foliage(mm_buckets, pk_m, "M_plant", Vector3(bx, by - 0.02, bz), rng, 1.35, 2.35)
 				else:
-					_push_foliage(mm_buckets, "bush_wide" if rng.randf() < 0.5 else "bush_dome", "M_leaf", Vector3(bx, by - 0.04, bz), rng, 1.08, 1.56)
+					_push_foliage(mm_buckets, "bush_wide" if rng.randf() < 0.5 else "bush_dome", "M_leaf", Vector3(bx, by - 0.04, bz), rng, 1.35, 2.25)
 		else:
-			# Biome 2 — Gilded Sunless Wastes (dry oasis channels below ~17.5 m)
-			if by < 17.5 and rng.randf() < 0.58:
-				var ok: String = "papyrus" if rng.randf() < 0.55 else "palm_seedling"
-				_push_foliage(mm_buckets, ok, "G_oasis", Vector3(bx, by - 0.03, bz), rng, 1.02, 1.50)
+			# Region 2 — Frostbound Peaks (frosted alpine ferns, snow-dusted shrubs, glowing frost-cyan ice-lotus)
+			if slope >= 0.30 and rng.randf() < 0.30:
+				_push_foliage(mm_buckets, "ivy_wall", "G_scrub", Vector3(bx, by + 0.2, bz), rng, 1.30, 2.10)
 			else:
 				var r_g: float = rng.randf()
-				if r_g < 0.34:
-					_push_foliage(mm_buckets, "desert_scrub", "G_scrub", Vector3(bx, by - 0.03, bz), rng, 1.05, 1.58)
-				elif r_g < 0.66:
-					_push_foliage(mm_buckets, "aloe", "G_aloe", Vector3(bx, by - 0.02, bz), rng, 0.96, 1.48)
+				if r_g < 0.28:
+					_push_foliage(mm_buckets, "fern_bed" if rng.randf() < 0.55 else "broad_leaf", "G_oasis", Vector3(bx, by - 0.02, bz), rng, 1.30, 2.15)
+				elif r_g < 0.54:
+					_push_foliage(mm_buckets, "bush_tall" if rng.randf() < 0.55 else "bush_dome", "G_scrub", Vector3(bx, by - 0.04, bz), rng, 1.35, 2.25)
+				elif r_g < 0.76:
+					_push_foliage(mm_buckets, "flower_carpet", "G_lotus", Vector3(bx, by - 0.01, bz), rng, 1.32, 2.05)
+					if is_near and gilded_lights < MAX_GILDED_LIGHTS_PER_CHUNK and rng.randf() < 0.16:
+						gilded_lights += 1
+						lights.append(_spawn_bio_light(holder, Vector3(bx, by + 1.35, bz), Color(0.56, 0.90, 1.0), rng.randf_range(3.2, 4.2), rng.randf_range(22.0, 26.0), 2.8))
 				else:
-					_push_foliage(mm_buckets, "tough_grass", "G_grass", Vector3(bx, by - 0.01, bz), rng, 0.95, 1.44)
-
-	# Extra hanging vines draped from gnarl trees in Biome 1
-	if is_near:
-		for tree_p: Vector2 in placed_tree_xz:
-			if _sample_biome(tree_p.x, tree_p.y) == Contracts.BiomeId.MYCELIAL and rng.randf() < 0.35:
-				var ty: float = _sample_height(tree_p.x, tree_p.y)
-				var a_v: float = rng.randf_range(0.0, TAU)
-				var vx: float = tree_p.x + cos(a_v) * 1.4
-				var vz: float = tree_p.y + sin(a_v) * 1.4
-				_push_foliage(mm_buckets, "vine_hang", "M_ivy", Vector3(vx, ty + 4.4, vz), rng, 0.85, 1.18)
+					_push_foliage(mm_buckets, "tough_grass" if rng.randf() < 0.55 else "aloe", "G_grass" if rng.randf() < 0.55 else "G_aloe", Vector3(bx, by - 0.02, bz), rng, 1.25, 2.05)
 
 	# --- 3. Forageables (tier 0 instant hand-harvestable clusters) ---
 	var forage_attempts: int = 12 if is_near else 6
@@ -624,7 +758,7 @@ func populate_chunk(coord: Vector2i, chunk_node: Node3D, is_near: bool) -> void:
 		var fbiome: int = _sample_biome(fx, fz)
 		var fy: float = _sample_height(fx, fz)
 		var fcfg: Dictionary = _pick_forageable(fbiome, fy, rng)
-		var fscale: float = rng.randf_range(0.95, 1.28)
+		var fscale: float = rng.randf_range(1.15, 1.65)
 		var fyaw: float = rng.randf_range(0.0, TAU)
 		var fpos: Vector3 = Vector3(fx, fy - 0.02, fz)
 		var fxf: Transform3D = Transform3D(Basis(Vector3.UP, fyaw).scaled(Vector3.ONE * fscale), fpos)
@@ -672,10 +806,14 @@ func populate_chunk(coord: Vector2i, chunk_node: Node3D, is_near: bool) -> void:
 			var fproxy: _HarvestProxy = _spawn_proxy_collider(holder, frec)
 			frec["collider"] = fproxy
 
-	# --- 4. Wind-swaying real grass blades (near chunks, zero collision) ---
+	# --- 4. Wind-swaying real grass blades (Avatar lush carpet, batched into 3 MultiMeshes) ---
 	if is_near:
-		var grass_attempts: int = 150
+		var grass_target_tufts: int = 420 if center_biome != Contracts.BiomeId.GILDED else 300
+		var grass_attempts: int = 860 if center_biome != Contracts.BiomeId.GILDED else 640
+		var grass_placed: int = 0
 		for _g: int in range(grass_attempts):
+			if grass_placed >= grass_target_tufts:
+				break
 			var gx: float = rng.randf_range(origin_x + 1.0, origin_x + CHUNK_SIZE_M - 1.0)
 			var gz: float = rng.randf_range(origin_z + 1.0, origin_z + CHUNK_SIZE_M - 1.0)
 			if sqrt(gx * gx + gz * gz) > MAX_WORLD_R:
@@ -690,15 +828,31 @@ func populate_chunk(coord: Vector2i, chunk_node: Node3D, is_near: bool) -> void:
 				continue
 			var gbiome: int = _sample_biome(gx, gz)
 			var gy: float = _sample_height(gx, gz)
-			var gs: float = rng.randf_range(0.24, 0.42)
+			var gs: float = rng.randf_range(0.60, 1.08)
 			var gxf: Transform3D = Transform3D(
-				Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3(gs * 1.25, gs, gs * 1.25)),
-				Vector3(gx, gy - 0.01, gz)
+				Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3(gs * 1.42, gs * 0.96, gs * 1.42)),
+				Vector3(gx, gy - 0.02, gz)
 			)
 			if not grass_buckets.has(gbiome):
 				grass_buckets[gbiome] = [[], [], []]
 			var var_idx: int = rng.randi() % 3
 			((grass_buckets[gbiome] as Array)[var_idx] as Array).append(gxf)
+			grass_placed += 1
+
+	# --- 4b. Volumetric canopy light shafts (3 SpotLight3D per near chunk) ---
+	if is_near:
+		for s_i: int in range(3):
+			var sx_l: float = rng.randf_range(origin_x + 22.0, origin_x + CHUNK_SIZE_M - 22.0)
+			var sz_l: float = rng.randf_range(origin_z + 22.0, origin_z + CHUNK_SIZE_M - 22.0)
+			var s_biome: int = _sample_biome(sx_l, sz_l)
+			var sy_g: float = _sample_height(sx_l, sz_l)
+			var s_col: Color = Color(1.0, 0.94, 0.72) if s_i % 2 == 0 else Color(0.54, 0.90, 1.0)
+			if s_biome == Contracts.BiomeId.MYCELIAL:
+				s_col = Color(0.24, 0.98, 0.86)
+			elif s_biome == Contracts.BiomeId.GILDED:
+				s_col = Color(0.68, 0.88, 1.0)
+			var spot: SpotLight3D = _spawn_canopy_shaft(holder, Vector3(sx_l, sy_g + 34.0, sz_l), s_col, rng)
+			lights.append(spot)
 
 	# --- 5. Emit MultiMeshInstance3D batches ---
 	var chunk_instances: int = 0
@@ -713,7 +867,7 @@ func populate_chunk(coord: Vector2i, chunk_node: Node3D, is_near: bool) -> void:
 		else:
 			chunk_trees += 1
 
-	# Tree MultiMeshes (wood + leaves near, far LOD past TREE_LOD_DIST or far chunks)
+	# Tree MultiMeshes (wood + leaves near, far LOD past TREE_LOD_DIST or far chunks; old_tree keeps wood+leaves with no far pop-out)
 	for tb_key: String in tree_buckets:
 		var tb: Dictionary = tree_buckets[tb_key]
 		var model_id: String = String(tb["model_id"])
@@ -725,16 +879,18 @@ func populate_chunk(coord: Vector2i, chunk_node: Node3D, is_near: bool) -> void:
 		var parts: Dictionary = _load_tree_parts(model_id)
 		var wood_mat: ShaderMaterial = _get_bark_material(species)
 		var leaf_mat: ShaderMaterial = _get_tree_leaf_material(biome_id)
+		var has_far: bool = parts.has("far")
 
-		if is_near and parts.has("wood") and parts.has("leaves"):
-			var wood_mm: MultiMesh = _create_tree_multimesh(holder, "TreeW_%s_%d_%d" % [model_id, coord.x, coord.y], parts["wood"] as Mesh, items, wood_mat, true, 0.0, TREE_LOD_DIST, entries)
-			var leaf_mm: MultiMesh = _create_tree_multimesh(holder, "TreeL_%s_%d_%d" % [model_id, coord.x, coord.y], parts["leaves"] as Mesh, items, leaf_mat, false, 0.0, TREE_LOD_DIST, entries)
+		if parts.has("wood") and parts.has("leaves") and (is_near or not has_far):
+			var lod_end: float = TREE_LOD_DIST if (is_near and has_far) else 0.0
+			var wood_mm: MultiMesh = _create_tree_multimesh(holder, "TreeW_%s_%d_%d" % [model_id, coord.x, coord.y], parts["wood"] as Mesh, items, wood_mat, true, 0.0, lod_end, entries)
+			var leaf_mm: MultiMesh = _create_tree_multimesh(holder, "TreeL_%s_%d_%d" % [model_id, coord.x, coord.y], parts["leaves"] as Mesh, items, leaf_mat, false, 0.0, lod_end, entries)
 			if wood_mm != null:
 				chunk_draws += 1
 				chunk_instances += items.size()
 			if leaf_mm != null:
 				chunk_draws += 1
-		if parts.has("far"):
+		if has_far:
 			var far_mesh: Mesh = _get_far_tree_mesh(model_id, biome_id, parts["far"] as Mesh, wood_mat, leaf_mat)
 			var range_begin: float = TREE_LOD_DIST if is_near else 0.0
 			var far_mm: MultiMesh = _create_tree_multimesh(holder, "TreeF_%s_%d_%d" % [model_id, coord.x, coord.y], far_mesh, items, null, false, range_begin, 0.0, entries)
@@ -774,7 +930,7 @@ func populate_chunk(coord: Vector2i, chunk_node: Node3D, is_near: bool) -> void:
 		mmi.multimesh = mm
 		mmi.material_override = mat
 		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		mmi.extra_cull_margin = 0.8
+		mmi.extra_cull_margin = 1.2
 		mmi.visibility_range_end = _vis_end_for_mesh(mesh_id)
 		holder.add_child(mmi)
 		chunk_draws += 1
@@ -802,11 +958,34 @@ func populate_chunk(coord: Vector2i, chunk_node: Node3D, is_near: bool) -> void:
 				gmmi.multimesh = gmm
 				gmmi.material_override = gmat
 				gmmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-				gmmi.extra_cull_margin = 0.6
+				gmmi.extra_cull_margin = 0.8
 				gmmi.visibility_range_end = VIS_GRASS
 				holder.add_child(gmmi)
 				chunk_draws += 1
 				chunk_instances += gxfs.size()
+
+		# Single-draw-call floating bioluminescent firefly / spore motes (Slime-Style anime_cel)
+		var ff_mm: MultiMesh = MultiMesh.new()
+		ff_mm.transform_format = MultiMesh.TRANSFORM_3D
+		ff_mm.mesh = _ensure_firefly_mesh()
+		ff_mm.instance_count = FIREFLY_MOTES_PER_CHUNK
+		for f_i: int in range(FIREFLY_MOTES_PER_CHUNK):
+			var mx: float = rng.randf_range(origin_x + 2.0, origin_x + CHUNK_SIZE_M - 2.0)
+			var mz: float = rng.randf_range(origin_z + 2.0, origin_z + CHUNK_SIZE_M - 2.0)
+			var my: float = _sample_height(mx, mz) + rng.randf_range(0.8, 16.0)
+			var msc: float = rng.randf_range(0.035, 0.068)
+			var mxf: Transform3D = Transform3D(Basis.from_euler(Vector3(rng.randf() * TAU, rng.randf() * TAU, 0.0)).scaled(Vector3(msc, msc * 1.45, msc)), Vector3(mx, my, mz))
+			ff_mm.set_instance_transform(f_i, mxf)
+		var ff_mmi: MultiMeshInstance3D = MultiMeshInstance3D.new()
+		ff_mmi.name = "Fireflies_%d_%d" % [coord.x, coord.y]
+		ff_mmi.multimesh = ff_mm
+		ff_mmi.material_override = _get_firefly_material(center_biome)
+		ff_mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		ff_mmi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+		ff_mmi.visibility_range_end = VIS_LOW
+		holder.add_child(ff_mmi)
+		chunk_draws += 1
+		chunk_instances += FIREFLY_MOTES_PER_CHUNK
 
 	_chunk_records[coord] = {
 		"holder": holder,
@@ -833,7 +1012,7 @@ func clear_chunk(coord: Vector2i) -> void:
 	var rec: Dictionary = _chunk_records[coord]
 	var lights: Array = rec["lights"]
 	for lv: Variant in lights:
-		var lt: OmniLight3D = lv as OmniLight3D
+		var lt: Light3D = lv as Light3D
 		if lt != null and is_instance_valid(lt):
 			if _light_budget != null and _light_budget.has_method("unregister_light"):
 				_light_budget.call("unregister_light", lt)
@@ -1054,13 +1233,13 @@ func get_stats() -> Dictionary:
 	}
 
 
-func get_light_emitters(coord: Vector2i) -> Array[OmniLight3D]:
-	var out: Array[OmniLight3D] = []
+func get_light_emitters(coord: Vector2i) -> Array[Light3D]:
+	var out: Array[Light3D] = []
 	if not _chunk_records.has(coord):
 		return out
 	var lights: Array = _chunk_records[coord]["lights"]
 	for lv: Variant in lights:
-		var lt: OmniLight3D = lv as OmniLight3D
+		var lt: Light3D = lv as Light3D
 		if lt != null and is_instance_valid(lt):
 			out.append(lt)
 	return out
@@ -1194,14 +1373,22 @@ func _spawn_proxy_collider(holder: Node3D, entry: Dictionary) -> _HarvestProxy:
 	return proxy
 
 
-func _spawn_bio_light(holder: Node3D, pos: Vector3, color: Color) -> OmniLight3D:
+func _spawn_bio_light(
+	holder: Node3D,
+	pos: Vector3,
+	color: Color,
+	energy: float = 3.6,
+	omni_range: float = 24.0,
+	fog_energy: float = 3.2
+) -> OmniLight3D:
 	var lt: OmniLight3D = OmniLight3D.new()
 	lt.name = "BioShroomLight"
 	lt.position = pos
 	lt.light_color = color
-	lt.light_energy = 1.15
-	lt.omni_range = 12.0
-	lt.omni_attenuation = 1.35
+	lt.light_energy = energy
+	lt.omni_range = omni_range
+	lt.omni_attenuation = 1.15
+	lt.light_volumetric_fog_energy = fog_energy
 	lt.shadow_enabled = false
 	lt.distance_fade_enabled = true
 	lt.distance_fade_begin = Contracts.LIGHT_FADE_BEGIN
@@ -1210,6 +1397,37 @@ func _spawn_bio_light(holder: Node3D, pos: Vector3, color: Color) -> OmniLight3D
 	if _light_budget != null and _light_budget.has_method("register_light"):
 		_light_budget.call("register_light", lt, 0, false)
 	return lt
+
+
+func _spawn_canopy_shaft(
+	holder: Node3D,
+	pos: Vector3,
+	color: Color,
+	rng: RandomNumberGenerator
+) -> SpotLight3D:
+	var spot: SpotLight3D = SpotLight3D.new()
+	spot.name = "VaultCanopyShaft"
+	spot.position = pos
+	# Aim downward with subtle diagonal slant like bioluminescent shafts filtering through giant canopy crowns.
+	spot.rotation_degrees = Vector3(
+		rng.randf_range(-82.0, -68.0),
+		rng.randf_range(0.0, 360.0),
+		0.0
+	)
+	spot.light_color = color
+	spot.light_energy = 6.5
+	spot.spot_range = 52.0
+	spot.spot_angle = 28.0
+	spot.spot_attenuation = 0.85
+	spot.light_volumetric_fog_energy = 6.0
+	spot.shadow_enabled = false
+	spot.distance_fade_enabled = true
+	spot.distance_fade_begin = Contracts.LIGHT_FADE_BEGIN
+	spot.distance_fade_length = Contracts.LIGHT_FADE_LENGTH
+	holder.add_child(spot)
+	if _light_budget != null and _light_budget.has_method("register_light"):
+		_light_budget.call("register_light", spot, 1, false)
+	return spot
 
 
 func _create_tree_multimesh(
@@ -1286,11 +1504,11 @@ func _pick_tree_species(biome_id: int, rng: RandomNumberGenerator) -> String:
 			return "acacia"
 		_:
 			var r: float = rng.randf()
-			if r < 0.36:
+			if r < 0.52:
 				return "oak"
-			if r < 0.66:
+			if r < 0.85:
 				return "ash"
-			if r < 0.84:
+			if r < 0.93:
 				return "sapling"
 			return "shrub"
 
@@ -1417,12 +1635,12 @@ func _too_close_2d(x: float, z: float, pts: Array[Vector2], min_dist: float) -> 
 
 func _tree_embed_y(x: float, z: float, sc: float) -> float:
 	var low: float = _sample_height(x, z)
-	var sample_r: float = 1.45 * sc
+	var sample_r: float = minf(2.2, 0.85 * sc)
 	low = minf(low, _sample_height(x + sample_r, z))
 	low = minf(low, _sample_height(x - sample_r, z))
 	low = minf(low, _sample_height(x, z + sample_r))
 	low = minf(low, _sample_height(x, z - sample_r))
-	return low - 0.12 * sc
+	return low - 0.12 * minf(sc, 1.9)
 
 
 func _sample_height(x: float, z: float) -> float:
@@ -1478,14 +1696,34 @@ func _clone_drop_array(src: Array) -> Array[Dictionary]:
 func _load_tree_parts(model_id: String) -> Dictionary:
 	if _tree_mesh_cache.has(model_id):
 		return _tree_mesh_cache[model_id] as Dictionary
-	var parts: Dictionary = {}
+	var raw_parts: Dictionary = {}
 	var path: String = TREE_MODEL_DIR + model_id + ".glb"
 	var root: Node = _instantiate_glb(path)
 	if root != null:
-		_collect_named_meshes(root, parts)
+		_collect_named_meshes(root, raw_parts)
 		root.free()
 	else:
 		push_warning("FoliageGenerator: missing tree GLB %s" % path)
+	var parts: Dictionary = raw_parts.duplicate()
+	# Case-insensitive fallback mapping (trunk/bark -> wood, leaf/canopy/crown -> leaves, lod -> far).
+	if not parts.has("wood"):
+		for k: String in raw_parts:
+			var kl: String = k.to_lower()
+			if kl == "wood" or kl.contains("trunk") or kl.contains("bark") or kl.contains("stem"):
+				parts["wood"] = raw_parts[k]
+				break
+	if not parts.has("leaves"):
+		for k: String in raw_parts:
+			var kl: String = k.to_lower()
+			if kl == "leaves" or kl.contains("leaf") or kl.contains("canopy") or kl.contains("crown") or kl.contains("foliage"):
+				parts["leaves"] = raw_parts[k]
+				break
+	if not parts.has("far"):
+		for k: String in raw_parts:
+			var kl: String = k.to_lower()
+			if kl == "far" or kl.contains("lod"):
+				parts["far"] = raw_parts[k]
+				break
 	_tree_mesh_cache[model_id] = parts
 	return parts
 
@@ -1640,10 +1878,71 @@ func _get_grass_material(biome_id: int) -> ShaderMaterial:
 	mat.set_shader_parameter("hemi_sky", cfg["hemi_sky"])
 	mat.set_shader_parameter("shade_tint", cfg["shade_tint"])
 	mat.set_shader_parameter("far_end", VIS_GRASS)
-	mat.set_shader_parameter("wind", 0.10)
-	mat.set_shader_parameter("light_gain", 1.12)
+	mat.set_shader_parameter("wind", 0.11)
+	mat.set_shader_parameter("light_gain", 1.32)
 	_grass_material_cache[biome_id] = mat
 	return mat
+
+
+func _get_firefly_material(biome_id: int) -> ShaderMaterial:
+	if _firefly_mat_cache.has(biome_id):
+		return _firefly_mat_cache[biome_id] as ShaderMaterial
+	if _cel_shader == null:
+		_cel_shader = ResourceLoader.load(SHADER_CEL_PATH) as Shader
+	var mat: ShaderMaterial = ShaderMaterial.new()
+	mat.shader = _cel_shader
+	mat.set_shader_parameter("use_texture", false)
+	var col: Color = Color(1.0, 0.94, 0.64, 1.0)
+	if biome_id == Contracts.BiomeId.MYCELIAL:
+		col = Color(0.42, 1.0, 0.86, 1.0)
+	elif biome_id == Contracts.BiomeId.GILDED:
+		col = Color(0.90, 0.96, 1.0, 1.0)
+	mat.set_shader_parameter("base_color", col)
+	mat.set_shader_parameter("albedo_saturation", 1.0)
+	mat.set_shader_parameter("edge_strength", 0.0)
+	mat.set_shader_parameter("under_fade", 0.0)
+	mat.set_shader_parameter("rim_intensity", 0.0)
+	mat.set_shader_parameter("self_glow", 1.0)
+	mat.set_shader_parameter("light_gain", 0.0)
+	_firefly_mat_cache[biome_id] = mat
+	return mat
+
+
+static func _ensure_firefly_mesh() -> ArrayMesh:
+	if _firefly_mesh != null:
+		return _firefly_mesh
+	var st: SurfaceTool = SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var top := Vector3(0.0, 1.0, 0.0)
+	var bot := Vector3(0.0, -1.0, 0.0)
+	var eq: Array[Vector3] = [
+		Vector3(1.0, 0.0, 0.0),
+		Vector3(0.0, 0.0, 1.0),
+		Vector3(-1.0, 0.0, 0.0),
+		Vector3(0.0, 0.0, -1.0),
+	]
+	for i: int in range(4):
+		var p1: Vector3 = eq[i]
+		var p2: Vector3 = eq[(i + 1) % 4]
+		for tri: Array in [[top, p1, p2], [bot, p2, p1]]:
+			var a: Vector3 = tri[0]
+			var b: Vector3 = tri[1]
+			var c: Vector3 = tri[2]
+			var mid: Vector3 = (a + b + c) / 3.0
+			var fn: Vector3 = (c - a).cross(b - a)
+			if fn.dot(mid) < 0.0:
+				var tmp: Vector3 = b
+				b = c
+				c = tmp
+			var nrm: Vector3 = mid.normalized()
+			st.set_normal(nrm)
+			st.add_vertex(a)
+			st.set_normal(nrm)
+			st.add_vertex(b)
+			st.set_normal(nrm)
+			st.add_vertex(c)
+	_firefly_mesh = st.commit()
+	return _firefly_mesh
 
 
 static func _ensure_grass_tufts() -> Array[ArrayMesh]:

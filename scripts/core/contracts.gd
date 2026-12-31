@@ -84,11 +84,11 @@ const GRP_INTERACT: StringName = &"interactable"
 const GRP_DROP: StringName = &"world_drop"
 
 # Canonical autoload name constants
-const AUTOLOAD_ITEMS: String = "ItemDB"
-const AUTOLOAD_RECIPES: String = "RecipeDB"
+const AUTOLOAD_ITEMS: String = "Items"
+const AUTOLOAD_RECIPES: String = "Recipes"
 const AUTOLOAD_NET: String = "NetManager"
-const AUTOLOAD_SAVE: String = "SaveManager"
-const AUTOLOAD_AUDIO: String = "AudioManager"
+const AUTOLOAD_SAVE: String = "Saves"
+const AUTOLOAD_AUDIO: String = "Audio"
 
 
 static func make_damage_packet(

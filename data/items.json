@@ -918,7 +918,7 @@
         "max_durability": 35
       },
       "attack_kind": "sword",
-      "damage": 14,
+      "damage": 12,
       "poise": 8,
       "stamina_cost": 7,
       "reach": 1.5,
@@ -946,7 +946,7 @@
         "max_durability": 40
       },
       "attack_kind": "spear",
-      "damage": 18,
+      "damage": 16,
       "poise": 14,
       "stamina_cost": 11,
       "reach": 2.75,
@@ -974,7 +974,7 @@
         "max_durability": 45
       },
       "attack_kind": "sword",
-      "damage": 26,
+      "damage": 22,
       "poise": 18,
       "stamina_cost": 11,
       "reach": 2.1,
@@ -1002,7 +1002,7 @@
         "max_durability": 45
       },
       "attack_kind": "spear",
-      "damage": 28,
+      "damage": 24,
       "poise": 20,
       "stamina_cost": 12,
       "reach": 2.85,
@@ -1030,7 +1030,7 @@
         "max_durability": 50
       },
       "attack_kind": "axe",
-      "damage": 33,
+      "damage": 28,
       "poise": 28,
       "stamina_cost": 15,
       "reach": 2.2,
@@ -1058,7 +1058,7 @@
         "max_durability": 60
       },
       "attack_kind": "sword",
-      "damage": 44,
+      "damage": 36,
       "poise": 28,
       "stamina_cost": 13,
       "reach": 2.25,
@@ -1086,7 +1086,7 @@
         "max_durability": 60
       },
       "attack_kind": "mace",
-      "damage": 48,
+      "damage": 40,
       "poise": 42,
       "stamina_cost": 16,
       "reach": 2.05,
@@ -1114,7 +1114,7 @@
         "max_durability": 60
       },
       "attack_kind": "spear",
-      "damage": 52,
+      "damage": 43,
       "poise": 38,
       "stamina_cost": 18,
       "reach": 3.25,
@@ -1142,7 +1142,7 @@
         "max_durability": 65
       },
       "attack_kind": "greatsword",
-      "damage": 62,
+      "damage": 51,
       "poise": 48,
       "stamina_cost": 22,
       "reach": 2.75,
@@ -1170,7 +1170,7 @@
         "max_durability": 65
       },
       "attack_kind": "greatsword",
-      "damage": 68,
+      "damage": 56,
       "poise": 52,
       "stamina_cost": 24,
       "reach": 2.85,
@@ -1198,7 +1198,7 @@
         "max_durability": 75
       },
       "attack_kind": "sword",
-      "damage": 72,
+      "damage": 60,
       "poise": 42,
       "stamina_cost": 14,
       "reach": 2.3,
@@ -1226,7 +1226,7 @@
         "max_durability": 75
       },
       "attack_kind": "axe",
-      "damage": 84,
+      "damage": 70,
       "poise": 58,
       "stamina_cost": 19,
       "reach": 2.35,
@@ -1254,7 +1254,7 @@
         "max_durability": 80
       },
       "attack_kind": "greatsword",
-      "damage": 104,
+      "damage": 88,
       "poise": 72,
       "stamina_cost": 26,
       "reach": 2.95,
@@ -1282,7 +1282,7 @@
         "max_durability": 85
       },
       "attack_kind": "sword",
-      "damage": 96,
+      "damage": 82,
       "poise": 60,
       "stamina_cost": 15,
       "reach": 2.55,
@@ -1309,7 +1309,7 @@
         "draw_speed": 0.05,
         "max_durability": 35
       },
-      "damage": 18,
+      "damage": 9,
       "poise": 10,
       "stamina_cost": 14,
       "draw_speed": 0.85,
@@ -1333,7 +1333,7 @@
         "draw_speed": 0.05,
         "max_durability": 50
       },
-      "damage": 38,
+      "damage": 19,
       "poise": 18,
       "stamina_cost": 16,
       "draw_speed": 1.05,
@@ -1357,7 +1357,7 @@
         "draw_speed": 0.06,
         "max_durability": 65
       },
-      "damage": 64,
+      "damage": 30,
       "poise": 28,
       "stamina_cost": 17,
       "draw_speed": 1.25,
@@ -1377,7 +1377,7 @@
       "equippable": false,
       "max_quality": 1,
       "ammo_kind": "arrow",
-      "damage": 8,
+      "damage": 5,
       "poise": 4,
       "velocity_mult": 1.0
     },
@@ -1394,7 +1394,7 @@
       "equippable": false,
       "max_quality": 1,
       "ammo_kind": "arrow",
-      "damage": 16,
+      "damage": 8,
       "poise": 8,
       "velocity_mult": 1.05
     },
@@ -1411,7 +1411,7 @@
       "equippable": false,
       "max_quality": 1,
       "ammo_kind": "arrow",
-      "damage": 26,
+      "damage": 12,
       "poise": 16,
       "velocity_mult": 1.1
     },
@@ -1428,7 +1428,7 @@
       "equippable": false,
       "max_quality": 1,
       "ammo_kind": "arrow",
-      "damage": 32,
+      "damage": 15,
       "poise": 14,
       "velocity_mult": 1.15
     },
@@ -1445,7 +1445,7 @@
       "equippable": false,
       "max_quality": 1,
       "ammo_kind": "arrow",
-      "damage": 46,
+      "damage": 20,
       "poise": 20,
       "velocity_mult": 1.2
     },
@@ -1462,7 +1462,7 @@
       "equippable": false,
       "max_quality": 1,
       "ammo_kind": "arrow",
-      "damage": 58,
+      "damage": 25,
       "poise": 28,
       "velocity_mult": 1.22
     },

@@ -120,75 +120,77 @@ static func make_terrain_material(biome_id: int) -> ShaderMaterial:
 	match b:
 		Contracts.BiomeId.MYCELIAL:
 			cfg = {
-				"base": TEX_E + "e_loam_albedo.png",
-				"base_n": TEX_E + "e_loam_normal.png",
-				"base_tint": Color(0.76, 0.90, 0.88),
-				"a": TEX_FLOOR1 + "nb3_moss_albedo.png",
-				"a_n": TEX_FLOOR1 + "nb3_moss_normal.png",
-				"a_tint": Color(0.68, 0.94, 0.86),
-				"b": TEX_E + "e_floor_albedo.png",
-				"b_n": TEX_E + "e_floor_normal.png",
-				"b_tint": Color(0.80, 0.90, 0.88),
-				"cliff": TEX_E + "e_wall_albedo.png",
-				"cliff_n": TEX_E + "e_wall_normal.png",
-				"cliff_tint": Color(0.74, 0.88, 0.86),
-				"sizes": Vector4(6.0, 5.2, 5.0, 6.8),
-				"organic": Vector3(1.0, 1.0, 0.0),
-				"border": 0.22,
-				"saturation": 0.82,
+				"base": TEX_ARENA + "ground_mossfloor_albedo.png",
+				"base_n": TEX_ARENA + "ground_mossfloor_normal.png",
+				"base_tint": Color(0.72, 0.98, 0.88),
+				"a": TEX_E + "e_loam_albedo.png",
+				"a_n": TEX_E + "e_loam_normal.png",
+				"a_tint": Color(0.76, 0.90, 0.84),
+				"b": TEX_FLOOR1 + "nb3_moss_albedo.png",
+				"b_n": TEX_FLOOR1 + "nb3_moss_normal.png",
+				"b_tint": Color(0.58, 0.98, 0.88),
+				"cliff": TEX_ARENA + "rock_cliff_albedo.png",
+				"cliff_n": TEX_ARENA + "rock_cliff_normal.png",
+				"cliff_tint": Color(0.62, 0.88, 0.84),
+				"sizes": Vector4(5.8, 5.2, 4.8, 7.2),
+				"organic": Vector3(1.0, 1.0, 1.0),
+				"border": 0.24,
+				"saturation": 0.94,
 				"relief": 0.82,
-				"hemi_gain": 0.36,
-				"hemi_sky": Color(0.34, 0.72, 0.66),
-				"shade_tint": Color(0.66, 0.88, 0.90),
-				"light_gain": 1.20,
+				"hemi_gain": 0.50,
+				"hemi_sky": Color(0.32, 0.86, 0.82),
+				"shade_tint": Color(0.50, 0.84, 0.92),
+				"light_gain": 1.24,
 			}
 		Contracts.BiomeId.GILDED:
+			# Frostbound Peaks: crisp painted storybook snow + frost-dusted slate trails + glacial blue-slate cliffs.
 			cfg = {
 				"base": TEX_D + "d_sand_albedo.png",
 				"base_n": TEX_D + "d_sand_normal.png",
-				"base_tint": Color(0.92, 0.86, 0.78),
-				"a": TEX_ARENA + "ground_sandstone_albedo.png",
-				"a_n": TEX_ARENA + "ground_sandstone_normal.png",
-				"a_tint": Color(0.94, 0.88, 0.78),
+				"base_tint": Color(1.06, 1.12, 1.22),
+				"a": TEX_ARENA + "ground_dirtpath_albedo.png",
+				"a_n": TEX_ARENA + "ground_dirtpath_normal.png",
+				"a_tint": Color(0.74, 0.84, 0.96),
 				"b": TEX_D + "d_dressed_albedo.png",
 				"b_n": TEX_D + "d_dressed_normal.png",
-				"b_tint": Color(0.92, 0.88, 0.80),
+				"b_tint": Color(0.84, 0.93, 1.06),
 				"cliff": TEX_ARENA + "rock_cliff_albedo.png",
 				"cliff_n": TEX_ARENA + "rock_cliff_normal.png",
-				"cliff_tint": Color(0.92, 0.82, 0.72),
-				"sizes": Vector4(6.5, 5.5, 4.8, 7.5),
+				"cliff_tint": Color(0.70, 0.84, 1.00),
+				"sizes": Vector4(6.2, 5.2, 4.8, 7.5),
 				"organic": Vector3(1.0, 1.0, 0.0),
-				"border": 0.20,
-				"saturation": 0.78,
-				"relief": 0.78,
-				"hemi_gain": 0.34,
-				"hemi_sky": Color(0.56, 0.62, 0.78),
-				"shade_tint": Color(0.68, 0.76, 0.96),
-				"light_gain": 1.18,
+				"border": 0.22,
+				"saturation": 0.16,
+				"relief": 0.42,
+				"hemi_gain": 0.52,
+				"hemi_sky": Color(0.68, 0.86, 1.0),
+				"shade_tint": Color(0.52, 0.72, 1.0),
+				"light_gain": 1.22,
 			}
 		_:
+			# Forest Dungeon Ruins: vibrant sunlit Ghibli emerald grass + warm earthy trails + mossy limestone cliffs.
 			cfg = {
 				"base": TEX_ARENA + "ground_grass_albedo.png",
 				"base_n": TEX_ARENA + "ground_grass_normal.png",
-				"base_tint": Color(0.84, 0.94, 0.92),
+				"base_tint": Color(0.94, 1.05, 0.84),
 				"a": TEX_ARENA + "ground_dirtpath_albedo.png",
 				"a_n": TEX_ARENA + "ground_dirtpath_normal.png",
-				"a_tint": Color(0.86, 0.84, 0.80),
+				"a_tint": Color(0.96, 0.90, 0.78),
 				"b": TEX_ARENA + "ground_mossfloor_albedo.png",
 				"b_n": TEX_ARENA + "ground_mossfloor_normal.png",
-				"b_tint": Color(0.80, 0.92, 0.88),
+				"b_tint": Color(0.88, 1.02, 0.84),
 				"cliff": TEX_ARENA + "rock_cliff_albedo.png",
 				"cliff_n": TEX_ARENA + "rock_cliff_normal.png",
-				"cliff_tint": Color(0.76, 0.84, 0.90),
-				"sizes": Vector4(6.5, 4.8, 5.5, 7.5),
+				"cliff_tint": Color(0.90, 0.93, 0.88),
+				"sizes": Vector4(6.2, 4.8, 5.4, 7.5),
 				"organic": Vector3(1.0, 1.0, 1.0),
 				"border": 0.24,
-				"saturation": 0.86,
+				"saturation": 1.02,
 				"relief": 0.78,
-				"hemi_gain": 0.34,
-				"hemi_sky": Color(0.38, 0.62, 0.74),
-				"shade_tint": Color(0.60, 0.78, 0.98),
-				"light_gain": 1.16,
+				"hemi_gain": 0.48,
+				"hemi_sky": Color(0.56, 0.80, 0.96),
+				"shade_tint": Color(0.54, 0.76, 0.98),
+				"light_gain": 1.24,
 			}
 
 	var base_tex: Texture2D = _load_tex(String(cfg["base"]))
@@ -244,43 +246,45 @@ static func make_grass_material(biome_id: int) -> ShaderMaterial:
 	mat.set_shader_parameter("mask_tex", _get_default_mask_tex())
 	mat.set_shader_parameter("mask_half", Contracts.WORLD_HALF_M)
 	mat.set_shader_parameter("noise_tex", make_noise_texture())
-	mat.set_shader_parameter("far_end", 62.0)
-	mat.set_shader_parameter("wind", 0.10)
+	mat.set_shader_parameter("far_end", 96.0)
+	mat.set_shader_parameter("wind", 0.11)
 
 	match b:
 		Contracts.BiomeId.MYCELIAL:
 			mat.set_shader_parameter("ground_tex", _load_tex(TEX_FLOOR1 + "nb3_moss_albedo.png"))
 			mat.set_shader_parameter("ground_size", 5.2)
-			mat.set_shader_parameter("ground_tint", Color(0.68, 0.94, 0.86))
-			mat.set_shader_parameter("tip_tint", Color("68ceb8"))
-			mat.set_shader_parameter("tip_gain", 1.50)
-			mat.set_shader_parameter("saturation", 0.88)
-			mat.set_shader_parameter("hemi_gain", 0.36)
-			mat.set_shader_parameter("hemi_sky", Color(0.34, 0.72, 0.66))
-			mat.set_shader_parameter("shade_tint", Color(0.66, 0.88, 0.90))
-			mat.set_shader_parameter("light_gain", 1.18)
+			mat.set_shader_parameter("ground_tint", Color(0.62, 0.98, 0.88))
+			mat.set_shader_parameter("tip_tint", Color("48f0df"))
+			mat.set_shader_parameter("tip_gain", 1.72)
+			mat.set_shader_parameter("saturation", 0.98)
+			mat.set_shader_parameter("hemi_gain", 0.50)
+			mat.set_shader_parameter("hemi_sky", Color(0.32, 0.86, 0.82))
+			mat.set_shader_parameter("shade_tint", Color(0.50, 0.84, 0.92))
+			mat.set_shader_parameter("light_gain", 1.28)
 		Contracts.BiomeId.GILDED:
+			# Frosted icy alpine sedge matching Frostbound Peaks snow.
 			mat.set_shader_parameter("ground_tex", _load_tex(TEX_D + "d_sand_albedo.png"))
-			mat.set_shader_parameter("ground_size", 6.5)
-			mat.set_shader_parameter("ground_tint", Color(0.92, 0.86, 0.78))
-			mat.set_shader_parameter("tip_tint", Color("c8b878"))
-			mat.set_shader_parameter("tip_gain", 1.42)
-			mat.set_shader_parameter("saturation", 0.78)
-			mat.set_shader_parameter("hemi_gain", 0.34)
-			mat.set_shader_parameter("hemi_sky", Color(0.56, 0.62, 0.78))
-			mat.set_shader_parameter("shade_tint", Color(0.68, 0.76, 0.96))
-			mat.set_shader_parameter("light_gain", 1.16)
+			mat.set_shader_parameter("ground_size", 6.2)
+			mat.set_shader_parameter("ground_tint", Color(0.80, 0.90, 1.0))
+			mat.set_shader_parameter("tip_tint", Color(0.88, 0.96, 1.04))
+			mat.set_shader_parameter("tip_gain", 1.54)
+			mat.set_shader_parameter("saturation", 0.28)
+			mat.set_shader_parameter("hemi_gain", 0.52)
+			mat.set_shader_parameter("hemi_sky", Color(0.68, 0.86, 1.0))
+			mat.set_shader_parameter("shade_tint", Color(0.52, 0.72, 1.0))
+			mat.set_shader_parameter("light_gain", 1.26)
 		_:
+			# Vibrant sunlit Ghibli emerald grass.
 			mat.set_shader_parameter("ground_tex", _load_tex(TEX_ARENA + "ground_grass_albedo.png"))
-			mat.set_shader_parameter("ground_size", 6.5)
-			mat.set_shader_parameter("ground_tint", Color(0.84, 0.94, 0.92))
-			mat.set_shader_parameter("tip_tint", Color("82b478"))
-			mat.set_shader_parameter("tip_gain", 1.48)
-			mat.set_shader_parameter("saturation", 0.88)
-			mat.set_shader_parameter("hemi_gain", 0.34)
-			mat.set_shader_parameter("hemi_sky", Color(0.38, 0.62, 0.74))
-			mat.set_shader_parameter("shade_tint", Color(0.60, 0.78, 0.98))
-			mat.set_shader_parameter("light_gain", 1.15)
+			mat.set_shader_parameter("ground_size", 6.2)
+			mat.set_shader_parameter("ground_tint", Color(0.94, 1.05, 0.84))
+			mat.set_shader_parameter("tip_tint", Color("a2e668"))
+			mat.set_shader_parameter("tip_gain", 1.62)
+			mat.set_shader_parameter("saturation", 1.04)
+			mat.set_shader_parameter("hemi_gain", 0.48)
+			mat.set_shader_parameter("hemi_sky", Color(0.56, 0.80, 0.96))
+			mat.set_shader_parameter("shade_tint", Color(0.54, 0.76, 0.98))
+			mat.set_shader_parameter("light_gain", 1.26)
 	return mat
 
 
@@ -389,30 +393,30 @@ static func make_rock_material(biome_id: int) -> ShaderMaterial:
 		Contracts.BiomeId.MYCELIAL:
 			return SlimeMat.make_cel({
 				"preset": "stone_prop",
-				"albedo_tex": _load_tex(TEX_E + "e_loose_stone.png"),
-				"base_color": Color.WHITE,
+				"albedo_tex": _load_tex(TEX_E + "e_wall_albedo.png"),
+				"base_color": Color(0.84, 0.94, 0.92, 1.0),
 				"map_mode": 2,
-				"map_tile": 0.32,
-				"albedo_saturation": 0.74,
-				"self_glow": 0.16,
+				"map_tile": 0.30,
+				"albedo_saturation": 0.80,
+				"self_glow": 0.18,
 				"edge_strength": 0.32,
-				"under_fade": 0.28,
-				"rim_color": Color(0.50, 0.92, 0.84, 1.0),
-				"rim_intensity": 0.14,
+				"under_fade": 0.26,
+				"rim_color": Color(0.46, 0.92, 0.84, 1.0),
+				"rim_intensity": 0.16,
 			})
 		Contracts.BiomeId.GILDED:
 			return SlimeMat.make_cel({
 				"preset": "stone_prop",
-				"albedo_tex": _load_tex(TEX_D + "d_dressed_albedo.png"),
-				"base_color": Color.WHITE,
+				"albedo_tex": _load_tex(TEX_ARENA + "rock_cliff_albedo.png"),
+				"base_color": Color(0.84, 0.91, 1.0, 1.0),
 				"map_mode": 2,
-				"map_tile": 0.32,
-				"albedo_saturation": 0.76,
-				"self_glow": 0.14,
-				"edge_strength": 0.34,
-				"under_fade": 0.28,
-				"rim_color": Color(0.86, 0.78, 0.62, 1.0),
-				"rim_intensity": 0.12,
+				"map_tile": 0.28,
+				"albedo_saturation": 0.36,
+				"self_glow": 0.16,
+				"edge_strength": 0.30,
+				"under_fade": 0.26,
+				"rim_color": Color(0.76, 0.92, 1.0, 1.0),
+				"rim_intensity": 0.18,
 			})
 		_:
 			return SlimeMat.make_cel({

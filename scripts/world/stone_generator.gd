@@ -18,13 +18,14 @@ signal vein_depleted(node_id: String)
 const _OreVeinScript := preload("res://scripts/world/ore_vein.gd")
 
 const CHUNK_SIZE_M: float = Contracts.CHUNK_SIZE_M
-const MAX_CHUNK_LIGHTS: int = 4
+const MAX_CHUNK_LIGHTS: int = 6
 
 # Exact verified GLB paths in /home/antigravity/abyss_survival/assets/models/
 const GLB_CLIFF_L: String = "res://assets/models/arena/terraced/T_CliffRock_L.glb"
 const GLB_CLIFF_M: String = "res://assets/models/arena/terraced/T_CliffRock_M.glb"
 const GLB_CLIFF_S: String = "res://assets/models/arena/terraced/T_CliffRock_S.glb"
 const GLB_CRYSTAL: String = "res://assets/models/arena/terraced/T_CrystalCluster.glb"
+const GLB_RUIN_ARCH: String = "res://assets/models/arena/terraced/T_RuinArch.glb"
 const GLB_E_ROCK_LA: String = "res://assets/models/arena/centre/AC_E_RockL_A.glb"
 const GLB_E_ROCK_LB: String = "res://assets/models/arena/centre/AC_E_RockL_B.glb"
 const GLB_E_ROCK_MA: String = "res://assets/models/arena/centre/AC_E_RockM_A.glb"
@@ -41,6 +42,7 @@ const SHADER_CRYSTAL: String = "res://shaders/f1_crystal_cartoon.gdshader"
 
 const TEX_NOISE: String = "res://assets/textures/floor1/f1_shared_noise.png"
 const TEX_MOSS: String = "res://assets/textures/floor1/nb3_moss_albedo.png"
+const TEX_ROCK_CLIFF: String = "res://assets/textures/arena/rock_cliff_albedo.png"
 const TEX_E_LOOSE: String = "res://assets/textures/stratum_e/e_loose_stone.png"
 const TEX_E_WALL: String = "res://assets/textures/stratum_e/e_wall_albedo.png"
 const TEX_E_WALL_N: String = "res://assets/textures/stratum_e/e_wall_normal.png"
@@ -194,25 +196,32 @@ func populate_chunk(coord: Vector2i, chunk_node: Node3D, is_near: bool) -> void:
 
 		if biome == Contracts.BiomeId.HOLLOWS:
 			mat_key = "hollows_rock"
-			if roll < 0.10:
+			if roll < 0.12 and slope < 0.34:
+				glb_path = GLB_RUIN_ARCH
+				sc = lerpf(0.95, 1.48, scale_roll)
+				y_offset = -0.35 - slope * 0.65
+				tilt_x *= 0.20
+				tilt_z *= 0.20
+				wants_col = false
+			elif roll < 0.28 and slope <= 0.28:
 				glb_path = GLB_CRYSTAL
-				sc = lerpf(0.55, 0.95, scale_roll)
+				sc = lerpf(0.75, 1.48, scale_roll)
 				crys_key = "crystal_cyan"
-				y_offset = -sink_jitter
+				y_offset = -0.55 * sc - slope * 0.9
 				wants_col = true
-				col_r = 1.2 * sc
+				col_r = 1.1 * sc
 				col_h = 4.6 * sc
 				add_glow_light = is_near and chunk_lights.size() < MAX_CHUNK_LIGHTS
-				light_col = Color(0.30, 0.88, 1.0, 1.0)
-				light_e = 1.45
-			elif roll < 0.38 or slope > 0.32:
+				light_col = Color(0.32, 0.90, 1.0, 1.0)
+				light_e = 4.0
+			elif roll < 0.52 or slope > 0.32:
 				glb_path = GLB_CLIFF_L
 				sc = lerpf(0.85, 1.55, scale_roll)
 				y_offset = -sink_jitter - slope * 0.85
 				wants_col = true
 				col_r = 2.0 * sc
 				col_h = 3.2 * sc
-			elif roll < 0.72:
+			elif roll < 0.78:
 				glb_path = GLB_CLIFF_M
 				sc = lerpf(0.75, 1.30, scale_roll)
 				wants_col = sc > 1.05
@@ -223,25 +232,25 @@ func populate_chunk(coord: Vector2i, chunk_node: Node3D, is_near: bool) -> void:
 				sc = lerpf(0.75, 1.45, scale_roll)
 		elif biome == Contracts.BiomeId.MYCELIAL:
 			mat_key = "mycelial_rock"
-			if roll < 0.14:
+			if roll < 0.26 and slope <= 0.28:
 				glb_path = GLB_CRYSTAL
-				sc = lerpf(0.50, 0.88, scale_roll)
+				sc = lerpf(0.80, 1.55, scale_roll)
 				crys_key = "crystal_jade"
-				y_offset = -sink_jitter
+				y_offset = -0.55 * sc - slope * 0.9
 				wants_col = true
-				col_r = 1.15 * sc
+				col_r = 1.1 * sc
 				col_h = 4.4 * sc
 				add_glow_light = is_near and chunk_lights.size() < MAX_CHUNK_LIGHTS
-				light_col = Color(0.24, 0.94, 0.72, 1.0)
-				light_e = 1.55
-			elif roll < 0.36:
+				light_col = Color(0.20, 0.98, 0.80, 1.0)
+				light_e = 4.6
+			elif roll < 0.46:
 				glb_path = GLB_E_ROCK_LA if scale_roll < 0.5 else GLB_E_ROCK_LB
 				sc = lerpf(1.75, 3.10, scale_roll)
 				y_offset = -0.22 * sc - slope * 0.35
 				wants_col = sc > 2.2
 				col_r = 0.68 * sc
 				col_h = 0.72 * sc
-			elif roll < 0.74:
+			elif roll < 0.78:
 				glb_path = GLB_E_ROCK_MA if scale_roll < 0.5 else GLB_E_ROCK_MB
 				sc = lerpf(1.30, 2.35, scale_roll)
 				y_offset = -0.18 * sc
@@ -250,16 +259,31 @@ func populate_chunk(coord: Vector2i, chunk_node: Node3D, is_near: bool) -> void:
 				sc = lerpf(1.35, 2.50, scale_roll)
 				y_offset = -0.12 * sc
 		else:
+			# Frostbound Peaks: snow-dusted glacial blue-white boulders + gleaming glacial ice-crystal spires.
 			mat_key = "gilded_rock"
-			if roll < 0.16:
+			if roll < 0.24 and slope <= 0.28:
+				glb_path = GLB_CRYSTAL
+				sc = lerpf(0.80, 1.52, scale_roll)
+				crys_key = "crystal_ice"
+				y_offset = -0.55 * sc - slope * 0.9
+				wants_col = true
+				col_r = 1.1 * sc
+				col_h = 4.5 * sc
+				add_glow_light = is_near and chunk_lights.size() < MAX_CHUNK_LIGHTS
+				light_col = Color(0.56, 0.88, 1.0, 1.0)
+				light_e = 4.0
+			elif roll < 0.36:
 				glb_path = GLB_COLOSSUS_BOULDER
 				sc = lerpf(3.2, 5.8, scale_roll)
-				crys_key = "crystal_amber"
+				crys_key = "crystal_ice"
 				y_offset = -sink_jitter - 0.16 * sc
 				wants_col = true
 				col_r = 0.44 * sc
 				col_h = 0.76 * sc
-			elif roll < 0.42:
+				add_glow_light = is_near and chunk_lights.size() < MAX_CHUNK_LIGHTS
+				light_col = Color(0.56, 0.88, 1.0, 1.0)
+				light_e = 4.0
+			elif roll < 0.54:
 				glb_path = GLB_D_SLAB_A if scale_roll < 0.5 else GLB_D_SLAB_B
 				sc = lerpf(1.25, 2.15, scale_roll)
 				# AC_D_StepSlab has maxY = 0.00, minY = -0.36 -> lift slightly so top sits proud.
@@ -269,14 +293,14 @@ func populate_chunk(coord: Vector2i, chunk_node: Node3D, is_near: bool) -> void:
 				wants_col = sc > 1.7
 				col_r = 0.92 * sc
 				col_h = 0.42 * sc
-			elif roll < 0.68 or slope > 0.30:
+			elif roll < 0.74 or slope > 0.30:
 				glb_path = GLB_CLIFF_L
 				sc = lerpf(0.85, 1.50, scale_roll)
 				y_offset = -sink_jitter - slope * 0.85
 				wants_col = true
 				col_r = 2.0 * sc
 				col_h = 3.2 * sc
-			elif roll < 0.86:
+			elif roll < 0.88:
 				glb_path = GLB_CLIFF_M
 				sc = lerpf(0.75, 1.25, scale_roll)
 			else:
@@ -316,8 +340,9 @@ func populate_chunk(coord: Vector2i, chunk_node: Node3D, is_near: bool) -> void:
 			var omni: OmniLight3D = OmniLight3D.new()
 			omni.light_color = light_col
 			omni.light_energy = light_e
-			omni.omni_range = 13.0
-			omni.omni_attenuation = 1.35
+			omni.omni_range = 24.0 if biome == Contracts.BiomeId.GILDED else (30.0 if biome == Contracts.BiomeId.MYCELIAL else 27.0)
+			omni.omni_attenuation = 1.15
+			omni.light_volumetric_fog_energy = 3.2
 			omni.shadow_enabled = false
 			omni.distance_fade_enabled = true
 			omni.distance_fade_begin = Contracts.LIGHT_FADE_BEGIN
@@ -371,7 +396,10 @@ func populate_chunk(coord: Vector2i, chunk_node: Node3D, is_near: bool) -> void:
 
 			var vbiome: int = _world_gen.sample_biome(vx, vz)
 			var vy: float = _world_gen.sample_height(vx, vz)
+			var vslope: float = _world_gen.sample_slope(vx, vz)
 			var vwater: float = _world_gen.get_water_level(vbiome)
+			if vslope > 0.28:
+				continue
 			if _world_gen.is_water(vx, vz) and vy < vwater - 0.35:
 				continue
 			if _world_gen.is_road(vx, vz) > 0.08 or _is_excluded(vx, vz, 3.0, local_exclusions):
@@ -388,7 +416,7 @@ func populate_chunk(coord: Vector2i, chunk_node: Node3D, is_near: bool) -> void:
 			var kind: String = _pick_vein_kind(vbiome, vroll)
 			var wants_vein_light: bool = chunk_lights.size() < MAX_CHUNK_LIGHTS and kind in ["luminous_crystal", "aether_silver", "sunsteel"]
 			var vein: _OreVeinScript = _OreVeinScript.new()
-			vein.position = Vector3(vx, vy - vsink, vz)
+			vein.position = Vector3(vx, vy - maxf(vsink, 0.45) - vslope * 0.8, vz)
 			root.add_child(vein)
 			vein.setup(node_id, kind, vbiome, v_seed, _light_budget, wants_vein_light)
 			vein.vein_depleted.connect(_on_vein_depleted)
@@ -398,6 +426,10 @@ func populate_chunk(coord: Vector2i, chunk_node: Node3D, is_near: bool) -> void:
 
 			var vl: OmniLight3D = vein.get_light()
 			if vl != null and is_instance_valid(vl):
+				vl.light_energy = clampf(vl.light_energy * 2.4, 3.8, 4.6)
+				vl.omni_range = clampf(vl.omni_range * 2.1, 24.0, 30.0)
+				vl.omni_attenuation = 1.15
+				vl.light_volumetric_fog_energy = 3.2
 				chunk_lights.append(vl)
 
 	_chunk_roots[coord] = root
@@ -632,56 +664,52 @@ func _get_biome_stone_mat(mat_key: String) -> ShaderMaterial:
 		return _mat_cache[mat_key] as ShaderMaterial
 
 	var m: ShaderMaterial = ShaderMaterial.new()
+	m.shader = _get_shader(SHADER_CEL)
+	m.set_shader_parameter("map_mode", 2)
+	m.set_shader_parameter("gloss", 0.0)
+	m.set_shader_parameter("matte_shine", 0.0)
+
 	if mat_key == "mycelial_rock":
-		# Stratum E painted wet dark stone (top_y=999 keeps vault moss off open-world boulders).
-		m.shader = _get_shader(SHADER_E_STONE)
-		m.set_shader_parameter("wall_tex", _get_tex(TEX_E_WALL))
-		m.set_shader_parameter("wall_n", _get_tex(TEX_E_WALL_N))
-		m.set_shader_parameter("moss_tex", _get_tex(TEX_MOSS))
-		m.set_shader_parameter("noise_tex", _get_tex(TEX_NOISE))
-		m.set_shader_parameter("snap", 0.0)
-		m.set_shader_parameter("plain", 0.65)
-		m.set_shader_parameter("tile", 3.6)
-		m.set_shader_parameter("moss_amount", 0.78)
-		m.set_shader_parameter("top_y", 999.0)
-		# Open-world elevations exceed room height 7.4m where e_stone cools/darkens; lift tint gently.
-		m.set_shader_parameter("tint", Color(1.38, 1.44, 1.40, 1.0))
-		m.set_shader_parameter("saturation", 0.68)
-		m.set_shader_parameter("hemi_gain", 0.42)
-	elif mat_key == "gilded_rock":
-		# Stratum D painted sandstone blocks/slabs (top_dark=0.0 disables room-ceiling darkening).
-		m.shader = _get_shader(SHADER_D_STONE)
-		m.set_shader_parameter("source", 0)
-		m.set_shader_parameter("wall_tex", _get_tex(TEX_D_WALL))
-		m.set_shader_parameter("wall_n", _get_tex(TEX_D_WALL_N))
-		m.set_shader_parameter("wall_map", _get_tex(TEX_D_SLABS))
-		m.set_shader_parameter("wall_edge", _get_tex(TEX_D_SLABS))
-		m.set_shader_parameter("dressed_tex", _get_tex(TEX_D_DRESSED))
-		m.set_shader_parameter("sheet_tex", _get_tex(TEX_D_PAINT))
-		m.set_shader_parameter("sand_tex", _get_tex(TEX_D_SAND))
-		m.set_shader_parameter("noise_tex", _get_tex(TEX_NOISE))
-		m.set_shader_parameter("tile", 3.8)
-		m.set_shader_parameter("top_dark", 0.0)
-		m.set_shader_parameter("dust", 0.48)
-		m.set_shader_parameter("joints", 0.42)
-		m.set_shader_parameter("tint", Color(0.98, 0.88, 0.74, 1.0))
-		m.set_shader_parameter("saturation", 0.84)
-		m.set_shader_parameter("plaster", Color(1.0, 1.0, 1.0, 0.0))
-	else:
-		# Hollows: Slime Style triplanar (map_mode=2) mossy slate cliff stone.
-		m.shader = _get_shader(SHADER_CEL)
-		var stex: Texture2D = _get_tex(TEX_E_LOOSE)
-		m.set_shader_parameter("base_color", Color(0.76, 0.84, 0.84, 1.0))
-		if stex != null:
+		# Mycelial wet painted stone blocks (triplanar map_mode=2 avoids e_stone's y > 7.4m darkening).
+		var mtex: Texture2D = _get_tex(TEX_E_WALL)
+		m.set_shader_parameter("base_color", Color(0.84, 0.94, 0.92, 1.0))
+		if mtex != null:
 			m.set_shader_parameter("use_texture", true)
-			m.set_shader_parameter("albedo_tex", stex)
-		m.set_shader_parameter("map_mode", 2)
-		m.set_shader_parameter("map_tile", 0.42)
-		m.set_shader_parameter("albedo_saturation", 0.86)
-		m.set_shader_parameter("self_glow", 0.14)
-		m.set_shader_parameter("edge_strength", 0.36)
-		m.set_shader_parameter("under_fade", 0.30)
-		m.set_shader_parameter("rim_color", Color(0.68, 0.90, 0.98, 1.0))
+			m.set_shader_parameter("albedo_tex", mtex)
+		m.set_shader_parameter("map_tile", 0.30)
+		m.set_shader_parameter("albedo_saturation", 0.80)
+		m.set_shader_parameter("self_glow", 0.18)
+		m.set_shader_parameter("edge_strength", 0.32)
+		m.set_shader_parameter("under_fade", 0.26)
+		m.set_shader_parameter("rim_color", Color(0.46, 0.92, 0.84, 1.0))
+		m.set_shader_parameter("rim_intensity", 0.16)
+	elif mat_key == "gilded_rock":
+		# Frostbound Peaks: snow-dusted glacial blue-white painted rock (triplanar map_mode=2).
+		var gtex: Texture2D = _get_tex(TEX_ROCK_CLIFF)
+		m.set_shader_parameter("base_color", Color(0.84, 0.91, 1.0, 1.0))
+		if gtex != null:
+			m.set_shader_parameter("use_texture", true)
+			m.set_shader_parameter("albedo_tex", gtex)
+		m.set_shader_parameter("map_tile", 0.28)
+		m.set_shader_parameter("albedo_saturation", 0.36)
+		m.set_shader_parameter("self_glow", 0.16)
+		m.set_shader_parameter("edge_strength", 0.30)
+		m.set_shader_parameter("under_fade", 0.26)
+		m.set_shader_parameter("rim_color", Color(0.76, 0.92, 1.0, 1.0))
+		m.set_shader_parameter("rim_intensity", 0.18)
+	else:
+		# Forest Dungeon Ruins: mossy painted cliff rock.
+		var htex: Texture2D = _get_tex(TEX_ROCK_CLIFF)
+		m.set_shader_parameter("base_color", Color(0.92, 0.96, 0.90, 1.0))
+		if htex != null:
+			m.set_shader_parameter("use_texture", true)
+			m.set_shader_parameter("albedo_tex", htex)
+		m.set_shader_parameter("map_tile", 0.28)
+		m.set_shader_parameter("albedo_saturation", 0.88)
+		m.set_shader_parameter("self_glow", 0.16)
+		m.set_shader_parameter("edge_strength", 0.34)
+		m.set_shader_parameter("under_fade", 0.28)
+		m.set_shader_parameter("rim_color", Color(0.78, 0.92, 0.98, 1.0))
 		m.set_shader_parameter("rim_intensity", 0.16)
 
 	_mat_cache[mat_key] = m
@@ -706,6 +734,13 @@ func _get_crystal_mat(crys_key: String) -> ShaderMaterial:
 		bright_c = Color(0.44, 0.95, 0.78, 1.0)
 		core_c = Color(0.78, 1.0, 0.90, 1.0)
 		motif = 2
+		energy = 1.35
+	elif crys_key == "crystal_ice":
+		deep_c = Color(0.12, 0.40, 0.76, 1.0)
+		mid_c = Color("52b4ff")
+		bright_c = Color("88f2ff")
+		core_c = Color(0.90, 0.98, 1.0, 1.0)
+		motif = 4
 		energy = 1.35
 	elif crys_key == "crystal_amber":
 		deep_c = Color(0.42, 0.22, 0.08, 1.0)

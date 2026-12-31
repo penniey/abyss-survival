@@ -874,6 +874,8 @@ func try_hit_target(target: Node, hit_pos: Vector3 = Vector3.INF) -> Dictionary:
 		false,
 		is_counter_target
 	)
+	if is_counter_target:
+		packet["pre_multiplied"] = true
 
 	var result: Dictionary = {}
 	if target.has_method("apply_hit"):

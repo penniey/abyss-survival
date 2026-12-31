@@ -1,39 +1,38 @@
 class_name CavernVault
 extends Node3D
 
-## Colossal distant subterranean ceiling vault enclosing the 2400 m world.
+## Distant open-sky anime fantasy horizon vista enclosing the 2400 m world.
 ##
-## No sky dome, no sun disc, and zero StandardMaterial3D: uses Slime-Style calm
-## stone shaders (e_stone.gdshader for masonry dome/arches and anime_cel.gdshader
-## for hanging stalactite silhouettes and distant bioluminescent ceiling veins).
+## Replaces the closed ceiling dome so the bright anime Sky shines overhead while
+## framing the horizon with three Slime-Style MultiMesh layers (zero black outlines,
+## zero StandardMaterial3D):
+##   1. 48 monumental mossy karst rock spires rising out of a cloud sea (r = 760..1320 m).
+##   2. 18 floating citadel / ruin islands hovering in the sky (r = 520..1180 m, y = 115..245 m).
+##   3. Soft sunlit off-white cloud bank puffs ringing the horizon (r = 720..1280 m, y = 65..125 m).
 
-const VAULT_RADIUS_M: float = 1380.0
-const VAULT_SKIRT_Y: float = 145.0
-const VAULT_RIM_Y: float = 290.0
-const VAULT_ZENITH_Y: float = 360.0
-const RADIAL_RINGS: int = 16
-const ANGULAR_SEGS: int = 48
+const KARST_SPIRE_COUNT: int = 48
+const FLOATING_ISLAND_COUNT: int = 18
+const CLOUD_PUFF_COUNT: int = 72
 
-const STALACTITE_COUNT: int = 144
-const RIM_ARCH_COUNT: int = 12
-const SPECKLE_COUNT_PER_BIOME: int = 140
+const KARST_R_MIN: float = 760.0
+const KARST_R_MAX: float = 1320.0
+const ISLAND_R_MIN: float = 520.0
+const ISLAND_R_MAX: float = 1180.0
+const CLOUD_R_MIN: float = 720.0
+const CLOUD_R_MAX: float = 1280.0
 
-const SHADER_E_STONE: String = "res://shaders/e_stone.gdshader"
 const SHADER_ANIME_CEL: String = "res://shaders/anime_cel.gdshader"
-
+const TEX_ROCK_CLIFF: String = "res://assets/textures/arena/rock_cliff_albedo.png"
 const TEX_WALL_ALBEDO: String = "res://assets/textures/stratum_e/e_wall_albedo.png"
-const TEX_WALL_NORMAL: String = "res://assets/textures/stratum_e/e_wall_normal.png"
-const TEX_MOSS_ALBEDO: String = "res://assets/textures/stratum_e/e_loam_albedo.png"
-const TEX_NOISE: String = "res://assets/textures/floor1/f1_shared_noise.png"
 
 var _built: bool = false
-var _vault_mesh: MeshInstance3D = null
-var _stalactites_mm: MultiMeshInstance3D = null
-var _arches_mm: MultiMeshInstance3D = null
-var _speckle_mms: Array[MultiMeshInstance3D] = []
-var _stalactite_count: int = 0
-var _arch_count: int = 0
-var _speckle_count: int = 0
+var _karst_mm: MultiMeshInstance3D = null
+var _islands_mm: MultiMeshInstance3D = null
+var _island_ruins_mm: MultiMeshInstance3D = null
+var _clouds_mm: MultiMeshInstance3D = null
+var _spire_count: int = 0
+var _island_count: int = 0
+var _cloud_count: int = 0
 
 
 func _ready() -> void:
@@ -42,7 +41,7 @@ func _ready() -> void:
 		build_vault()
 
 
-## Builds the ceiling dome, rim arches, hanging stalactites, and faint mineral star veins.
+## Builds the open-sky horizon vista: karst spires, floating ruin islands, and sunlit cloud sea.
 func build_vault(seed_value: int = 42069) -> void:
 	if _built:
 		return
@@ -51,51 +50,31 @@ func build_vault(seed_value: int = 42069) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(seed_value + 7133)
 
-	var stone_mat: ShaderMaterial = _make_vault_stone_material()
-	var rock_mat: ShaderMaterial = _make_stalactite_material()
+	var karst_mat: ShaderMaterial = _make_karst_material()
+	var island_rock_mat: ShaderMaterial = _make_island_rock_material()
+	var ruin_mat: ShaderMaterial = _make_ruin_material()
+	var cloud_mat: ShaderMaterial = _make_cloud_material()
 
-	_vault_mesh = MeshInstance3D.new()
-	_vault_mesh.name = "VaultDome"
-	_vault_mesh.mesh = _build_dome_mesh(rng)
-	_vault_mesh.material_override = stone_mat
-	_vault_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_vault_mesh.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
-	add_child(_vault_mesh)
+	_karst_mm = _build_karst_spires(rng, karst_mat)
+	add_child(_karst_mm)
 
-	_stalactites_mm = _build_stalactites(rng, rock_mat)
-	add_child(_stalactites_mm)
+	var island_pair: Dictionary = _build_floating_islands(rng, island_rock_mat, ruin_mat)
+	_islands_mm = island_pair["islands"] as MultiMeshInstance3D
+	_island_ruins_mm = island_pair["ruins"] as MultiMeshInstance3D
+	add_child(_islands_mm)
+	add_child(_island_ruins_mm)
 
-	_arches_mm = _build_rim_arches(stone_mat)
-	add_child(_arches_mm)
-
-	# Three subtle mineral vein palettes matching Hollows, Mycelial, and Gilded regions.
-	var biome_veins: Array[Dictionary] = [
-		{"name": "HollowsVeins", "color": Color(0.46, 0.84, 0.96, 1.0), "angle_min": -PI, "angle_max": PI, "r_max": 600.0},
-		{"name": "MycelialVeins", "color": Color(0.36, 0.88, 0.68, 1.0), "angle_min": PI * 0.75, "angle_max": PI * 1.75, "r_max": 1240.0},
-		{"name": "GildedVeins", "color": Color(0.92, 0.70, 0.40, 1.0), "angle_min": -PI * 0.25, "angle_max": PI * 0.75, "r_max": 1240.0},
-	]
-	for spec in biome_veins:
-		var mm_node: MultiMeshInstance3D = _build_vein_speckles(
-			rng,
-			String(spec["name"]),
-			spec["color"] as Color,
-			float(spec["angle_min"]),
-			float(spec["angle_max"]),
-			float(spec["r_max"])
-		)
-		_speckle_mms.append(mm_node)
-		add_child(mm_node)
+	_clouds_mm = _build_cloud_sea(rng, cloud_mat)
+	add_child(_clouds_mm)
 
 
 func get_stats() -> Dictionary:
 	return {
 		"built": _built,
-		"radius_m": VAULT_RADIUS_M,
-		"zenith_y": VAULT_ZENITH_Y,
-		"rim_y": VAULT_RIM_Y,
-		"stalactites": _stalactite_count,
-		"rim_arches": _arch_count,
-		"vein_speckles": _speckle_count,
+		"open_sky": true,
+		"karst_spires": _spire_count,
+		"floating_islands": _island_count,
+		"cloud_puffs": _cloud_count,
 		"has_standard_material": has_standard_material(),
 	}
 
@@ -111,11 +90,9 @@ func _check_standard_mat_recursive(node: Node) -> bool:
 			return true
 		if mi.mesh != null:
 			for s in range(mi.mesh.get_surface_count()):
-				var sm: Material = mi.get_surface_override_material(s)
-				if sm is StandardMaterial3D:
+				if mi.get_surface_override_material(s) is StandardMaterial3D:
 					return true
-				var bm: Material = mi.mesh.surface_get_material(s)
-				if bm is StandardMaterial3D:
+				if mi.mesh.surface_get_material(s) is StandardMaterial3D:
 					return true
 	elif node is MultiMeshInstance3D:
 		var mmi := node as MultiMeshInstance3D
@@ -132,180 +109,107 @@ func _check_standard_mat_recursive(node: Node) -> bool:
 	return false
 
 
-func _make_vault_stone_material() -> ShaderMaterial:
-	var mat := ShaderMaterial.new()
-	mat.shader = load(SHADER_E_STONE) as Shader
-	mat.set_shader_parameter("wall_tex", load(TEX_WALL_ALBEDO) as Texture2D)
-	mat.set_shader_parameter("wall_n", load(TEX_WALL_NORMAL) as Texture2D)
-	mat.set_shader_parameter("moss_tex", load(TEX_MOSS_ALBEDO) as Texture2D)
-	mat.set_shader_parameter("noise_tex", load(TEX_NOISE) as Texture2D)
-	mat.set_shader_parameter("tile", 96.0)
-	mat.set_shader_parameter("snap", 0.0)
-	mat.set_shader_parameter("plain", 0.55)
-	mat.set_shader_parameter("tint", Color(0.68, 0.76, 0.84, 1.0))
-	mat.set_shader_parameter("saturation", 0.42)
-	mat.set_shader_parameter("moss_tint", Color(0.32, 0.48, 0.44, 1.0))
-	mat.set_shader_parameter("moss_amount", 0.22)
-	mat.set_shader_parameter("top_y", VAULT_ZENITH_Y)
-	mat.set_shader_parameter("hemi_gain", 0.72)
-	mat.set_shader_parameter("normal_depth", 0.35)
-	return mat
-
-
-func _make_stalactite_material() -> ShaderMaterial:
+func _make_karst_material() -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
 	mat.shader = load(SHADER_ANIME_CEL) as Shader
-	mat.set_shader_parameter("use_texture", true)
-	mat.set_shader_parameter("albedo_tex", load(TEX_WALL_ALBEDO) as Texture2D)
+	var tex := load(TEX_ROCK_CLIFF) as Texture2D
+	mat.set_shader_parameter("use_texture", tex != null)
+	if tex != null:
+		mat.set_shader_parameter("albedo_tex", tex)
 	mat.set_shader_parameter("map_mode", 2)
-	mat.set_shader_parameter("map_tile", 0.025)
-	mat.set_shader_parameter("base_color", Color(0.34, 0.42, 0.52, 1.0))
-	mat.set_shader_parameter("albedo_saturation", 0.55)
+	mat.set_shader_parameter("map_tile", 0.045)
+	mat.set_shader_parameter("base_color", Color(0.76, 0.88, 0.78, 1.0))
+	mat.set_shader_parameter("albedo_saturation", 0.78)
 	mat.set_shader_parameter("edge_strength", 0.24)
-	mat.set_shader_parameter("under_fade", 0.36)
-	mat.set_shader_parameter("rim_intensity", 0.06)
+	mat.set_shader_parameter("under_fade", 0.30)
+	mat.set_shader_parameter("rim_color", Color(0.84, 0.94, 0.98, 1.0))
+	mat.set_shader_parameter("rim_intensity", 0.16)
 	mat.set_shader_parameter("self_glow", 0.22)
-	mat.set_shader_parameter("light_gain", 0.14)
+	mat.set_shader_parameter("light_gain", 0.42)
 	return mat
 
 
-func _make_vein_material(vein_color: Color) -> ShaderMaterial:
+func _make_island_rock_material() -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = load(SHADER_ANIME_CEL) as Shader
+	var tex := load(TEX_ROCK_CLIFF) as Texture2D
+	mat.set_shader_parameter("use_texture", tex != null)
+	if tex != null:
+		mat.set_shader_parameter("albedo_tex", tex)
+	mat.set_shader_parameter("map_mode", 2)
+	mat.set_shader_parameter("map_tile", 0.06)
+	mat.set_shader_parameter("base_color", Color(0.72, 0.86, 0.76, 1.0))
+	mat.set_shader_parameter("albedo_saturation", 0.76)
+	mat.set_shader_parameter("edge_strength", 0.26)
+	mat.set_shader_parameter("under_fade", 0.36)
+	mat.set_shader_parameter("rim_color", Color(0.86, 0.95, 1.0, 1.0))
+	mat.set_shader_parameter("rim_intensity", 0.18)
+	mat.set_shader_parameter("self_glow", 0.24)
+	mat.set_shader_parameter("light_gain", 0.44)
+	return mat
+
+
+func _make_ruin_material() -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = load(SHADER_ANIME_CEL) as Shader
+	var tex := load(TEX_WALL_ALBEDO) as Texture2D
+	mat.set_shader_parameter("use_texture", tex != null)
+	if tex != null:
+		mat.set_shader_parameter("albedo_tex", tex)
+	mat.set_shader_parameter("map_mode", 2)
+	mat.set_shader_parameter("map_tile", 0.10)
+	mat.set_shader_parameter("base_color", Color(0.92, 0.90, 0.84, 1.0))
+	mat.set_shader_parameter("albedo_saturation", 0.48)
+	mat.set_shader_parameter("edge_strength", 0.22)
+	mat.set_shader_parameter("under_fade", 0.24)
+	mat.set_shader_parameter("rim_color", Color(0.98, 0.96, 0.88, 1.0))
+	mat.set_shader_parameter("rim_intensity", 0.18)
+	mat.set_shader_parameter("self_glow", 0.28)
+	mat.set_shader_parameter("light_gain", 0.48)
+	return mat
+
+
+func _make_cloud_material() -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
 	mat.shader = load(SHADER_ANIME_CEL) as Shader
 	mat.set_shader_parameter("use_texture", false)
-	mat.set_shader_parameter("base_color", vein_color)
-	mat.set_shader_parameter("albedo_saturation", 1.0)
-	mat.set_shader_parameter("edge_strength", 0.0)
-	mat.set_shader_parameter("under_fade", 0.0)
-	mat.set_shader_parameter("rim_intensity", 0.0)
-	mat.set_shader_parameter("self_glow", 1.0)
-	mat.set_shader_parameter("light_gain", 0.0)
+	mat.set_shader_parameter("base_color", Color(0.933, 0.961, 0.988, 1.0)) # #eef5fc
+	mat.set_shader_parameter("albedo_saturation", 0.35)
+	mat.set_shader_parameter("edge_strength", 0.10)
+	mat.set_shader_parameter("under_fade", 0.20)
+	mat.set_shader_parameter("rim_color", Color(1.0, 0.98, 0.94, 1.0))
+	mat.set_shader_parameter("rim_intensity", 0.18)
+	mat.set_shader_parameter("self_glow", 0.55)
+	mat.set_shader_parameter("light_gain", 0.38)
 	return mat
 
 
-static func _sample_ceiling_y(x: float, z: float) -> float:
-	var r: float = sqrt(x * x + z * z)
-	var u: float = clampf(r / VAULT_RADIUS_M, 0.0, 1.0)
-	# Broad flattened dome from +360 m zenith to +290 m rim arches, dropping down past terrain rim at r = 1380 m.
-	var base_y: float = VAULT_ZENITH_Y - (VAULT_ZENITH_Y - VAULT_RIM_Y) * pow(u, 2.2)
-	if u > 0.88:
-		var skirt_t: float = (u - 0.88) / 0.12
-		base_y = lerpf(base_y, VAULT_SKIRT_Y, skirt_t * skirt_t)
-	var ridge_a: float = sin(x * 0.0041 + z * 0.0029) * cos(z * 0.0037 - x * 0.0021)
-	var ridge_b: float = sin(x * 0.0093 - z * 0.0071)
-	var relief: float = (ridge_a * 14.0 + ridge_b * 5.0) * (1.0 - smoothstep(0.86, 1.0, u))
-	return base_y + relief
-
-
-func _build_dome_mesh(_rng: RandomNumberGenerator) -> ArrayMesh:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-
-	var ring_verts: Array[PackedVector3Array] = []
-	var ring_uvs: Array[PackedVector2Array] = []
-
-	for r_idx in range(RADIAL_RINGS + 1):
-		var u: float = float(r_idx) / float(RADIAL_RINGS)
-		var rad: float = u * VAULT_RADIUS_M
-		var verts := PackedVector3Array()
-		var uvs := PackedVector2Array()
-		verts.resize(ANGULAR_SEGS + 1)
-		uvs.resize(ANGULAR_SEGS + 1)
-
-		for a_idx in range(ANGULAR_SEGS + 1):
-			var ang: float = TAU * float(a_idx) / float(ANGULAR_SEGS)
-			var x: float = cos(ang) * rad
-			var z: float = sin(ang) * rad
-			var y: float = _sample_ceiling_y(x, z)
-			verts[a_idx] = Vector3(x, y, z)
-			uvs[a_idx] = Vector2(float(a_idx) / float(ANGULAR_SEGS), u)
-
-		ring_verts.append(verts)
-		ring_uvs.append(uvs)
-
-	# Winding order: Godot 4 front faces are CW when viewed from inside (below the dome).
-	for r_idx in range(RADIAL_RINGS):
-		var v_in: PackedVector3Array = ring_verts[r_idx]
-		var v_out: PackedVector3Array = ring_verts[r_idx + 1]
-		var uv_in: PackedVector2Array = ring_uvs[r_idx]
-		var uv_out: PackedVector2Array = ring_uvs[r_idx + 1]
-
-		for a_idx in range(ANGULAR_SEGS):
-			var p00: Vector3 = v_in[a_idx]
-			var p01: Vector3 = v_in[a_idx + 1]
-			var p10: Vector3 = v_out[a_idx]
-			var p11: Vector3 = v_out[a_idx + 1]
-
-			var t00: Vector2 = uv_in[a_idx]
-			var t01: Vector2 = uv_in[a_idx + 1]
-			var t10: Vector2 = uv_out[a_idx]
-			var t11: Vector2 = uv_out[a_idx + 1]
-
-			if r_idx > 0:
-				_add_tri_inward(st, p00, p01, p11, t00, t01, t11)
-			_add_tri_inward(st, p00, p11, p10, t00, t11, t10)
-
-	st.generate_normals()
-	return st.commit()
-
-
-static func _add_tri_inward(
-	st: SurfaceTool,
-	a: Vector3,
-	b: Vector3,
-	c: Vector3,
-	uva: Vector2,
-	uvb: Vector2,
-	uvc: Vector2
-) -> void:
-	# Ensure CW winding facing downward/inward toward (0, 0, 0) in Godot 4 RH coords:
-	# front_normal = (c - a).cross(b - a).
-	var mid: Vector3 = (a + b + c) / 3.0
-	var to_origin: Vector3 = (Vector3(0.0, 20.0, 0.0) - mid).normalized()
-	var fn: Vector3 = (c - a).cross(b - a)
-	if fn.dot(to_origin) < 0.0:
-		st.set_uv(uva)
-		st.add_vertex(a)
-		st.set_uv(uvc)
-		st.add_vertex(c)
-		st.set_uv(uvb)
-		st.add_vertex(b)
-	else:
-		st.set_uv(uva)
-		st.add_vertex(a)
-		st.set_uv(uvb)
-		st.add_vertex(b)
-		st.set_uv(uvc)
-		st.add_vertex(c)
-
-
-func _build_stalactites(rng: RandomNumberGenerator, mat: ShaderMaterial) -> MultiMeshInstance3D:
-	var cone_mesh: ArrayMesh = _create_stalactite_mesh()
+func _build_karst_spires(rng: RandomNumberGenerator, mat: ShaderMaterial) -> MultiMeshInstance3D:
+	var mesh: ArrayMesh = _create_karst_spire_mesh()
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.mesh = cone_mesh
-	mm.instance_count = STALACTITE_COUNT
+	mm.mesh = mesh
+	mm.instance_count = KARST_SPIRE_COUNT
 
-	for i in range(STALACTITE_COUNT):
-		var rad: float = lerpf(110.0, 1210.0, sqrt(rng.randf()))
-		var ang: float = rng.randf_range(0.0, TAU)
+	for i in range(KARST_SPIRE_COUNT):
+		var ang: float = (TAU * float(i) / float(KARST_SPIRE_COUNT)) + rng.randf_range(-0.06, 0.06)
+		var rad: float = rng.randf_range(KARST_R_MIN, KARST_R_MAX)
 		var x: float = cos(ang) * rad
 		var z: float = sin(ang) * rad
-		var ceil_y: float = _sample_ceiling_y(x, z)
-		var length_m: float = rng.randf_range(28.0, 88.0) * lerpf(0.85, 1.30, rad / 1210.0)
-		var girth_m: float = rng.randf_range(9.0, 28.0) * lerpf(0.90, 1.45, rad / 1210.0)
+		var top_y: float = rng.randf_range(140.0, 280.0)
+		var height: float = top_y + 40.0
+		var width: float = rng.randf_range(28.0, 68.0)
 		var basis := Basis.from_euler(Vector3(
-			rng.randf_range(-0.07, 0.07),
+			rng.randf_range(-0.05, 0.05),
 			rng.randf_range(0.0, TAU),
-			rng.randf_range(-0.07, 0.07)
+			rng.randf_range(-0.05, 0.05)
 		))
-		basis = basis.scaled(Vector3(girth_m, length_m, girth_m))
-		# Sink top slightly into the ceiling vault so stalactites never float.
-		mm.set_instance_transform(i, Transform3D(basis, Vector3(x, ceil_y + 10.0, z)))
+		basis = basis.scaled(Vector3(width, height, width * rng.randf_range(0.75, 1.35)))
+		mm.set_instance_transform(i, Transform3D(basis, Vector3(x, -40.0, z)))
 
-	_stalactite_count = STALACTITE_COUNT
+	_spire_count = KARST_SPIRE_COUNT
 	var mmi := MultiMeshInstance3D.new()
-	mmi.name = "VaultStalactites"
+	mmi.name = "VistaKarstSpires"
 	mmi.multimesh = mm
 	mmi.material_override = mat
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -313,189 +217,220 @@ func _build_stalactites(rng: RandomNumberGenerator, mat: ShaderMaterial) -> Mult
 	return mmi
 
 
-func _create_stalactite_mesh() -> ArrayMesh:
+func _build_floating_islands(
+	rng: RandomNumberGenerator,
+	rock_mat: ShaderMaterial,
+	ruin_mat: ShaderMaterial
+) -> Dictionary:
+	var island_mesh: ArrayMesh = _create_floating_island_mesh()
+	var ruin_mesh: ArrayMesh = _create_ruin_silhouette_mesh()
+
+	var imm := MultiMesh.new()
+	imm.transform_format = MultiMesh.TRANSFORM_3D
+	imm.mesh = island_mesh
+	imm.instance_count = FLOATING_ISLAND_COUNT
+
+	var rmm := MultiMesh.new()
+	rmm.transform_format = MultiMesh.TRANSFORM_3D
+	rmm.mesh = ruin_mesh
+	rmm.instance_count = FLOATING_ISLAND_COUNT
+
+	for i in range(FLOATING_ISLAND_COUNT):
+		var ang: float = (TAU * float(i) / float(FLOATING_ISLAND_COUNT)) + rng.randf_range(-0.14, 0.14)
+		var rad: float = rng.randf_range(ISLAND_R_MIN, ISLAND_R_MAX)
+		var y: float = rng.randf_range(115.0, 245.0)
+		var sc_xz: float = rng.randf_range(26.0, 58.0)
+		var sc_y: float = rng.randf_range(22.0, 48.0)
+		var yaw: float = rng.randf_range(0.0, TAU)
+		var pos := Vector3(cos(ang) * rad, y, sin(ang) * rad)
+
+		var i_basis := Basis(Vector3.UP, yaw).scaled(Vector3(sc_xz, sc_y, sc_xz * rng.randf_range(0.80, 1.20)))
+		imm.set_instance_transform(i, Transform3D(i_basis, pos))
+
+		var r_basis := Basis(Vector3.UP, yaw + 0.4).scaled(Vector3(sc_xz * 0.42, sc_y * 0.55, sc_xz * 0.42))
+		rmm.set_instance_transform(i, Transform3D(r_basis, pos + Vector3(0.0, sc_y * 0.18, 0.0)))
+
+	_island_count = FLOATING_ISLAND_COUNT
+
+	var i_mmi := MultiMeshInstance3D.new()
+	i_mmi.name = "VistaFloatingIslands"
+	i_mmi.multimesh = imm
+	i_mmi.material_override = rock_mat
+	i_mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	i_mmi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+
+	var r_mmi := MultiMeshInstance3D.new()
+	r_mmi.name = "VistaFloatingRuins"
+	r_mmi.multimesh = rmm
+	r_mmi.material_override = ruin_mat
+	r_mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	r_mmi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+
+	return {"islands": i_mmi, "ruins": r_mmi}
+
+
+func _build_cloud_sea(rng: RandomNumberGenerator, mat: ShaderMaterial) -> MultiMeshInstance3D:
+	var cloud_mesh := SphereMesh.new()
+	cloud_mesh.radius = 1.0
+	cloud_mesh.height = 0.72
+	cloud_mesh.radial_segments = 12
+	cloud_mesh.rings = 6
+
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = cloud_mesh
+	mm.instance_count = CLOUD_PUFF_COUNT
+
+	for i in range(CLOUD_PUFF_COUNT):
+		var ang: float = (TAU * float(i) / float(CLOUD_PUFF_COUNT)) + rng.randf_range(-0.08, 0.08)
+		var rad: float = rng.randf_range(CLOUD_R_MIN, CLOUD_R_MAX)
+		var y: float = rng.randf_range(65.0, 125.0)
+		var rx: float = rng.randf_range(95.0, 195.0)
+		var ry: float = rng.randf_range(24.0, 48.0)
+		var rz: float = rng.randf_range(75.0, 155.0)
+		var basis := Basis(Vector3.UP, ang + rng.randf_range(-0.4, 0.4)).scaled(Vector3(rx, ry, rz))
+		mm.set_instance_transform(i, Transform3D(basis, Vector3(cos(ang) * rad, y, sin(ang) * rad)))
+
+	_cloud_count = CLOUD_PUFF_COUNT
+	var mmi := MultiMeshInstance3D.new()
+	mmi.name = "VistaCloudSea"
+	mmi.multimesh = mm
+	mmi.material_override = mat
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mmi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	return mmi
+
+
+func _create_karst_spire_mesh() -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-
-	const SIDES: int = 7
-	const RINGS: int = 4
+	const SIDES: int = 8
+	const RINGS: int = 5
 	var rings: Array[PackedVector3Array] = []
 	for ri in range(RINGS):
-		var t: float = float(ri) / float(RINGS)
-		var r_scale: float = pow(1.0 - t, 1.25)
-		var y: float = -t
+		var t: float = float(ri) / float(RINGS - 1)
+		var r_scale: float = lerpf(1.0, 0.34, pow(t, 1.35))
 		var pts := PackedVector3Array()
 		pts.resize(SIDES)
 		for si in range(SIDES):
 			var a: float = TAU * float(si) / float(SIDES)
-			var fluted: float = 0.86 + 0.24 * sin(a * 3.0 + float(ri) * 1.1)
-			pts[si] = Vector3(cos(a) * r_scale * fluted, y, sin(a) * r_scale * fluted)
+			var fl: float = 0.80 + 0.28 * sin(a * 3.0 + float(ri) * 0.9)
+			pts[si] = Vector3(cos(a) * r_scale * fl, t, sin(a) * r_scale * fl)
 		rings.append(pts)
 
-	var tip := Vector3(0.0, -1.0, 0.0)
 	for ri in range(RINGS - 1):
-		var upper: PackedVector3Array = rings[ri]
-		var lower: PackedVector3Array = rings[ri + 1]
+		var lo: PackedVector3Array = rings[ri]
+		var hi: PackedVector3Array = rings[ri + 1]
 		for si in range(SIDES):
 			var nsi: int = (si + 1) % SIDES
-			_add_tri_outward_from_axis(st, upper[si], upper[nsi], lower[nsi])
-			_add_tri_outward_from_axis(st, upper[si], lower[nsi], lower[si])
+			_add_tri_outward(st, lo[si], hi[nsi], lo[nsi], Vector3(0.0, 0.5, 0.0))
+			_add_tri_outward(st, lo[si], hi[si], hi[nsi], Vector3(0.0, 0.5, 0.0))
 
-	var last_ring: PackedVector3Array = rings[RINGS - 1]
+	var top_center := Vector3(0.0, 1.04, 0.0)
+	var top_ring: PackedVector3Array = rings[RINGS - 1]
 	for si in range(SIDES):
 		var nsi: int = (si + 1) % SIDES
-		_add_tri_outward_from_axis(st, last_ring[si], last_ring[nsi], tip)
+		_add_tri_outward(st, top_ring[si], top_center, top_ring[nsi], Vector3(0.0, 0.5, 0.0))
 
 	st.generate_normals()
 	return st.commit()
 
 
-func _build_rim_arches(mat: ShaderMaterial) -> MultiMeshInstance3D:
-	var rib_mesh: ArrayMesh = _create_rim_arch_mesh()
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.mesh = rib_mesh
-	mm.instance_count = RIM_ARCH_COUNT
-
-	for i in range(RIM_ARCH_COUNT):
-		var ang: float = TAU * float(i) / float(RIM_ARCH_COUNT) + 0.14
-		var basis := Basis.from_euler(Vector3(0.0, -ang, 0.0))
-		mm.set_instance_transform(i, Transform3D(basis, Vector3.ZERO))
-
-	_arch_count = RIM_ARCH_COUNT
-	var mmi := MultiMeshInstance3D.new()
-	mmi.name = "VaultRimArches"
-	mmi.multimesh = mm
-	mmi.material_override = mat
-	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mmi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
-	return mmi
-
-
-func _create_rim_arch_mesh() -> ArrayMesh:
+func _create_floating_island_mesh() -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	const SIDES: int = 8
+	var profile: Array = [
+		[0.24, 1.0],
+		[0.08, 0.92],
+		[-0.25, 0.62],
+		[-0.68, 0.28],
+	]
+	var rings: Array[PackedVector3Array] = []
+	for p_idx in range(profile.size()):
+		var y: float = float(profile[p_idx][0])
+		var rad: float = float(profile[p_idx][1])
+		var pts := PackedVector3Array()
+		pts.resize(SIDES)
+		for si in range(SIDES):
+			var a: float = TAU * float(si) / float(SIDES)
+			var crag: float = 0.84 + 0.22 * sin(a * 3.0 + float(p_idx) * 1.4)
+			pts[si] = Vector3(cos(a) * rad * crag, y, sin(a) * rad * crag)
+		rings.append(pts)
 
-	# Monumental curved buttress rib along +X from perimeter cliff rim into ceiling vault.
-	const SEGS: int = 8
-	var centers: Array[Vector3] = []
-	var half_w: PackedFloat32Array = PackedFloat32Array()
-	var half_h: PackedFloat32Array = PackedFloat32Array()
+	var top_c := Vector3(0.0, 0.26, 0.0)
+	var bot_tip := Vector3(0.0, -1.0, 0.0)
+	var center := Vector3(0.0, 0.0, 0.0)
 
-	for i in range(SEGS + 1):
-		var t: float = float(i) / float(SEGS)
-		var r: float = lerpf(1310.0, 910.0, t)
-		var y: float = lerpf(170.0, _sample_ceiling_y(r, 0.0) + 12.0, smoothstep(0.0, 1.0, t))
-		centers.append(Vector3(r, y, 0.0))
-		half_w.append(lerpf(56.0, 26.0, t))
-		half_h.append(lerpf(42.0, 22.0, t))
+	for si in range(SIDES):
+		var nsi: int = (si + 1) % SIDES
+		_add_tri_outward(st, rings[0][si], top_c, rings[0][nsi], center)
+		_add_tri_outward(st, rings[rings.size() - 1][si], rings[rings.size() - 1][nsi], bot_tip, center)
 
-	for i in range(SEGS):
-		var c0: Vector3 = centers[i]
-		var c1: Vector3 = centers[i + 1]
-		var w0: float = half_w[i]
-		var w1: float = half_w[i + 1]
-		var h0: float = half_h[i]
-		var h1: float = half_h[i + 1]
-
-		var b0l := c0 + Vector3(0.0, -h0, -w0)
-		var b0r := c0 + Vector3(0.0, -h0, w0)
-		var t0l := c0 + Vector3(0.0, h0, -w0)
-		var t0r := c0 + Vector3(0.0, h0, w0)
-
-		var b1l := c1 + Vector3(0.0, -h1, -w1)
-		var b1r := c1 + Vector3(0.0, -h1, w1)
-		var t1l := c1 + Vector3(0.0, h1, -w1)
-		var t1r := c1 + Vector3(0.0, h1, w1)
-
-		var seg_mid: Vector3 = (c0 + c1) * 0.5
-		# Underside + left/right silhouette faces oriented outward from the rib centerline.
-		_add_quad_outward_from_center(st, b0l, b0r, b1r, b1l, seg_mid)
-		_add_quad_outward_from_center(st, t0l, b0l, b1l, t1l, seg_mid)
-		_add_quad_outward_from_center(st, b0r, t0r, t1r, b1r, seg_mid)
+	for ri in range(rings.size() - 1):
+		var hi: PackedVector3Array = rings[ri]
+		var lo: PackedVector3Array = rings[ri + 1]
+		for si in range(SIDES):
+			var nsi: int = (si + 1) % SIDES
+			_add_tri_outward(st, hi[si], lo[nsi], hi[nsi], center)
+			_add_tri_outward(st, hi[si], lo[si], lo[nsi], center)
 
 	st.generate_normals()
 	return st.commit()
 
 
-func _build_vein_speckles(
-	rng: RandomNumberGenerator,
-	node_name: String,
-	vein_color: Color,
-	angle_min: float,
-	angle_max: float,
-	r_max: float
-) -> MultiMeshInstance3D:
-	var speck_mesh := SphereMesh.new()
-	speck_mesh.radius = 1.0
-	speck_mesh.height = 1.2
-	speck_mesh.radial_segments = 6
-	speck_mesh.rings = 3
-
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.mesh = speck_mesh
-	mm.instance_count = SPECKLE_COUNT_PER_BIOME
-
-	for i in range(SPECKLE_COUNT_PER_BIOME):
-		var rad: float = lerpf(80.0, r_max, sqrt(rng.randf()))
-		var ang: float = rng.randf_range(angle_min, angle_max)
-		var x: float = cos(ang) * rad
-		var z: float = sin(ang) * rad
-		var ceil_y: float = _sample_ceiling_y(x, z)
-		var sz: float = rng.randf_range(0.9, 2.6)
-		var stretch: float = rng.randf_range(0.85, 2.4)
-		var basis := Basis.from_euler(Vector3(0.0, rng.randf_range(0.0, TAU), 0.0))
-		basis = basis.scaled(Vector3(sz * stretch, sz * 0.45, sz))
-		# Embed cleanly beneath the dome face so mineral pinpricks read like distant stars.
-		mm.set_instance_transform(i, Transform3D(basis, Vector3(x, ceil_y - 1.2, z)))
-
-	_speckle_count += SPECKLE_COUNT_PER_BIOME
-	var mmi := MultiMeshInstance3D.new()
-	mmi.name = node_name
-	mmi.multimesh = mm
-	mmi.material_override = _make_vein_material(vein_color)
-	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mmi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
-	return mmi
+func _create_ruin_silhouette_mesh() -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	# Twin monumental pillars + top lintel arch silhouette on each floating island.
+	_add_box_to_st(st, Vector3(-0.34, 0.42, 0.0), Vector3(0.22, 0.84, 0.22))
+	_add_box_to_st(st, Vector3(0.34, 0.34, 0.0), Vector3(0.22, 0.68, 0.22))
+	_add_box_to_st(st, Vector3(0.0, 0.82, 0.0), Vector3(1.06, 0.16, 0.28))
+	_add_box_to_st(st, Vector3(-0.08, 0.46, 0.26), Vector3(0.36, 0.92, 0.28))
+	st.generate_normals()
+	return st.commit()
 
 
-static func _add_tri_outward_from_axis(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3) -> void:
+static func _add_box_to_st(st: SurfaceTool, center: Vector3, size: Vector3) -> void:
+	var hx: float = size.x * 0.5
+	var hy: float = size.y * 0.5
+	var hz: float = size.z * 0.5
+	var c: Array[Vector3] = [
+		center + Vector3(-hx, -hy, -hz),
+		center + Vector3(hx, -hy, -hz),
+		center + Vector3(hx, hy, -hz),
+		center + Vector3(-hx, hy, -hz),
+		center + Vector3(-hx, -hy, hz),
+		center + Vector3(hx, -hy, hz),
+		center + Vector3(hx, hy, hz),
+		center + Vector3(-hx, hy, hz),
+	]
+	var quads: Array = [
+		[0, 3, 2, 1], # -Z
+		[4, 5, 6, 7], # +Z
+		[0, 4, 7, 3], # -X
+		[1, 2, 6, 5], # +X
+		[3, 7, 6, 2], # +Y
+		[0, 1, 5, 4], # -Y
+	]
+	for q: Array in quads:
+		var a: Vector3 = c[int(q[0])]
+		var b: Vector3 = c[int(q[1])]
+		var d: Vector3 = c[int(q[2])]
+		var e: Vector3 = c[int(q[3])]
+		_add_tri_outward(st, a, b, d, center)
+		_add_tri_outward(st, a, d, e, center)
+
+
+static func _add_tri_outward(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, center: Vector3) -> void:
 	var mid: Vector3 = (a + b + c) / 3.0
-	var out_dir: Vector3 = Vector3(mid.x, -0.25, mid.z).normalized()
-	var fn: Vector3 = (c - a).cross(b - a)
-	if fn.dot(out_dir) < 0.0:
-		st.add_vertex(a)
-		st.add_vertex(c)
-		st.add_vertex(b)
-	else:
-		st.add_vertex(a)
-		st.add_vertex(b)
-		st.add_vertex(c)
-
-
-static func _add_quad_outward_from_center(
-	st: SurfaceTool,
-	a: Vector3,
-	b: Vector3,
-	c: Vector3,
-	d: Vector3,
-	center: Vector3
-) -> void:
-	var mid: Vector3 = (a + b + c + d) * 0.25
 	var out_dir: Vector3 = (mid - center).normalized()
 	var fn: Vector3 = (c - a).cross(b - a)
 	if fn.dot(out_dir) < 0.0:
 		st.add_vertex(a)
 		st.add_vertex(c)
 		st.add_vertex(b)
-		st.add_vertex(a)
-		st.add_vertex(d)
-		st.add_vertex(c)
 	else:
 		st.add_vertex(a)
 		st.add_vertex(b)
 		st.add_vertex(c)
-		st.add_vertex(a)
-		st.add_vertex(c)
-		st.add_vertex(d)

@@ -494,7 +494,7 @@ func test_biome_pois(t: TestLibScript) -> void:
 	_attach(env)
 	_attach(lm)
 	env.call("ensure_built")
-	t.assert_near(float(env.call("get_sun_energy")), 0.0, 0.0001, "SubterraneanEnv strictly sunless")
+	t.assert_gt(float(env.call("get_sun_energy")), 0.0, "SubterraneanEnv daylight sun active")
 
 	# Biome 0: Hollows
 	var ph: Node3D = (load(PATH_POI_HOLLOWS) as GDScript).new()
@@ -610,7 +610,7 @@ func test_main_scene_integration(t: TestLibScript) -> void:
 
 	var env: Node = main_node.get("sub_env")
 	t.assert_not_null(env, "main wires SubterraneanEnv")
-	t.assert_near(float(env.call("get_sun_energy")), 0.0, 0.0001, "main scene sun_energy == 0.0")
+	t.assert_gt(float(env.call("get_sun_energy")), 0.0, "main scene sun_energy > 0.0")
 	t.assert_not_null(main_node.get("light_budget"), "main wires LightBudgetManager")
 	t.assert_not_null(main_node.get("cavern_vault"), "main wires CavernVault")
 	t.assert_not_null(main_node.get("chunk_streamer"), "main wires ChunkStreamer")
@@ -650,16 +650,27 @@ func test_main_scene_integration(t: TestLibScript) -> void:
 	t.assert_near(float(melee.get("hp")), 90.0, 0.01, "melee_combat.hp stays synced with player.current_hp")
 	t.assert_gt(float(dmg_res.get("rally_pool", 0.0)), 0.0, "synced unblocked hit populates rally_pool")
 
-	# Zero DirectionalLight3D across entire integrated scene
+	# Single DirectionalLight3D strictly owned by SubterraneanEnv + BG_SKY + Volumetric Fog
 	var dir_count: int = 0
+	var dir_owner_ok: bool = true
+	var main_we: WorldEnvironment = null
 	var stack: Array[Node] = [main_node]
 	while not stack.is_empty():
 		var cur: Node = stack.pop_back()
-		if cur is DirectionalLight3D:
+		if cur is WorldEnvironment and env.is_ancestor_of(cur):
+			main_we = cur as WorldEnvironment
+		elif cur is DirectionalLight3D:
 			dir_count += 1
+			if not env.is_ancestor_of(cur):
+				dir_owner_ok = false
 		for ch: Node in cur.get_children():
 			stack.append(ch)
-	t.assert_eq(dir_count, 0, "main scene has zero DirectionalLight3D")
+	t.assert_not_null(main_we, "main SubterraneanEnv owns WorldEnvironment")
+	if main_we != null and main_we.environment != null:
+		t.assert_true(main_we.environment.volumetric_fog_enabled, "main scene volumetric fog enabled")
+		t.assert_eq(main_we.environment.background_mode, Environment.BG_SKY, "main scene background_mode == BG_SKY")
+	t.assert_le(float(dir_count), 1.0, "main scene has <= 1 DirectionalLight3D")
+	t.assert_true(dir_owner_ok, "main scene DirectionalLight3D strictly owned by SubterraneanEnv")
 
 	_free_node(main_node)
 

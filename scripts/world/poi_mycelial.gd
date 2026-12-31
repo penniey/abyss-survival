@@ -45,6 +45,7 @@ const GLB_VINE_HANG: String = "res://assets/models/arena/foliage/vine_hang.glb"
 const GLB_LILY_PAD: String = "res://assets/models/arena/foliage/lily_pad.glb"
 const GLB_REEDS: String = "res://assets/models/arena/foliage/reeds.glb"
 const GLB_FERN_BED: String = "res://assets/models/arena/foliage/fern_bed.glb"
+const GLB_FLOWER_CARPET: String = "res://assets/models/arena/foliage/flower_carpet.glb"
 
 const COLOR_JADE_LIGHT: Color = Color(0.28, 0.96, 0.72, 1.0)
 const COLOR_ROSE_LIGHT: Color = Color(1.0, 0.48, 0.72, 1.0)
@@ -190,6 +191,7 @@ var _mat_foliage_ivy: ShaderMaterial = null
 var _mat_foliage_water: ShaderMaterial = null
 var _mat_foliage_lily: ShaderMaterial = null
 var _mat_foliage_plant: ShaderMaterial = null
+var _mat_foliage_crimson: ShaderMaterial = null
 var _fungus_mats: Dictionary = {}
 var _scene_cache: Dictionary = {}
 var _tex_cache: Dictionary = {}
@@ -351,31 +353,32 @@ func _init_materials() -> void:
 	_mat_foliage_shroom_jade.set_shader_parameter("accent_b", Color("4ef6f0"))
 	_mat_foliage_shroom_jade.set_shader_parameter("core_col", Color("8ed2ca"))
 	_mat_foliage_shroom_jade.set_shader_parameter("glow_col", Color("42faf2"))
-	_mat_foliage_shroom_jade.set_shader_parameter("glow_strength", 0.90)
-	_mat_foliage_shroom_jade.set_shader_parameter("self_glow", 0.22)
+	_mat_foliage_shroom_jade.set_shader_parameter("glow_strength", 1.25)
+	_mat_foliage_shroom_jade.set_shader_parameter("self_glow", 0.28)
 	_mat_foliage_shroom_jade.set_shader_parameter("far_end", 115.0)
 	_mat_foliage_shroom_jade.set_shader_parameter("wind", 0.035)
 	_mat_foliage_shroom_jade.set_shader_parameter("bend", 0.20)
 
 	_mat_foliage_shroom_rose = BiomeMaterials.make_foliage_plant_material(BIOME_ID)
-	_mat_foliage_shroom_rose.set_shader_parameter("col_deep", Color("4c283e"))
-	_mat_foliage_shroom_rose.set_shader_parameter("col_mid", Color("8e426c"))
-	_mat_foliage_shroom_rose.set_shader_parameter("col_light", Color("df8ab2"))
-	_mat_foliage_shroom_rose.set_shader_parameter("accent_a", Color("c85088"))
-	_mat_foliage_shroom_rose.set_shader_parameter("accent_b", Color("ff8cc2"))
-	_mat_foliage_shroom_rose.set_shader_parameter("core_col", Color("d8b2be"))
-	_mat_foliage_shroom_rose.set_shader_parameter("glow_col", Color("ff78b4"))
-	_mat_foliage_shroom_rose.set_shader_parameter("glow_strength", 0.94)
-	_mat_foliage_shroom_rose.set_shader_parameter("self_glow", 0.22)
+	_mat_foliage_shroom_rose.set_shader_parameter("col_deep", Color("481e46"))
+	_mat_foliage_shroom_rose.set_shader_parameter("col_mid", Color("96368a"))
+	_mat_foliage_shroom_rose.set_shader_parameter("col_light", Color("ef88f2"))
+	_mat_foliage_shroom_rose.set_shader_parameter("accent_a", Color("c844d8"))
+	_mat_foliage_shroom_rose.set_shader_parameter("accent_b", Color("ff8ef2"))
+	_mat_foliage_shroom_rose.set_shader_parameter("core_col", Color("e4b4ea"))
+	_mat_foliage_shroom_rose.set_shader_parameter("glow_col", Color("e866ff"))
+	_mat_foliage_shroom_rose.set_shader_parameter("glow_strength", 1.22)
+	_mat_foliage_shroom_rose.set_shader_parameter("self_glow", 0.28)
 	_mat_foliage_shroom_rose.set_shader_parameter("far_end", 115.0)
 	_mat_foliage_shroom_rose.set_shader_parameter("wind", 0.035)
 	_mat_foliage_shroom_rose.set_shader_parameter("bend", 0.20)
 
 	_mat_foliage_ivy = BiomeMaterials.make_foliage_leaf_material(BIOME_ID)
-	_mat_foliage_ivy.set_shader_parameter("col_deep", Color("1a4854"))
-	_mat_foliage_ivy.set_shader_parameter("col_mid", Color("2c787e"))
-	_mat_foliage_ivy.set_shader_parameter("col_light", Color("66c6ba"))
+	_mat_foliage_ivy.set_shader_parameter("col_deep", Color("165058"))
+	_mat_foliage_ivy.set_shader_parameter("col_mid", Color("2c8c8a"))
+	_mat_foliage_ivy.set_shader_parameter("col_light", Color("66e8d4"))
 	_mat_foliage_ivy.set_shader_parameter("wood_col", Color("344442"))
+	_mat_foliage_ivy.set_shader_parameter("self_glow", 0.20)
 	_mat_foliage_ivy.set_shader_parameter("wind", 0.11)
 	_mat_foliage_ivy.set_shader_parameter("bend", 0.18)
 	_mat_foliage_ivy.set_shader_parameter("far_end", 145.0)
@@ -390,7 +393,7 @@ func _init_materials() -> void:
 	_mat_foliage_water.set_shader_parameter("far_end", 110.0)
 
 	_mat_foliage_lily = BiomeMaterials.make_foliage_plant_material(BIOME_ID)
-	_mat_foliage_lily.set_shader_parameter("glow_strength", 0.18)
+	_mat_foliage_lily.set_shader_parameter("glow_strength", 0.24)
 	_mat_foliage_lily.set_shader_parameter("glow_col", Color("42faf2"))
 	_mat_foliage_lily.set_shader_parameter("col_deep", Color("164c54"))
 	_mat_foliage_lily.set_shader_parameter("col_mid", Color("2a847e"))
@@ -398,8 +401,20 @@ func _init_materials() -> void:
 	_mat_foliage_lily.set_shader_parameter("far_end", 105.0)
 
 	_mat_foliage_plant = BiomeMaterials.make_foliage_plant_material(BIOME_ID)
-	_mat_foliage_plant.set_shader_parameter("glow_strength", 0.16)
+	_mat_foliage_plant.set_shader_parameter("glow_strength", 0.22)
 	_mat_foliage_plant.set_shader_parameter("far_end", 105.0)
+
+	_mat_foliage_crimson = BiomeMaterials.make_foliage_plant_material(BIOME_ID)
+	_mat_foliage_crimson.set_shader_parameter("col_deep", Color("521420"))
+	_mat_foliage_crimson.set_shader_parameter("col_mid", Color("a8283e"))
+	_mat_foliage_crimson.set_shader_parameter("col_light", Color("ff6670"))
+	_mat_foliage_crimson.set_shader_parameter("accent_a", Color("e64254"))
+	_mat_foliage_crimson.set_shader_parameter("accent_b", Color("ff8a70"))
+	_mat_foliage_crimson.set_shader_parameter("core_col", Color("d8646a"))
+	_mat_foliage_crimson.set_shader_parameter("glow_col", Color("ff5a6c"))
+	_mat_foliage_crimson.set_shader_parameter("glow_strength", 0.65)
+	_mat_foliage_crimson.set_shader_parameter("self_glow", 0.24)
+	_mat_foliage_crimson.set_shader_parameter("far_end", 115.0)
 
 	for sp: String in ["jade", "rose", "amber"]:
 		var parts: Array[ShaderMaterial] = []
@@ -605,8 +620,12 @@ func _build_caustic_lake(root: Node3D, world_pos: Vector3, radius: float, rng: R
 		if ground_y < water_y - 0.15 and ground_y > water_y - 1.8:
 			_spawn_foliage_prop(root, GLB_REEDS, Vector3(lx, ground_y - world_pos.y - 0.05, lz), rng.randf_range(1.15, 1.75), rng.randf_range(0.0, TAU), _mat_foliage_water)
 		elif ground_y >= water_y - 0.05:
-			var sm: ShaderMaterial = _mat_foliage_shroom_jade if (i % 3 != 0) else _mat_foliage_shroom_rose
-			_spawn_foliage_prop(root, GLB_GLOW_SHROOM, Vector3(lx, ground_y - world_pos.y - 0.02, lz), rng.randf_range(1.15, 2.05), rng.randf_range(0.0, TAU), sm)
+			if i % 5 == 0:
+				var c_glb: String = GLB_FLOWER_CARPET if (i % 10 == 0) else GLB_FERN_BED
+				_spawn_foliage_prop(root, c_glb, Vector3(lx, ground_y - world_pos.y - 0.03, lz), rng.randf_range(1.15, 1.85), rng.randf_range(0.0, TAU), _mat_foliage_crimson)
+			else:
+				var sm: ShaderMaterial = _mat_foliage_shroom_jade if (i % 3 != 0) else _mat_foliage_shroom_rose
+				_spawn_foliage_prop(root, GLB_GLOW_SHROOM, Vector3(lx, ground_y - world_pos.y - 0.02, lz), rng.randf_range(1.15, 2.05), rng.randf_range(0.0, TAU), sm)
 
 	for i: int in range(18):
 		var ang: float = rng.randf_range(0.0, TAU)
@@ -616,7 +635,7 @@ func _build_caustic_lake(root: Node3D, world_pos: Vector3, radius: float, rng: R
 		if _world_gen.sample_height(world_pos.x + lx, world_pos.z + lz) < water_y - 0.45:
 			_spawn_foliage_prop(root, GLB_LILY_PAD, Vector3(lx, local_water_y + 0.04, lz), rng.randf_range(1.35, 2.35), rng.randf_range(0.0, TAU), _mat_foliage_lily)
 
-	# 3 shoreline giant glowing mushrooms arching gracefully over the caustic water.
+	# 3 shoreline giant glowing mushrooms arching gracefully over the caustic water + hanging vines.
 	var bank_species: Array[String] = ["jade", "rose", "jade"]
 	for i: int in range(3):
 		var ang: float = start_ang + 0.9 + float(i) * 2.05
@@ -628,6 +647,10 @@ func _build_caustic_lake(root: Node3D, world_pos: Vector3, radius: float, rng: R
 		var sp: String = bank_species[i]
 		var shroom: Node3D = _spawn_giant_mushroom(root, Vector3(lx, ly - 0.45, lz), h, h * 0.40, sp, rng)
 		shroom.rotation.z = rng.randf_range(-0.10, 0.10)
+		_spawn_foliage_prop(shroom, GLB_VINE_HANG, Vector3(0.0, h * 0.72, 0.0), rng.randf_range(1.25, 1.85), rng.randf_range(0.0, TAU), _mat_foliage_ivy)
+
+	# Luminous emerald-aqua volumetric canopy shaft illuminating the caustic lake shrine.
+	_add_canopy_shaft(root, Vector3(0.0, local_water_y + 34.0, 0.0), COLOR_JADE_LIGHT, 6.8, 55.0, 32.0, 4, "LakeCanopyShaft")
 
 	# Low-lying jade caustic mist hugging the lake surface.
 	_add_fog_bank(
@@ -1007,8 +1030,9 @@ func _build_boss_spore_altar(altar_pos: Vector3, arena_r: float, rng: RandomNumb
 		pillar.add_child(p_mi)
 		_add_box_collider(pillar, Vector3(0.0, ph * 0.5, 0.0), Vector3(2.2, ph, 2.2))
 
-		# Glowing fungal crown cap atop each ring pillar.
+		# Glowing fungal crown cap atop each ring pillar + hanging bioluminescent vines.
 		_spawn_giant_mushroom(pillar, Vector3(0.0, ph - 0.3, 0.0), 3.6, 3.3, sp, rng)
+		_spawn_foliage_prop(pillar, GLB_VINE_HANG, Vector3(0.0, ph - 0.6, 0.0), rng.randf_range(1.05, 1.55), ang, _mat_foliage_ivy)
 		# Base crystal accent facing inward toward the altar dais.
 		var inward := Vector3(-cos(ang), 0.0, -sin(ang)) * 1.45
 		_spawn_crystal_cluster(pillar, inward + Vector3(0.0, 0.1, 0.0), 0.62, ang + PI, sp)
@@ -1026,8 +1050,9 @@ func _build_boss_spore_altar(altar_pos: Vector3, arena_r: float, rng: RandomNumb
 		var gy: float = _ground_dy(altar_pos, gx, gz)
 		_spawn_giant_mushroom(altar_group, Vector3(gx, gy - 0.5, gz), 21.5, 8.6, "amber", rng)
 
-	# Hero altar central illumination (priority 5, shadow-casting candidate).
+	# Hero altar central illumination (priority 5, shadow-casting candidate) + volumetric canopy shaft.
 	_add_omni_light(interactable, Vector3(0.0, 3.1, 0.0), COLOR_JADE_LIGHT, 2.45, 32.0, 5, true)
+	_add_canopy_shaft(altar_group, Vector3(0.0, 34.0, 0.0), Color(0.36, 0.96, 0.84, 1.0), 8.0, 58.0, 34.0, 6, "SporeAltarCanopyShaft")
 	_scatter_rocks_ring(altar_group, altar_pos, ring_r + 1.5, ring_r + 6.0, 12, rng, 1.5, 2.6)
 	_scatter_glow_shrooms(altar_group, altar_pos, 9.5, ring_r - 2.0, 22, rng)
 	_add_fog_bank(altar_group, Vector3(0.0, 1.6, 0.0), Vector3(ring_r * 2.1, 4.0, ring_r * 2.1), 0.032, COLOR_MIST_JADE, COLOR_MIST_ROSE_EM)
@@ -1448,10 +1473,13 @@ func _scatter_glow_shrooms(
 		var lx: float = cos(ang) * dist
 		var lz: float = sin(ang) * dist
 		var ly: float = _ground_dy(world_pos, lx, lz)
-		var is_shroom: bool = rng.randf() < 0.78
-		if is_shroom:
+		var roll: float = rng.randf()
+		if roll < 0.62:
 			var sm: ShaderMaterial = _mat_foliage_shroom_jade if (i % 3 != 0) else _mat_foliage_shroom_rose
 			_spawn_foliage_prop(parent, GLB_GLOW_SHROOM, Vector3(lx, ly - 0.02, lz), rng.randf_range(1.05, 1.95), rng.randf_range(0.0, TAU), sm)
+		elif roll < 0.86:
+			var c_glb: String = GLB_FLOWER_CARPET if (i % 2 == 0) else GLB_FERN_BED
+			_spawn_foliage_prop(parent, c_glb, Vector3(lx, ly - 0.03, lz), rng.randf_range(1.05, 1.65), rng.randf_range(0.0, TAU), _mat_foliage_crimson)
 		else:
 			_spawn_foliage_prop(parent, GLB_FERN_BED, Vector3(lx, ly - 0.04, lz), rng.randf_range(0.95, 1.45), rng.randf_range(0.0, TAU), _mat_foliage_plant)
 
@@ -1514,6 +1542,39 @@ func _add_omni_light(
 		_registered_lights.append(l)
 		_stats["lights_registered"] = int(_stats["lights_registered"]) + 1
 	return l
+
+
+func _add_canopy_shaft(
+	parent: Node3D,
+	local_pos: Vector3,
+	color: Color,
+	energy: float = 7.5,
+	spot_range: float = 55.0,
+	spot_angle: float = 30.0,
+	priority: int = 6,
+	node_name: String = "CanopyShaft"
+) -> SpotLight3D:
+	var s := SpotLight3D.new()
+	s.name = node_name
+	s.position = local_pos
+	s.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
+	s.light_color = color
+	s.light_energy = energy
+	s.light_volumetric_fog_energy = 6.5
+	s.spot_range = spot_range
+	s.spot_angle = spot_angle
+	s.spot_attenuation = 0.85
+	s.shadow_enabled = false
+	s.distance_fade_enabled = true
+	s.distance_fade_begin = Contracts.LIGHT_FADE_BEGIN
+	s.distance_fade_length = Contracts.LIGHT_FADE_LENGTH
+	parent.add_child(s)
+	_stats["lights_total"] = int(_stats["lights_total"]) + 1
+	if _light_mgr != null and is_instance_valid(_light_mgr) and _light_mgr.has_method("register_light"):
+		_light_mgr.call("register_light", s, priority, false)
+		_registered_lights.append(s)
+		_stats["lights_registered"] = int(_stats["lights_registered"]) + 1
+	return s
 
 
 func _add_box_collider(parent: Node3D, local_pos: Vector3, size: Vector3) -> void:

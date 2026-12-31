@@ -466,7 +466,7 @@ func test_slime_style_and_env(t: TestLibScript) -> void:
 	if env_gd != null:
 		var env_node: Node = env_gd.new()
 		_attach_temp(env_node)
-		t.assert_near(float(env_node.call("get_sun_energy")), 0.0, 0.0001, "SubterraneanEnv zero sun energy")
+		t.assert_gt(float(env_node.call("get_sun_energy")), 0.0, "SubterraneanEnv daylight sun energy > 0.0")
 
 		var found_we: WorldEnvironment = null
 		var active_dir_lights: int = 0
@@ -482,7 +482,8 @@ func test_slime_style_and_env(t: TestLibScript) -> void:
 		t.assert_not_null(found_we, "SubterraneanEnv creates WorldEnvironment")
 		if found_we != null and found_we.environment != null:
 			t.assert_true(found_we.environment.volumetric_fog_enabled, "SubterraneanEnv volumetric fog enabled")
-		t.assert_eq(active_dir_lights, 0, "SubterraneanEnv zero active DirectionalLight3D")
+			t.assert_eq(found_we.environment.background_mode, Environment.BG_SKY, "SubterraneanEnv background_mode == BG_SKY")
+		t.assert_le(float(active_dir_lights), 1.0, "SubterraneanEnv <= 1 active DirectionalLight3D")
 		if env_node.has_method("update_biome_mood"):
 			env_node.call("update_biome_mood", Vector3(0.0, 1.0, 0.0), Vector3.ZERO, 0.1)
 			t.pass_check("SubterraneanEnv.update_biome_mood callable")

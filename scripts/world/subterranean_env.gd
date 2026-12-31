@@ -1,67 +1,95 @@
 class_name SubterraneanEnv
 extends Node3D
 
-## Single authoritative WorldEnvironment controller for Abyssal Vale.
+## Manages the anime-fantasy daylight sky, single authoritative sun DirectionalLight3D,
+## Volumetric Fog god-rays, ACES/AgX grade, and smooth 3-region biome blending:
+##   - Region 0 (HOLLOWS):  Forest Dungeon Ruins (bright sunlit sky + warm god-rays)
+##   - Region 1 (MYCELIAL): Mystic Spore Jungle  (luminous teal mist + soft canopy shafts)
+##   - Region 2 (GILDED):   Frostbound Peaks     (crisp alpine sky + frosty blue daylight)
 ##
-## Strictly sunless: zero DirectionalLight3D nodes are created and
-## get_sun_energy() always returns 0.0. All illumination comes from in-world
-## light sources shining through Forward+ volumetric fog and biome FogVolumes.
+## Strictly keeps only ONE DirectionalLight3D ("WorldSunLight") owned by this controller.
 
 const MOOD_BLEND_SPEED: float = 2.4
 const DEFAULT_PRESET: String = "high"
 
-const BASE_EXPOSURE: float = 0.90
+const BASE_EXPOSURE: float = 1.05
 const BASE_TONEMAP_WHITE: float = 6.0
-const BASE_GLOW_THRESHOLD: float = 1.20
-const BASE_VOL_LENGTH_HIGH: float = 110.0
-const BASE_VOL_LENGTH_MED: float = 72.0
-const BASE_VOL_DETAIL_HIGH: float = 2.2
-const BASE_VOL_DETAIL_MED: float = 2.6
+const BASE_GLOW_THRESHOLD: float = 1.15
+const BASE_VOL_LENGTH_HIGH: float = 145.0
+const BASE_VOL_LENGTH_MED: float = 96.0
+const BASE_VOL_DETAIL_HIGH: float = 2.0
+const BASE_VOL_DETAIL_MED: float = 2.4
 
-# Biome 0: Sunken Hollows — cool moonless indigo-teal mist (#1b2f3f).
-const HOLLOWS_BG: Color = Color(0.015, 0.024, 0.042, 1.0)
-const HOLLOWS_FOG: Color = Color(0x1b / 255.0, 0x2f / 255.0, 0x3f / 255.0, 1.0) # #1b2f3f
-const HOLLOWS_FOG_DENSITY: float = 0.0014
-const HOLLOWS_VOL_ALBEDO: Color = Color(0.26, 0.42, 0.54, 1.0)
-const HOLLOWS_VOL_EMISSION: Color = Color(0.008, 0.020, 0.032, 1.0)
-const HOLLOWS_VOL_DENSITY: float = 0.0110
-const HOLLOWS_VOL_ANISOTROPY: float = 0.46
-const HOLLOWS_AMBIENT: Color = Color(0.16, 0.25, 0.36, 1.0)
-const HOLLOWS_AMBIENT_ENERGY: float = 0.12
-const HOLLOWS_DEPTHS_FILL: Vector3 = Vector3(0.13, 0.20, 0.26)
+const SUN_ROTATION_DEG: Vector3 = Vector3(-38.0, -42.0, 0.0)
+const SUN_SHADOW_MAX_DIST: float = 140.0
+const SUN_VOL_FOG_ENERGY: float = 1.9
 
-# Biome 1: Mycelial Depths — humid bioluminescent jade-emerald & plum haze (#143330).
-const MYCELIAL_BG: Color = Color(0.014, 0.026, 0.036, 1.0)
-const MYCELIAL_FOG: Color = Color(0x14 / 255.0, 0x33 / 255.0, 0x30 / 255.0, 1.0) # #143330
-const MYCELIAL_FOG_DENSITY: float = 0.0016
-const MYCELIAL_VOL_ALBEDO: Color = Color(0.20, 0.50, 0.44, 1.0)
-const MYCELIAL_VOL_EMISSION: Color = Color(0.008, 0.028, 0.024, 1.0)
-const MYCELIAL_VOL_DENSITY: float = 0.0132
-const MYCELIAL_VOL_ANISOTROPY: float = 0.52
-const MYCELIAL_AMBIENT: Color = Color(0.18, 0.28, 0.30, 1.0)
-const MYCELIAL_AMBIENT_ENERGY: float = 0.13
-const MYCELIAL_DEPTHS_FILL: Vector3 = Vector3(0.11, 0.22, 0.19)
+# Region 0: Forest Dungeon Ruins — bright sunlit sky, golden god-rays, crisp azure shadows.
+const HOLLOWS_SKY_TOP: Color = Color("2c78cc")
+const HOLLOWS_SKY_HORIZON: Color = Color("a8dcf4")
+const HOLLOWS_GND_HORIZON: Color = Color("96c2be")
+const HOLLOWS_GND_BOTTOM: Color = Color("426458")
+const HOLLOWS_SUN_COLOR: Color = Color("fff4dc")
+const HOLLOWS_SUN_ENERGY: float = 1.45
+const HOLLOWS_FOG: Color = Color("b6e0f2")
+const HOLLOWS_FOG_DENSITY: float = 0.00075
+const HOLLOWS_VOL_ALBEDO: Color = Color("d4eef8")
+const HOLLOWS_VOL_EMISSION: Color = Color(0.015, 0.032, 0.044, 1.0)
+const HOLLOWS_VOL_DENSITY: float = 0.0052
+const HOLLOWS_VOL_ANISOTROPY: float = 0.74
+const HOLLOWS_AMBIENT: Color = Color(0.54, 0.74, 0.88, 1.0)
+const HOLLOWS_AMBIENT_ENERGY: float = 0.62
+const HOLLOWS_DEPTHS_FILL: Vector3 = Vector3(0.72, 0.84, 0.90)
 
-# Biome 2: Gilded Sunless Wastes — warm smoky amber-violet crypt dusk (#302320).
-const GILDED_BG: Color = Color(0.022, 0.018, 0.028, 1.0)
-const GILDED_FOG: Color = Color(0x30 / 255.0, 0x23 / 255.0, 0x20 / 255.0, 1.0) # #302320
-const GILDED_FOG_DENSITY: float = 0.0013
-const GILDED_VOL_ALBEDO: Color = Color(0.50, 0.38, 0.32, 1.0)
-const GILDED_VOL_EMISSION: Color = Color(0.022, 0.013, 0.016, 1.0)
-const GILDED_VOL_DENSITY: float = 0.0100
-const GILDED_VOL_ANISOTROPY: float = 0.44
-const GILDED_AMBIENT: Color = Color(0.28, 0.21, 0.24, 1.0)
-const GILDED_AMBIENT_ENERGY: float = 0.115
-const GILDED_DEPTHS_FILL: Vector3 = Vector3(0.22, 0.17, 0.16)
+# Region 1: Mystic Spore Jungle — humid luminous turquoise sky, lush misty canopy shafts.
+const MYCELIAL_SKY_TOP: Color = Color("1a6072")
+const MYCELIAL_SKY_HORIZON: Color = Color("6ad0c2")
+const MYCELIAL_GND_HORIZON: Color = Color("3a8880")
+const MYCELIAL_GND_BOTTOM: Color = Color("1a3e3c")
+const MYCELIAL_SUN_COLOR: Color = Color("ccfaee")
+const MYCELIAL_SUN_ENERGY: float = 1.05
+const MYCELIAL_FOG: Color = Color("5ec8bc")
+const MYCELIAL_FOG_DENSITY: float = 0.00105
+const MYCELIAL_VOL_ALBEDO: Color = Color("6ee8da")
+const MYCELIAL_VOL_EMISSION: Color = Color(0.018, 0.072, 0.066, 1.0)
+const MYCELIAL_VOL_DENSITY: float = 0.0085
+const MYCELIAL_VOL_ANISOTROPY: float = 0.72
+const MYCELIAL_AMBIENT: Color = Color(0.36, 0.74, 0.70, 1.0)
+const MYCELIAL_AMBIENT_ENERGY: float = 0.56
+const MYCELIAL_DEPTHS_FILL: Vector3 = Vector3(0.48, 0.80, 0.76)
+
+# Region 2: Frostbound Peaks — crisp alpine sky, snow bounce, frosty glacial blue haze.
+const GILDED_SKY_TOP: Color = Color("3c78c2")
+const GILDED_SKY_HORIZON: Color = Color("d4ebff")
+const GILDED_GND_HORIZON: Color = Color("b2d0ee")
+const GILDED_GND_BOTTOM: Color = Color("527094")
+const GILDED_SUN_COLOR: Color = Color("eef6ff")
+const GILDED_SUN_ENERGY: float = 1.50
+const GILDED_FOG: Color = Color("cce6ff")
+const GILDED_FOG_DENSITY: float = 0.00080
+const GILDED_VOL_ALBEDO: Color = Color("d6ecff")
+const GILDED_VOL_EMISSION: Color = Color(0.014, 0.028, 0.048, 1.0)
+const GILDED_VOL_DENSITY: float = 0.0040
+const GILDED_VOL_ANISOTROPY: float = 0.68
+const GILDED_AMBIENT: Color = Color(0.60, 0.78, 0.96, 1.0)
+const GILDED_AMBIENT_ENERGY: float = 0.68
+const GILDED_DEPTHS_FILL: Vector3 = Vector3(0.72, 0.84, 0.98)
 
 var _world_env: WorldEnvironment = null
 var _env: Environment = null
+var _sky_mat: ProceduralSkyMaterial = null
+var _sun_light: DirectionalLight3D = null
 var _quality_preset: String = DEFAULT_PRESET
 var _sdfgi_requested: bool = false
 var _vol_density_mult: float = 1.0
 var _fog_density_mult: float = 1.0
 
-var _cur_bg: Color = HOLLOWS_BG
+var _cur_sky_top: Color = HOLLOWS_SKY_TOP
+var _cur_sky_horizon: Color = HOLLOWS_SKY_HORIZON
+var _cur_gnd_horizon: Color = HOLLOWS_GND_HORIZON
+var _cur_gnd_bottom: Color = HOLLOWS_GND_BOTTOM
+var _cur_sun_color: Color = HOLLOWS_SUN_COLOR
+var _cur_sun_energy: float = HOLLOWS_SUN_ENERGY
 var _cur_fog: Color = HOLLOWS_FOG
 var _cur_fog_density: float = HOLLOWS_FOG_DENSITY
 var _cur_vol_albedo: Color = HOLLOWS_VOL_ALBEDO
@@ -79,19 +107,34 @@ func _ready() -> void:
 	ensure_built()
 
 
-## Builds the single WorldEnvironment if it has not been created yet.
+## Builds the single WorldEnvironment, procedural anime Sky, and single WorldSunLight if missing.
 func ensure_built() -> WorldEnvironment:
 	if _world_env != null and is_instance_valid(_world_env) and _env != null:
 		return _world_env
 
+	var sky_mat := ProceduralSkyMaterial.new()
+	sky_mat.sky_top_color = HOLLOWS_SKY_TOP
+	sky_mat.sky_horizon_color = HOLLOWS_SKY_HORIZON
+	sky_mat.sky_curve = 0.14
+	sky_mat.sky_energy_multiplier = 1.08
+	sky_mat.ground_horizon_color = HOLLOWS_GND_HORIZON
+	sky_mat.ground_bottom_color = HOLLOWS_GND_BOTTOM
+	sky_mat.ground_curve = 0.08
+	sky_mat.sun_angle_max = 18.0
+	sky_mat.sun_curve = 0.12
+
+	var sky := Sky.new()
+	sky.sky_material = sky_mat
+	sky.radiance_size = Sky.RADIANCE_SIZE_128
+
 	var env := Environment.new()
-	env.background_mode = Environment.BG_COLOR
-	env.background_color = HOLLOWS_BG
+	env.background_mode = Environment.BG_SKY
+	env.sky = sky
 
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = HOLLOWS_AMBIENT
 	env.ambient_light_energy = HOLLOWS_AMBIENT_ENERGY
-	env.ambient_light_sky_contribution = 0.0
+	env.ambient_light_sky_contribution = 0.25
 
 	env.tonemap_mode = Environment.TONE_MAPPER_AGX
 	env.tonemap_exposure = BASE_EXPOSURE
@@ -101,15 +144,15 @@ func ensure_built() -> WorldEnvironment:
 	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
 	env.glow_hdr_threshold = BASE_GLOW_THRESHOLD
 	env.glow_hdr_scale = 1.5
-	env.glow_intensity = 0.38
-	env.glow_bloom = 0.05
+	env.glow_intensity = 0.42
+	env.glow_bloom = 0.08
 
 	env.fog_enabled = true
 	env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
 	env.fog_light_color = HOLLOWS_FOG
-	env.fog_light_energy = 0.55
+	env.fog_light_energy = 0.85
 	env.fog_density = HOLLOWS_FOG_DENSITY
-	env.fog_sky_affect = 0.0
+	env.fog_sky_affect = 0.65
 	env.fog_aerial_perspective = 0.0
 
 	env.volumetric_fog_enabled = true
@@ -120,26 +163,41 @@ func ensure_built() -> WorldEnvironment:
 	env.volumetric_fog_anisotropy = HOLLOWS_VOL_ANISOTROPY
 	env.volumetric_fog_length = BASE_VOL_LENGTH_HIGH
 	env.volumetric_fog_detail_spread = BASE_VOL_DETAIL_HIGH
-	env.volumetric_fog_ambient_inject = 0.08
-	env.volumetric_fog_gi_inject = 0.30
-	env.volumetric_fog_sky_affect = 0.0
+	env.volumetric_fog_ambient_inject = 0.35
+	env.volumetric_fog_gi_inject = 0.45
+	env.volumetric_fog_sky_affect = 0.80
 
 	env.ssao_enabled = true
 	env.ssao_radius = 1.4
-	env.ssao_intensity = 1.35
-	env.ssao_power = 1.4
+	env.ssao_intensity = 1.25
+	env.ssao_power = 1.35
 	env.sdfgi_enabled = false
 
 	env.adjustment_enabled = true
 	env.adjustment_brightness = 1.0
-	env.adjustment_contrast = 1.06
-	env.adjustment_saturation = 1.06
+	env.adjustment_contrast = 1.05
+	env.adjustment_saturation = 1.08
 
 	var we := WorldEnvironment.new()
 	we.name = "WorldEnvironment"
 	we.environment = env
 	add_child(we)
 
+	var sun := DirectionalLight3D.new()
+	sun.name = "WorldSunLight"
+	sun.rotation_degrees = SUN_ROTATION_DEG
+	sun.light_color = HOLLOWS_SUN_COLOR
+	sun.light_energy = HOLLOWS_SUN_ENERGY
+	sun.light_volumetric_fog_energy = SUN_VOL_FOG_ENERGY
+	sun.shadow_enabled = true
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+	sun.directional_shadow_max_distance = SUN_SHADOW_MAX_DIST
+	sun.directional_shadow_blend_splits = true
+	sun.shadow_opacity = 0.72
+	add_child(sun)
+
+	_sky_mat = sky_mat
+	_sun_light = sun
 	_env = env
 	_world_env = we
 	set_graphics_preset(_quality_preset, _sdfgi_requested)
@@ -179,7 +237,7 @@ func set_graphics_preset(quality: String, enable_sdfgi: bool = false) -> void:
 			_env.ssao_enabled = true
 			_env.sdfgi_enabled = false
 			_env.glow_enabled = true
-			_env.glow_intensity = 0.34
+			_env.glow_intensity = 0.36
 			_vol_density_mult = 0.90
 			_fog_density_mult = 1.0
 		"high":
@@ -190,7 +248,7 @@ func set_graphics_preset(quality: String, enable_sdfgi: bool = false) -> void:
 			_env.ssao_enabled = true
 			_env.sdfgi_enabled = enable_sdfgi
 			_env.glow_enabled = true
-			_env.glow_intensity = 0.38
+			_env.glow_intensity = 0.42
 			_vol_density_mult = 1.0
 			_fog_density_mult = 1.0
 
@@ -206,7 +264,7 @@ func set_sdfgi_enabled(enabled: bool) -> void:
 	_env.sdfgi_enabled = enabled and _quality_preset == "high"
 
 
-## Smoothly blends environment haze, volumetric fog, ambient floor, and global shader uniforms.
+## Smoothly blends sky, sun key, volumetric fog, ambient floor, and global shader uniforms.
 func update_biome_mood(biome_weights: Vector3, player_pos: Vector3, delta: float) -> void:
 	if _env == null:
 		ensure_built()
@@ -218,7 +276,12 @@ func update_biome_mood(biome_weights: Vector3, player_pos: Vector3, delta: float
 	else:
 		w /= sum_w
 
-	var t_bg: Color = _blend_color3(HOLLOWS_BG, MYCELIAL_BG, GILDED_BG, w)
+	var t_sky_top: Color = _blend_color3(HOLLOWS_SKY_TOP, MYCELIAL_SKY_TOP, GILDED_SKY_TOP, w)
+	var t_sky_hor: Color = _blend_color3(HOLLOWS_SKY_HORIZON, MYCELIAL_SKY_HORIZON, GILDED_SKY_HORIZON, w)
+	var t_gnd_hor: Color = _blend_color3(HOLLOWS_GND_HORIZON, MYCELIAL_GND_HORIZON, GILDED_GND_HORIZON, w)
+	var t_gnd_bot: Color = _blend_color3(HOLLOWS_GND_BOTTOM, MYCELIAL_GND_BOTTOM, GILDED_GND_BOTTOM, w)
+	var t_sun_col: Color = _blend_color3(HOLLOWS_SUN_COLOR, MYCELIAL_SUN_COLOR, GILDED_SUN_COLOR, w)
+	var t_sun_energy: float = HOLLOWS_SUN_ENERGY * w.x + MYCELIAL_SUN_ENERGY * w.y + GILDED_SUN_ENERGY * w.z
 	var t_fog: Color = _blend_color3(HOLLOWS_FOG, MYCELIAL_FOG, GILDED_FOG, w)
 	var t_fog_density: float = HOLLOWS_FOG_DENSITY * w.x + MYCELIAL_FOG_DENSITY * w.y + GILDED_FOG_DENSITY * w.z
 	var t_vol_albedo: Color = _blend_color3(HOLLOWS_VOL_ALBEDO, MYCELIAL_VOL_ALBEDO, GILDED_VOL_ALBEDO, w)
@@ -231,7 +294,12 @@ func update_biome_mood(biome_weights: Vector3, player_pos: Vector3, delta: float
 
 	if delta > 0.0:
 		var k: float = clampf(1.0 - exp(-delta * MOOD_BLEND_SPEED), 0.0, 1.0)
-		_cur_bg = _cur_bg.lerp(t_bg, k)
+		_cur_sky_top = _cur_sky_top.lerp(t_sky_top, k)
+		_cur_sky_horizon = _cur_sky_horizon.lerp(t_sky_hor, k)
+		_cur_gnd_horizon = _cur_gnd_horizon.lerp(t_gnd_hor, k)
+		_cur_gnd_bottom = _cur_gnd_bottom.lerp(t_gnd_bot, k)
+		_cur_sun_color = _cur_sun_color.lerp(t_sun_col, k)
+		_cur_sun_energy = lerpf(_cur_sun_energy, t_sun_energy, k)
 		_cur_fog = _cur_fog.lerp(t_fog, k)
 		_cur_fog_density = lerpf(_cur_fog_density, t_fog_density, k)
 		_cur_vol_albedo = _cur_vol_albedo.lerp(t_vol_albedo, k)
@@ -251,7 +319,7 @@ func snap_biome_mood(biome_weights: Vector3, player_pos: Vector3) -> void:
 	update_biome_mood(biome_weights, player_pos, 100.0)
 
 
-## Adds an organic ellipsoidal FogVolume bank for canyon mist pools or boss altar haze.
+## Adds an organic ellipsoidal FogVolume bank for valley mist pools or boss altar haze.
 func add_fog_volume(
 	parent: Node3D,
 	pos: Vector3,
@@ -278,9 +346,18 @@ func add_fog_volume(
 	return fv
 
 
-## Strictly sunless invariant checked by automated tests.
+## Returns the active world sun key light energy.
 func get_sun_energy() -> float:
-	return 0.0
+	ensure_built()
+	if _sun_light != null and is_instance_valid(_sun_light):
+		return _sun_light.light_energy
+	return _cur_sun_energy
+
+
+## Returns the single authoritative world DirectionalLight3D owned by SubterraneanEnv.
+func get_sun_light() -> DirectionalLight3D:
+	ensure_built()
+	return _sun_light
 
 
 func get_world_environment() -> WorldEnvironment:
@@ -303,7 +380,14 @@ func get_current_depths_fill() -> Vector3:
 func _apply_mood_to_env() -> void:
 	if _env == null:
 		return
-	_env.background_color = _cur_bg
+	if _sky_mat != null:
+		_sky_mat.sky_top_color = _cur_sky_top
+		_sky_mat.sky_horizon_color = _cur_sky_horizon
+		_sky_mat.ground_horizon_color = _cur_gnd_horizon
+		_sky_mat.ground_bottom_color = _cur_gnd_bottom
+	if _sun_light != null and is_instance_valid(_sun_light):
+		_sun_light.light_color = _cur_sun_color
+		_sun_light.light_energy = _cur_sun_energy
 	_env.fog_light_color = _cur_fog
 	_env.fog_density = _cur_fog_density * _fog_density_mult
 	_env.volumetric_fog_albedo = _cur_vol_albedo

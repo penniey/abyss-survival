@@ -20,6 +20,9 @@ const GLB_BRAZIER_ALTAR: String = "res://assets/models/arena/terraced/T_BrazierA
 const GLB_CLIFF_L: String = "res://assets/models/arena/terraced/T_CliffRock_L.glb"
 const GLB_CLIFF_M: String = "res://assets/models/arena/terraced/T_CliffRock_M.glb"
 const GLB_CLIFF_S: String = "res://assets/models/arena/terraced/T_CliffRock_S.glb"
+const GLB_BREACH_ROOT: String = "res://assets/models/floor1/trees/breach_root.glb"
+const GLB_VINE_HANG: String = "res://assets/models/arena/foliage/vine_hang.glb"
+const GLB_FERN_BED: String = "res://assets/models/arena/foliage/fern_bed.glb"
 
 const TEX_WALL: String = "res://assets/textures/floor1/nb3_wall_albedo.png"
 const TEX_TRIM: String = "res://assets/textures/floor1/nb3_trim_albedo.png"
@@ -33,9 +36,10 @@ const SHADER_FIRE: String = "res://shaders/f1_fire.gdshader"
 const SHADER_FIRE_COALS: String = "res://shaders/f1_fire_coals.gdshader"
 const CHEST_SCRIPT_PATH: String = "res://scripts/systems/chest_container.gd"
 
-# Sunless Hollows palette: cool slate-cyan shade paired with calm amber flame pools.
+# Forest Dungeon Ruins palette: sunlit mossy limestone, emerald canopy, warm golden-aqua god-rays.
 const COL_AETHER_CYAN: Color = Color(0.28, 0.84, 0.98, 1.0)
 const COL_PALE_AQUA: Color = Color(0.42, 0.90, 0.96, 1.0)
+const COL_SUNLIT_GOLD: Color = Color(1.0, 0.88, 0.62, 1.0)
 const COL_JADE_SPORE: Color = Color(0.26, 0.90, 0.66, 1.0)
 const COL_GILDED_AMBER: Color = Color(0.96, 0.68, 0.24, 1.0)
 const COL_LANTERN_AMBER: Color = Color(1.0, 0.72, 0.34, 1.0)
@@ -114,7 +118,7 @@ var _trophy_hooks_by_key: Dictionary = {}
 var _trophy_runes_by_key: Dictionary = {}
 var _trophy_lights_by_key: Dictionary = {}
 var _placed_trophies: Dictionary = {}
-var _registered_lights: Array[OmniLight3D] = []
+var _registered_lights: Array[Light3D] = []
 
 var _glb_cache: Dictionary = {}
 var _mat_wall: ShaderMaterial = null
@@ -124,6 +128,8 @@ var _mat_roof: ShaderMaterial = null
 var _mat_rock: ShaderMaterial = null
 var _mat_bronze: ShaderMaterial = null
 var _mat_wood: ShaderMaterial = null
+var _mat_root_leaf: ShaderMaterial = null
+var _mat_fern: ShaderMaterial = null
 var _mat_crystal_cyan: ShaderMaterial = null
 var _mat_crystal_aqua: ShaderMaterial = null
 var _mat_crystal_jade: ShaderMaterial = null
@@ -281,7 +287,7 @@ func get_stats() -> Dictionary:
 # ---------------------------------------------------------------------------
 
 func _reset_state() -> void:
-	for light: OmniLight3D in _registered_lights:
+	for light: Light3D in _registered_lights:
 		if is_instance_valid(light) and _light_mgr != null and _light_mgr.has_method("unregister_light"):
 			_light_mgr.call("unregister_light", light)
 	_registered_lights.clear()
@@ -389,6 +395,22 @@ func _init_shared_resources() -> void:
 		"rim_color": Color(0.76, 0.86, 0.94, 1.0),
 		"rim_intensity": 0.12,
 	})
+	_mat_root_leaf = BiomeMaterials.make_foliage_leaf_material(Contracts.BiomeId.HOLLOWS)
+	_mat_root_leaf.set_shader_parameter("col_deep", Color("1b5e38"))
+	_mat_root_leaf.set_shader_parameter("col_mid", Color("3c984c"))
+	_mat_root_leaf.set_shader_parameter("col_light", Color("a6e664"))
+	_mat_root_leaf.set_shader_parameter("wood_col", Color("4e4032"))
+	_mat_root_leaf.set_shader_parameter("self_glow", 0.14)
+	_mat_root_leaf.set_shader_parameter("through", 1.35)
+	_mat_root_leaf.set_shader_parameter("far_end", 140.0)
+	_mat_fern = BiomeMaterials.make_foliage_plant_material(Contracts.BiomeId.HOLLOWS)
+	_mat_fern.set_shader_parameter("col_deep", Color("1e6238"))
+	_mat_fern.set_shader_parameter("col_mid", Color("429e4c"))
+	_mat_fern.set_shader_parameter("col_light", Color("9ce062"))
+	_mat_fern.set_shader_parameter("accent_a", Color("ffe87a"))
+	_mat_fern.set_shader_parameter("accent_b", Color("8cd8ff"))
+	_mat_fern.set_shader_parameter("glow_strength", 0.16)
+	_mat_fern.set_shader_parameter("far_end", 115.0)
 
 	_mat_crystal_cyan = BiomeMaterials.make_crystal_material(COL_AETHER_CYAN, 1.75)
 	_mat_crystal_aqua = BiomeMaterials.make_crystal_material(COL_PALE_AQUA, 1.55)
@@ -444,8 +466,9 @@ func _build_starter_sanctuary(world_gen: WorldGen) -> void:
 	var brazier: Node3D = _spawn_brazier(root, Vector3.ZERO, 1.15, 1.25, 10, true, 0.13)
 	brazier.name = "StarterBrazier"
 
-	# Subtle upward cyan-indigo fill so the three monolith crowns read cleanly under the vault.
+	# Subtle upward cyan-indigo fill + diagonal sunlit golden-aqua god-ray shaft across the ruins.
 	_add_omni_light(root, Vector3(0.0, 5.2, 0.0), COL_PALE_AQUA, 1.5, 28.0, 6, false, "SanctuaryVaultFill")
+	_add_canopy_shaft(root, Vector3(-13.0, 32.0, 12.0), COL_SUNLIT_GOLD.lerp(COL_PALE_AQUA, 0.35), 8.0, 64.0, 32.0, 8, "SanctuaryCanopyShaft", Vector3(0.0, 1.5, 0.0))
 
 	# Soft glowing FogVolume ground halo cradling the sanctuary ring.
 	_add_fog_volume(
@@ -505,6 +528,29 @@ func _build_starter_sanctuary(world_gen: WorldGen) -> void:
 		_spawn_cliff_rock(root, Vector3(rx, ry, rz), k, a + 0.6, 0.95 + float(k % 3) * 0.22)
 		if k % 2 == 0:
 			_spawn_crystal_cluster(root, Vector3(rx + cos(a + 0.22) * 1.8, ry, rz + sin(a + 0.22) * 1.8), 0.58 + float(k) * 0.06, a, _mat_crystal_aqua, false, 0.0)
+
+	# Moss-draped ancient ruin arches framing the sanctuary clearing + giant overgrown breach_root tendrils.
+	var arch_angles: Array[float] = [-PI * 0.85, -0.20]
+	for arch_a: float in arch_angles:
+		var alx: float = cos(arch_a) * 15.8
+		var alz: float = sin(arch_a) * 15.8
+		if world_gen.is_road(cx + alx, cz + alz) > 0.30:
+			continue
+		var aly: float = world_gen.sample_height(cx + alx, cz + alz) - cy
+		var arch_node: Node3D = _spawn_ruin_arch(root, Vector3(alx, aly, alz), atan2(-alx, -alz), 1.16)
+		_spawn_vine_drape(arch_node, Vector3(0.0, 7.6, 0.4), 1.25, arch_a)
+
+	var root_angles: Array[float] = [-2.55, -1.05, 0.65, 2.35]
+	for r_i: int in range(root_angles.size()):
+		var ra: float = root_angles[r_i]
+		var rrad: float = 14.4 + float(r_i % 2) * 2.1
+		var rlx: float = cos(ra) * rrad
+		var rlz: float = sin(ra) * rrad
+		if world_gen.is_road(cx + rlx, cz + rlz) > 0.28:
+			continue
+		var rly: float = world_gen.sample_height(cx + rlx, cz + rlz) - cy
+		_spawn_breach_root(root, Vector3(rlx, rly, rlz), atan2(-rlx, -rlz) + 0.55, 0.88 + float(r_i % 2) * 0.24)
+		_spawn_fern_clump(root, Vector3(rlx * 0.90, rly, rlz * 0.90), 1.15 + float(r_i % 3) * 0.22, ra)
 
 
 func _resolve_monolith_angle(
@@ -946,9 +992,10 @@ func _build_boss_crown_altar(world_gen: WorldGen) -> void:
 	crown_gem.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	altar.add_child(crown_gem)
 
-	# Dual cyan/amber altar lights framing the centerpiece inside the volumetric arena fog.
+	# Dual cyan/amber altar lights + diagonal sunlit golden-aqua god-ray shaft framing the dais.
 	_add_omni_light(altar, Vector3(0.0, 4.4, 0.0), COL_AETHER_CYAN, 3.4, 34.0, 10, true, "AltarCoreLight")
 	_add_omni_light(altar, Vector3(0.0, 10.5, 0.0), COL_LANTERN_AMBER, 1.6, 36.0, 8, false, "AltarAmberWash")
+	_add_canopy_shaft(altar, Vector3(-14.0, 32.0, 14.0), COL_SUNLIT_GOLD.lerp(COL_AETHER_CYAN, 0.42), 8.2, 66.0, 34.0, 9, "CrownAltarCanopyShaft", Vector3(0.0, 2.0, 0.0))
 
 	# 2 flanking amber flame braziers at the south approach facing spawn.
 	for side: float in [-1.0, 1.0]:
@@ -991,6 +1038,12 @@ func _build_boss_crown_altar(world_gen: WorldGen) -> void:
 		pillar.add_child(p_body)
 
 		_spawn_crystal_cluster(pillar, Vector3(2.1, 0.0, 1.2), 0.85, ang, _mat_crystal_aqua, (i % 2 == 0), 1.9)
+		_spawn_fern_clump(pillar, Vector3(-1.8, 0.0, 1.4), 1.25 + float(i % 2) * 0.28, ang)
+		if i % 2 == 0:
+			_spawn_breach_root(altar, Vector3(px * 1.08, py, pz * 1.08), atan2(-px, -pz) + 0.4, 1.15 + float(i % 4) * 0.14)
+		else:
+			var arch_node: Node3D = _spawn_ruin_arch(altar, Vector3(px * 1.12, py, pz * 1.12), atan2(-px, -pz), 1.28)
+			_spawn_vine_drape(arch_node, Vector3(0.0, 8.2, 0.4), 1.42, ang)
 
 	# Arena mist halo encircling the Crown Altar dais.
 	_add_fog_volume(
@@ -1407,6 +1460,117 @@ func _add_omni_light(
 		_light_mgr.call("register_light", light, priority, wants_shadow)
 
 	return light
+
+
+func _add_canopy_shaft(
+	parent: Node3D,
+	local_pos: Vector3,
+	color: Color,
+	energy: float = 7.5,
+	spot_range: float = 55.0,
+	spot_angle: float = 30.0,
+	priority: int = 8,
+	node_name: String = "CanopyShaft",
+	aim_target: Variant = null
+) -> SpotLight3D:
+	var s := SpotLight3D.new()
+	s.name = node_name
+	s.position = local_pos
+	if aim_target is Vector3:
+		var dir: Vector3 = (aim_target as Vector3) - local_pos
+		if dir.length_squared() > 0.01:
+			var up_ref: Vector3 = Vector3.FORWARD if absf(dir.normalized().y) > 0.98 else Vector3.UP
+			s.basis = Basis.looking_at(dir.normalized(), up_ref)
+		else:
+			s.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
+	else:
+		s.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
+	s.light_color = color
+	s.light_energy = energy
+	s.light_volumetric_fog_energy = 6.5
+	s.spot_range = spot_range
+	s.spot_angle = spot_angle
+	s.spot_attenuation = 0.85
+	s.shadow_enabled = false
+	s.distance_fade_enabled = true
+	s.distance_fade_begin = Contracts.LIGHT_FADE_BEGIN
+	s.distance_fade_length = Contracts.LIGHT_FADE_LENGTH
+	parent.add_child(s)
+
+	_registered_lights.append(s)
+	if _light_mgr != null and _light_mgr.has_method("register_light"):
+		_light_mgr.call("register_light", s, priority, false)
+
+	return s
+
+
+func _spawn_breach_root(parent: Node3D, local_pos: Vector3, yaw: float, scale_f: float) -> Node3D:
+	var holder := Node3D.new()
+	holder.name = "OvergrownBreachRoot"
+	holder.position = local_pos
+	holder.rotation.y = yaw
+	parent.add_child(holder)
+
+	var glb: Node3D = _instantiate_glb(GLB_BREACH_ROOT)
+	if glb != null:
+		glb.scale = Vector3.ONE * scale_f
+		glb.position = Vector3(-1.8 * scale_f, -0.35 * scale_f, -3.4 * scale_f)
+		var stack: Array[Node] = [glb]
+		while not stack.is_empty():
+			var cur: Node = stack.pop_back()
+			for ch: Node in cur.get_children():
+				stack.append(ch)
+			if cur is MeshInstance3D:
+				var mi := cur as MeshInstance3D
+				var is_leaf: bool = String(mi.name).to_lower().find("leaf") >= 0 or String(mi.name).to_lower().find("leaves") >= 0
+				mi.material_override = _mat_root_leaf if is_leaf else _mat_wood
+				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if is_leaf else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		holder.add_child(glb)
+	return holder
+
+
+func _spawn_vine_drape(parent: Node3D, local_pos: Vector3, scale_f: float, yaw: float) -> void:
+	if parent == null:
+		return
+	var glb: Node3D = _instantiate_glb(GLB_VINE_HANG)
+	if glb == null:
+		return
+	glb.name = "RuinVineDrape"
+	glb.position = local_pos
+	glb.rotation.y = yaw
+	glb.scale = Vector3.ONE * scale_f
+	var stack: Array[Node] = [glb]
+	while not stack.is_empty():
+		var cur: Node = stack.pop_back()
+		for ch: Node in cur.get_children():
+			stack.append(ch)
+		if cur is MeshInstance3D:
+			var mi := cur as MeshInstance3D
+			mi.material_override = _mat_root_leaf
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(glb)
+
+
+func _spawn_fern_clump(parent: Node3D, local_pos: Vector3, scale_f: float, yaw: float) -> void:
+	if parent == null:
+		return
+	var glb: Node3D = _instantiate_glb(GLB_FERN_BED)
+	if glb == null:
+		return
+	glb.name = "RuinFernClump"
+	glb.position = local_pos
+	glb.rotation.y = yaw
+	glb.scale = Vector3.ONE * scale_f
+	var stack: Array[Node] = [glb]
+	while not stack.is_empty():
+		var cur: Node = stack.pop_back()
+		for ch: Node in cur.get_children():
+			stack.append(ch)
+		if cur is MeshInstance3D:
+			var mi := cur as MeshInstance3D
+			mi.material_override = _mat_fern
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(glb)
 
 
 func _add_fog_volume(

@@ -46,8 +46,8 @@ const HIT_FLASH_DURATION_S: float = 0.14
 const MONSTER_COLLISION_LAYER: int = 4
 const MONSTER_COLLISION_MASK: int = 1
 const DEFAULT_TELEGRAPH_COLOR: Color = Color(1.0, 0.36, 0.12, 1.0)
-const STAGGER_GLOW_KNEEL: float = 0.85
-const STAGGER_GLOW_PARRY: float = 0.95
+const STAGGER_GLOW_KNEEL: float = 0.06
+const STAGGER_GLOW_PARRY: float = 0.06
 const WINDUP_SIGNAL_STRENGTH: float = 0.65
 const _SURFACE_TELEGRAPH_PATH: String = "res://scripts/vfx/surface_telegraph.gd"
 
