@@ -1013,37 +1013,48 @@ static func create_splitjaw_serpent(pos: Vector3) -> GiantMonsterBase:
 	vis.name = "VisualRoot"
 	m.add_child(vis)
 
-	# Slime Finish palette: deep jade chitin plates, crimson-ochre crests/mandibles, sage-teal belly.
+	# Slime Finish palette: deep emerald-teal chitin plates, berry-coral spore crests/mandibles,
+	# creamy-mint belly scutes, luminous aqua spore sacs, and warm amber-coral gullet weakpoint.
 	var jade_chitin: ShaderMaterial = SlimeMat.make_cel({
 		"preset": "boss",
-		"base_color": Color(0.14, 0.44, 0.39, 1.0),
-		"matte_shine": 0.42,
-		"highlight_size": Vector2(0.22, 0.10),
-		"rim_color": Color(0.36, 0.95, 0.74, 1.0),
-		"rim_intensity": 0.32,
-		"self_glow": 0.16,
+		"base_color": Color(0.18, 0.52, 0.46, 1.0),
+		"matte_shine": 0.48,
+		"highlight_size": Vector2(0.24, 0.10),
+		"rim_color": Color(0.42, 0.98, 0.80, 1.0),
+		"rim_intensity": 0.38,
+		"self_glow": 0.18,
 	})
 	var crimson_chitin: ShaderMaterial = SlimeMat.make_cel({
 		"preset": "boss",
-		"base_color": Color(0.64, 0.20, 0.26, 1.0),
-		"matte_shine": 0.36,
-		"highlight_size": Vector2(0.18, 0.09),
-		"rim_color": Color(1.0, 0.48, 0.56, 1.0),
-		"rim_intensity": 0.36,
-		"self_glow": 0.18,
+		"base_color": Color(0.72, 0.26, 0.40, 1.0),
+		"matte_shine": 0.40,
+		"highlight_size": Vector2(0.20, 0.09),
+		"rim_color": Color(1.0, 0.56, 0.72, 1.0),
+		"rim_intensity": 0.38,
+		"self_glow": 0.20,
 	})
 	var sage_belly: ShaderMaterial = SlimeMat.make_cel({
 		"preset": "organic",
-		"base_color": Color(0.42, 0.66, 0.60, 1.0),
-		"self_glow": 0.16,
-		"rim_intensity": 0.14,
+		"base_color": Color(0.52, 0.78, 0.70, 1.0),
+		"self_glow": 0.18,
+		"rim_color": Color(0.68, 1.0, 0.90, 1.0),
+		"rim_intensity": 0.18,
+	})
+	var spore_node_mat: ShaderMaterial = SlimeMat.make_cel({
+		"preset": "crystal",
+		"base_color": Color(0.46, 1.0, 0.76, 1.0),
+		"self_glow": 0.88,
+		"matte_shine": 0.90,
+		"rim_color": Color(0.74, 1.0, 0.90, 1.0),
+		"rim_intensity": 0.36,
 	})
 	var glow_core: ShaderMaterial = SlimeMat.make_cel({
 		"preset": "crystal",
-		"base_color": Color(1.0, 0.52, 0.38, 1.0),
-		"self_glow": 0.85,
-		"rim_color": Color(1.0, 0.76, 0.48, 1.0),
-		"rim_intensity": 0.40,
+		"base_color": Color(1.0, 0.56, 0.40, 1.0),
+		"self_glow": 0.92,
+		"matte_shine": 0.88,
+		"rim_color": Color(1.0, 0.78, 0.52, 1.0),
+		"rim_intensity": 0.42,
 	})
 
 	# Split-jaw head facing -Z.
@@ -1060,36 +1071,47 @@ static func create_splitjaw_serpent(pos: Vector3) -> GiantMonsterBase:
 	gullet.mesh = _get_serpent_eye_mesh()
 	gullet.material_override = glow_core
 	gullet.position = Vector3(0.0, 0.0, -1.05)
-	gullet.scale = Vector3(0.68, 0.52, 0.85)
+	gullet.scale = Vector3(0.72, 0.56, 0.88)
 	head.add_child(gullet)
 
 	var horn_mesh: ArrayMesh = _get_serpent_horn_mesh()
+	var fin_mesh: ArrayMesh = _get_serpent_fin_mesh()
 	for side_val: float in [-1.0, 1.0]:
 		var horn := MeshInstance3D.new()
 		horn.name = "CrestHornL" if side_val < 0.0 else "CrestHornR"
 		horn.mesh = horn_mesh
 		horn.material_override = crimson_chitin
-		horn.position = Vector3(side_val * 0.82, 0.72, 0.55)
-		horn.rotation = Vector3(1.18, side_val * 0.36, side_val * -0.22)
-		horn.scale = Vector3(0.85, 1.95, 0.85)
+		horn.position = Vector3(side_val * 0.82, 0.74, 0.52)
+		horn.rotation = Vector3(1.16, side_val * 0.36, side_val * -0.24)
+		horn.scale = Vector3(0.92, 2.25, 0.92)
 		head.add_child(horn)
+
+		# Sculpted lateral cranial hood frill framing the split-jaw silhouette.
+		var hood := MeshInstance3D.new()
+		hood.name = "HoodFrillL" if side_val < 0.0 else "HoodFrillR"
+		hood.mesh = fin_mesh
+		hood.material_override = crimson_chitin
+		hood.position = Vector3(side_val * 0.92, 0.20, 0.65)
+		hood.rotation = Vector3(0.18, PI if side_val < 0.0 else 0.0, side_val * 0.32)
+		hood.scale = Vector3(2.35, 1.20, 1.45)
+		head.add_child(hood)
 
 		var eye := MeshInstance3D.new()
 		eye.name = "EyeL" if side_val < 0.0 else "EyeR"
 		eye.mesh = _get_serpent_eye_mesh()
 		eye.material_override = glow_core
 		eye.position = Vector3(side_val * 0.88, 0.38, -0.82)
-		eye.scale = Vector3(0.24, 0.22, 0.30)
+		eye.scale = Vector3(0.28, 0.24, 0.34)
 		head.add_child(eye)
 
 	# 4 articulated split-jaw mandibles (UL, UR, LL, LR).
 	var mand_mesh: ArrayMesh = _get_serpent_mandible_mesh()
 	var mand_pivots: Array[Node3D] = []
 	var mand_specs: Array[Dictionary] = [
-		{"name": "MandibleUL", "pos": Vector3(-0.62, 0.32, -1.05), "scale": Vector3(0.95, 0.85, 1.15), "flip": false},
-		{"name": "MandibleUR", "pos": Vector3(0.62, 0.32, -1.05), "scale": Vector3(-0.95, 0.85, 1.15), "flip": false},
-		{"name": "MandibleLL", "pos": Vector3(-0.56, -0.28, -1.02), "scale": Vector3(0.88, -0.82, 1.08), "flip": true},
-		{"name": "MandibleLR", "pos": Vector3(0.56, -0.28, -1.02), "scale": Vector3(-0.88, -0.82, 1.08), "flip": true},
+		{"name": "MandibleUL", "pos": Vector3(-0.62, 0.32, -1.05), "scale": Vector3(1.02, 0.90, 1.26), "flip": false},
+		{"name": "MandibleUR", "pos": Vector3(0.62, 0.32, -1.05), "scale": Vector3(-1.02, 0.90, 1.26), "flip": false},
+		{"name": "MandibleLL", "pos": Vector3(-0.56, -0.28, -1.02), "scale": Vector3(0.94, -0.88, 1.18), "flip": true},
+		{"name": "MandibleLR", "pos": Vector3(0.56, -0.28, -1.02), "scale": Vector3(-0.94, -0.88, 1.18), "flip": true},
 	]
 	for spec in mand_specs:
 		var mp := Node3D.new()
@@ -1126,7 +1148,7 @@ static func create_splitjaw_serpent(pos: Vector3) -> GiantMonsterBase:
 
 	var seg_mesh: ArrayMesh = _get_serpent_segment_mesh()
 	var tail_mesh: ArrayMesh = _get_serpent_tail_mesh()
-	var fin_mesh: ArrayMesh = _get_serpent_fin_mesh()
+	var eye_orb_mesh: ArrayMesh = _get_serpent_eye_mesh()
 	var seg_nodes: Array[Node3D] = []
 	var fin_pivots: Array[Node3D] = []
 
@@ -1159,12 +1181,35 @@ static func create_splitjaw_serpent(pos: Vector3) -> GiantMonsterBase:
 			dorsal_mi.material_override = crimson_chitin
 			dorsal_mi.position = Vector3(0.0, 0.85 * taper, 0.0)
 			dorsal_mi.rotation = Vector3(0.85, 0.0, 0.0)
-			dorsal_mi.scale = Vector3(0.38 * taper, 1.25 * taper, 0.55 * taper)
+			dorsal_mi.scale = Vector3(0.40 * taper, 1.42 * taper, 0.58 * taper)
 			seg.add_child(dorsal_mi)
+
+			# Paired glowing flank spore sacs so the serpent reads unmistakably against canopy mist.
+			if i == 1 or i == 3 or i == 5 or i == 7 or i == 9:
+				for side_val: float in [-1.0, 1.0]:
+					var sac := MeshInstance3D.new()
+					sac.name = "SporeSac_%d_%s" % [i, "L" if side_val < 0.0 else "R"]
+					sac.mesh = eye_orb_mesh
+					sac.material_override = spore_node_mat
+					sac.position = Vector3(side_val * 0.96 * taper, 0.16 * taper, -0.10)
+					sac.scale = Vector3(0.24 * taper, 0.22 * taper, 0.34 * taper)
+					seg.add_child(sac)
+		else:
+			# Flared tail paddle fins for an iconic gliding serpent silhouette.
+			for side_val: float in [-1.0, 1.0]:
+				var tf := MeshInstance3D.new()
+				tf.name = "TailPaddle_%s" % ("L" if side_val < 0.0 else "R")
+				tf.mesh = fin_mesh
+				tf.material_override = crimson_chitin
+				tf.position = Vector3(side_val * 0.08, 0.06, 1.25)
+				if side_val < 0.0:
+					tf.rotation.y = PI
+				tf.scale = Vector3(1.65, 0.85, 1.85)
+				seg.add_child(tf)
 
 		# Lateral soaring gliding fins on segments 2, 4, 6.
 		if i == 2 or i == 4 or i == 6:
-			var fin_span: float = 3.8 if i == 2 else (3.1 if i == 4 else 2.2)
+			var fin_span: float = 4.15 if i == 2 else (3.30 if i == 4 else 2.35)
 			for side_val: float in [-1.0, 1.0]:
 				var fp := Node3D.new()
 				fp.name = "GlideFin_%d_%s" % [i, "L" if side_val < 0.0 else "R"]
@@ -1175,7 +1220,7 @@ static func create_splitjaw_serpent(pos: Vector3) -> GiantMonsterBase:
 				fm.material_override = crimson_chitin if i == 2 else jade_chitin
 				if side_val < 0.0:
 					fm.rotation.y = PI
-				fm.scale = Vector3(fin_span, 1.0, 1.55)
+				fm.scale = Vector3(fin_span, 1.0, 1.65)
 				fp.add_child(fm)
 				seg.add_child(fp)
 				fin_pivots.append(fp)
@@ -1486,7 +1531,7 @@ static func _get_serpent_segment_mesh() -> ArrayMesh:
 		return _serpent_seg_cache
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var segs: int = 12
+	var segs: int = 16
 	var slices: Array[Array] = [
 		_build_loft_ring(0.0, 0.68, 0.58, 0.14, -1.05, segs),
 		_build_loft_ring(0.5, 0.96, 0.82, 0.34, -0.05, segs),
@@ -1502,7 +1547,7 @@ static func _get_serpent_tail_mesh() -> ArrayMesh:
 		return _serpent_tail_cache
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var segs: int = 10
+	var segs: int = 12
 	var slices: Array[Array] = [
 		_build_loft_ring(0.0, 0.75, 0.62, 0.12, -1.0, segs),
 		_build_loft_ring(0.5, 0.45, 0.36, 0.30, 0.45, segs),
@@ -1518,7 +1563,7 @@ static func _get_serpent_skull_mesh() -> ArrayMesh:
 		return _serpent_skull_cache
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var segs: int = 12
+	var segs: int = 16
 	var slices: Array[Array] = [
 		_build_loft_ring(0.0, 0.58, 0.44, 0.10, -1.45, segs),
 		_build_loft_ring(0.4, 1.18, 0.78, 0.38, -0.35, segs),

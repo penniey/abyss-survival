@@ -27,8 +27,90 @@ const WEAPON_HALBERD_GLB: String = "res://assets/models/v3/khafre/khafre_halberd
 const WEAPON_CLEAVER_GLB: String = "res://assets/models/v3/gear/SM_GoblinCleaver_v3.glb"
 const WEAPON_GALE_BOW_GLB: String = "res://assets/models/v3/weapons/gale_hunter_bow.glb"
 const WEAPON_GOBLIN_BOW_GLB: String = "res://assets/models/v3/gear/SM_GoblinBow_v3.glb"
+const WEAPON_DAGGER_EXTRA_GLB: String = "res://assets/models/v3/weapons_extra/dagger.glb"
+const WEAPON_KINGSFALL_GLB: String = "res://assets/models/v3/weapons_extra/kingsfall.glb"
 const SHIELD_HERO_GLB: String = "res://assets/models/v3/gear/SM_HeroShield_v3.glb"
 const SHIELD_BUCKLER_GLB: String = "res://assets/models/v3/gear/SM_GoblinBuckler_v3.glb"
+const SHIELD_TOWER_EXTRA_GLB: String = "res://assets/models/v3/weapons_extra/SM_GoblinTowerShield_v3.glb"
+
+# 19 Sculpted Baku Slime-Style weapons, tools, and shields
+const BAKU_AXE_FLINT_GLB: String = "res://assets/models/weapons/axe_flint.glb"
+const BAKU_AXE_COPPER_GLB: String = "res://assets/models/weapons/axe_copper.glb"
+const BAKU_AXE_AETHER_GLB: String = "res://assets/models/weapons/axe_aether.glb"
+const BAKU_AXE_SUNSTEEL_GLB: String = "res://assets/models/weapons/axe_sunsteel.glb"
+const BAKU_KNIFE_FLINT_GLB: String = "res://assets/models/weapons/knife_flint.glb"
+const BAKU_KNIFE_COPPER_GLB: String = "res://assets/models/weapons/knife_copper.glb"
+const BAKU_KNIFE_AETHER_GLB: String = "res://assets/models/weapons/knife_aether.glb"
+const BAKU_KNIFE_SUNSTEEL_GLB: String = "res://assets/models/weapons/knife_sunsteel.glb"
+const BAKU_SPEAR_FLINT_GLB: String = "res://assets/models/weapons/spear_flint.glb"
+const BAKU_SPEAR_COPPER_GLB: String = "res://assets/models/weapons/spear_copper.glb"
+const BAKU_SPEAR_AETHER_GLB: String = "res://assets/models/weapons/spear_aether.glb"
+const BAKU_SPEAR_SUNSTEEL_GLB: String = "res://assets/models/weapons/spear_sunsteel.glb"
+const BAKU_PICKAXE_FLINT_GLB: String = "res://assets/models/weapons/pickaxe_flint.glb"
+const BAKU_PICKAXE_AETHER_GLB: String = "res://assets/models/weapons/pickaxe_aether.glb"
+const BAKU_PICKAXE_SUNSTEEL_GLB: String = "res://assets/models/weapons/pickaxe_sunsteel.glb"
+const BAKU_BUILD_HAMMER_GLB: String = "res://assets/models/weapons/build_hammer.glb"
+const BAKU_SHIELD_WOOD_GLB: String = "res://assets/models/weapons/shield_wood_buckler.glb"
+const BAKU_SHIELD_COPPER_GLB: String = "res://assets/models/weapons/shield_copper_round.glb"
+const BAKU_SHIELD_FROST_GLB: String = "res://assets/models/weapons/shield_frost_aegis.glb"
+
+# Skinned 3D armor sets copied from Abyss Venture (Slime Style, anime_cel_hero.gdshader)
+const ARMOUR_DIR: String = "res://assets/models/gear/armour/"
+const HERO_BODY_MESH_NAME: String = "hero_vanguard_v3"
+const ARMOUR_PARTS: Dictionary = {
+	"chest": ["Straps", "Pauldron"],
+	"arms": ["Bracers", "Cuffs"],
+	"legs": [],
+	"cape": ["Cape"],
+}
+const BARE_ARMOUR_DYE: Dictionary = {
+	"cloth": Color("5f4a38"),
+	"cream": Color("a8977a"),
+	"leather": Color("46372c"),
+	"steel": Color("6e655b"),
+}
+const ARMOUR_LOOKS: Dictionary = {
+	"barkwarden": {
+		"set": "barkwarden",
+		"cloth": Color("2c4024"), "cream": Color("978560"), "leather": Color("3e2e26"), "steel": Color("5a4638"),
+		"glow": Color(1.0, 0.90, 0.70), "shine": 1.1, "tint": Color.WHITE,
+	},
+	"sanctum": {
+		"set": "sanctum",
+		"cloth": Color("5c3d28"), "cream": Color("c4a882"), "leather": Color("4a3222"), "steel": Color("c47d44"),
+		"glow": Color(1.0, 0.82, 0.56), "shine": 1.0, "tint": Color(1.0, 0.78, 0.54, 1.0),
+	},
+	"matriarch": {
+		"set": "matriarch",
+		"cloth": Color("1d4244"), "cream": Color("cfc4a8"), "leather": Color("35383c"), "steel": Color("938c78"),
+		"glow": Color(0.85, 1.0, 0.94), "shine": 1.1, "tint": Color.WHITE,
+	},
+	"aether": {
+		"set": "aether",
+		"cloth": Color("2a2f3e"), "cream": Color("6f7a92"), "leather": Color("22242c"), "steel": Color("8794ad"),
+		"glow": Color(0.80, 0.96, 1.0), "shine": 1.15, "tint": Color.WHITE,
+	},
+	"nightmantle": {
+		"set": "nightmantle",
+		"cloth": Color("262d66"), "cream": Color("8488cf"), "leather": Color("24264a"), "steel": Color("5462a8"),
+		"glow": Color(0.82, 0.92, 1.0), "shine": 1.15, "tint": Color(0.86, 0.92, 1.0, 1.0),
+	},
+	"sandking": {
+		"set": "sandking", "kilt": true,
+		"cloth": Color("28364f"), "cream": Color("d4c9a8"), "leather": Color("624a3a"), "steel": Color("d4ab5a"),
+		"glow": Color(0.88, 0.96, 1.0), "shine": 1.18, "tint": Color(0.98, 0.97, 0.92, 1.0),
+	},
+	"shelfplate": {
+		"set": "shelfplate", "back_is_cape": true,
+		"cloth": Color("3f4959"), "cream": Color("a9b0ba"), "leather": Color("4a3128"), "steel": Color("9a6a44"),
+		"glow": Color(1.0, 0.88, 0.72), "shine": 1.0, "tint": Color.WHITE,
+	},
+	"tidewoven": {
+		"set": "tidewoven",
+		"cloth": Color("14606a"), "cream": Color("bfdcd8"), "leather": Color("20414e"), "steel": Color("6fa3aa"),
+		"glow": Color(0.86, 1.0, 1.0), "shine": 1.1, "tint": Color.WHITE,
+	},
+}
 
 ## Eight calm Slime-Style co-op palettes so up to 8 friends read cleanly together.
 const COOP_DYE_PALETTES: Array[Dictionary] = [
@@ -108,29 +190,14 @@ const ATTACK_CLIP_MAP: Dictionary = {
 }
 
 const WEAPON_VISUALS: Dictionary = {
+	# --- Clubs & Swords ---
 	"stone_club": {
-		"path": WEAPON_LONGSWORD_GLB,
-		"scale": Vector3(1.18, 0.84, 1.24),
-		"pos": Vector3.ZERO,
-		"rot_deg": Vector3.ZERO,
-		"tint": Color(0.68, 0.65, 0.58, 1.0),
+		"path": WEAPON_CLEAVER_GLB,
+		"scale": Vector3(0.95, 0.78, 1.15),
+		"pos": Vector3(0.0, 0.12, 0.0),
+		"rot_deg": Vector3(0.0, 90.0, 0.0),
+		"tint": Color(0.72, 0.68, 0.62, 1.0),
 		"gloss": 0.12,
-	},
-	"flint_dagger": {
-		"path": WEAPON_LONGSWORD_GLB,
-		"scale": Vector3(0.78, 0.64, 0.82),
-		"pos": Vector3.ZERO,
-		"rot_deg": Vector3.ZERO,
-		"tint": Color(0.78, 0.76, 0.70, 1.0),
-		"gloss": 0.22,
-	},
-	"flint_spear": {
-		"path": WEAPON_LONGSWORD_GLB,
-		"scale": Vector3(0.76, 1.48, 0.76),
-		"pos": Vector3(0.0, 0.22, 0.0),
-		"rot_deg": Vector3.ZERO,
-		"tint": Color(0.80, 0.76, 0.68, 1.0),
-		"gloss": 0.20,
 	},
 	"copper_sword": {
 		"path": WEAPON_LONGSWORD_GLB,
@@ -140,67 +207,6 @@ const WEAPON_VISUALS: Dictionary = {
 		"rim_color": Color(0.86, 0.58, 0.36, 1.0),
 		"rim_intensity": 0.22,
 		"gloss": 0.62,
-	},
-	"copper_spear": {
-		"path": WEAPON_LONGSWORD_GLB,
-		"scale": Vector3(0.78, 1.56, 0.78),
-		"pos": Vector3(0.0, 0.24, 0.0),
-		"rot_deg": Vector3.ZERO,
-		"rim_color": Color(0.86, 0.58, 0.36, 1.0),
-		"rim_intensity": 0.22,
-		"gloss": 0.62,
-	},
-	"copper_waraxe": {
-		"path": WEAPON_CLEAVER_GLB,
-		"scale": Vector3(1.22, 1.18, 1.22),
-		"pos": Vector3(0.0, 0.14, 0.0),
-		"rot_deg": Vector3(0.0, 90.0, 0.0),
-		"rim_color": Color(0.86, 0.58, 0.36, 1.0),
-		"rim_intensity": 0.22,
-		"gloss": 0.60,
-	},
-	"flint_axe": {
-		"path": WEAPON_CLEAVER_GLB,
-		"scale": Vector3(1.0, 1.0, 1.0),
-		"pos": Vector3(0.0, 0.12, 0.0),
-		"rot_deg": Vector3(0.0, 90.0, 0.0),
-		"gloss": 0.24,
-	},
-	"copper_axe": {
-		"path": WEAPON_CLEAVER_GLB,
-		"scale": Vector3(1.08, 1.08, 1.08),
-		"pos": Vector3(0.0, 0.13, 0.0),
-		"rot_deg": Vector3(0.0, 90.0, 0.0),
-		"rim_color": Color(0.86, 0.58, 0.36, 1.0),
-		"rim_intensity": 0.20,
-		"gloss": 0.60,
-	},
-	"aether_axe": {
-		"path": WEAPON_CLEAVER_GLB,
-		"scale": Vector3(1.16, 1.16, 1.16),
-		"pos": Vector3(0.0, 0.14, 0.0),
-		"rot_deg": Vector3(0.0, 90.0, 0.0),
-		"rim_color": Color(0.56, 0.88, 1.0, 1.0),
-		"rim_intensity": 0.28,
-		"gloss": 0.70,
-	},
-	"sunsteel_waraxe": {
-		"path": WEAPON_CLEAVER_GLB,
-		"scale": Vector3(1.28, 1.24, 1.28),
-		"pos": Vector3(0.0, 0.16, 0.0),
-		"rot_deg": Vector3(0.0, 90.0, 0.0),
-		"rim_color": Color(1.0, 0.84, 0.52, 1.0),
-		"rim_intensity": 0.30,
-		"gloss": 0.76,
-	},
-	"sunsteel_axe": {
-		"path": WEAPON_CLEAVER_GLB,
-		"scale": Vector3(1.18, 1.18, 1.18),
-		"pos": Vector3(0.0, 0.14, 0.0),
-		"rot_deg": Vector3(0.0, 90.0, 0.0),
-		"rim_color": Color(1.0, 0.84, 0.52, 1.0),
-		"rim_intensity": 0.28,
-		"gloss": 0.74,
 	},
 	"aether_longsword": {
 		"path": WEAPON_AETHER_GLB,
@@ -266,16 +272,14 @@ const WEAPON_VISUALS: Dictionary = {
 		"rot_deg": Vector3(0.0, 0.0, 180.0),
 	},
 	"obsidian_greatsword": {
-		"path": WEAPON_SUNSTEEL_GLB,
-		"albedo": "res://assets/models/v3/sunsteel_blade/sunsteel_blade_albedo.png",
-		"metal": "res://assets/models/v3/sunsteel_blade/sunsteel_blade_metal.png",
-		"emissive": "res://assets/models/v3/sunsteel_blade/sunsteel_blade_em.png",
-		"tint": Color(0.58, 0.50, 0.68, 1.0),
-		"rim_color": Color(0.84, 0.64, 0.34, 1.0),
-		"rim_intensity": 0.32,
-		"emissive_tint": Color(0.92, 0.64, 0.26, 1.0),
+		"path": WEAPON_KINGSFALL_GLB,
+		"albedo": "res://assets/models/v3/weapons_extra/kingsfall_albedo.png",
+		"metal": "res://assets/models/v3/weapons_extra/kingsfall_metal.png",
+		"emissive": "res://assets/models/v3/weapons_extra/kingsfall_em.png",
+		"rim_color": Color(0.88, 0.70, 0.42, 1.0),
+		"rim_intensity": 0.30,
 		"emissive_strength": 0.95,
-		"scale": Vector3(1.18, 1.24, 1.16),
+		"scale": Vector3.ONE * 1.08,
 		"pos": Vector3.ZERO,
 		"rot_deg": Vector3(0.0, 0.0, 180.0),
 	},
@@ -292,6 +296,76 @@ const WEAPON_VISUALS: Dictionary = {
 		"pos": Vector3.ZERO,
 		"rot_deg": Vector3(0.0, 0.0, 180.0),
 	},
+	# --- Sculpted Baku Knives & Extra Assassin Dagger ---
+	"flint_knife": {
+		"path": BAKU_KNIFE_FLINT_GLB,
+		"scale": Vector3.ONE,
+		"pos": Vector3.ZERO,
+		"rot_deg": Vector3.ZERO,
+	},
+	"flint_dagger": {
+		"path": WEAPON_DAGGER_EXTRA_GLB,
+		"scale": Vector3.ONE * 1.12,
+		"pos": Vector3(0.0, 0.14, 0.0),
+		"rot_deg": Vector3(-90.0, 0.0, 0.0),
+		"rim_color": Color(0.54, 0.88, 0.62, 1.0),
+		"rim_intensity": 0.22,
+	},
+	"copper_knife": {
+		"path": BAKU_KNIFE_COPPER_GLB,
+		"scale": Vector3.ONE,
+		"pos": Vector3.ZERO,
+		"rot_deg": Vector3.ZERO,
+		"rim_color": Color(0.88, 0.58, 0.36, 1.0),
+		"rim_intensity": 0.20,
+	},
+	"aether_knife": {
+		"path": BAKU_KNIFE_AETHER_GLB,
+		"scale": Vector3.ONE,
+		"pos": Vector3.ZERO,
+		"rot_deg": Vector3.ZERO,
+		"rim_color": Color(0.56, 0.90, 1.0, 1.0),
+		"rim_intensity": 0.26,
+	},
+	"sunsteel_knife": {
+		"path": BAKU_KNIFE_SUNSTEEL_GLB,
+		"scale": Vector3.ONE,
+		"pos": Vector3.ZERO,
+		"rot_deg": Vector3.ZERO,
+		"rim_color": Color(1.0, 0.86, 0.56, 1.0),
+		"rim_intensity": 0.28,
+	},
+	# --- Sculpted Baku Spears & Halberd ---
+	"flint_spear": {
+		"path": BAKU_SPEAR_FLINT_GLB,
+		"scale": Vector3.ONE,
+		"pos": Vector3.ZERO,
+		"rot_deg": Vector3.ZERO,
+	},
+	"copper_spear": {
+		"path": BAKU_SPEAR_COPPER_GLB,
+		"scale": Vector3.ONE,
+		"pos": Vector3.ZERO,
+		"rot_deg": Vector3.ZERO,
+		"rim_color": Color(0.88, 0.58, 0.36, 1.0),
+		"rim_intensity": 0.20,
+	},
+	"aether_spear": {
+		"path": BAKU_SPEAR_AETHER_GLB,
+		"scale": Vector3.ONE,
+		"pos": Vector3.ZERO,
+		"rot_deg": Vector3.ZERO,
+		"rim_color": Color(0.56, 0.90, 1.0, 1.0),
+		"rim_intensity": 0.28,
+	},
+	"sunsteel_spear": {
+		"path": BAKU_SPEAR_SUNSTEEL_GLB,
+		"scale": Vector3.ONE,
+		"pos": Vector3.ZERO,
+		"rot_deg": Vector3.ZERO,
+		"rim_color": Color(1.0, 0.86, 0.56, 1.0),
+		"rim_intensity": 0.30,
+	},
 	"fungal_halberd": {
 		"path": WEAPON_HALBERD_GLB,
 		"albedo": "res://assets/models/v3/khafre/khafre_halberd_albedo.png",
@@ -305,6 +379,98 @@ const WEAPON_VISUALS: Dictionary = {
 		"pos": Vector3(0.0, 0.42, 0.0),
 		"rot_deg": Vector3.ZERO,
 	},
+	# --- Sculpted Baku Axes & Waraxes ---
+	"flint_axe": {
+		"path": BAKU_AXE_FLINT_GLB,
+		"scale": Vector3.ONE,
+		"pos": Vector3.ZERO,
+		"rot_deg": Vector3.ZERO,
+	},
+	"copper_axe": {
+		"path": BAKU_AXE_COPPER_GLB,
+		"scale": Vector3.ONE,
+		"pos": Vector3.ZERO,
+		"rot_deg": Vector3.ZERO,
+		"rim_color": Color(0.88, 0.58, 0.36, 1.0),
+		"rim_intensity": 0.20,
+	},
+	"copper_waraxe": {
+		"path": BAKU_AXE_COPPER_GLB,
+		"scale": Vector3.ONE * 1.12,
+		"pos": Vector3.ZERO,
+		"rot_deg": Vector3.ZERO,
+		"rim_color": Color(0.90, 0.60, 0.36, 1.0),
+		"rim_intensity": 0.24,
+	},
+	"aether_axe": {
+		"path": BAKU_AXE_AETHER_GLB,
+		"scale": Vector3.ONE,
+		"pos": Vector3.ZERO,
+		"rot_deg": Vector3.ZERO,
+		"rim_color": Color(0.56, 0.88, 1.0, 1.0),
+		"rim_intensity": 0.26,
+	},
+	"aether_waraxe": {
+		"path": BAKU_AXE_AETHER_GLB,
+		"scale": Vector3.ONE * 1.12,
+		"pos": Vector3.ZERO,
+		"rot_deg": Vector3.ZERO,
+		"rim_color": Color(0.56, 0.90, 1.0, 1.0),
+		"rim_intensity": 0.30,
+	},
+	"sunsteel_axe": {
+		"path": BAKU_AXE_SUNSTEEL_GLB,
+		"scale": Vector3.ONE,
+		"pos": Vector3.ZERO,
+		"rot_deg": Vector3.ZERO,
+		"rim_color": Color(1.0, 0.84, 0.52, 1.0),
+		"rim_intensity": 0.28,
+	},
+	"sunsteel_waraxe": {
+		"path": BAKU_AXE_SUNSTEEL_GLB,
+		"scale": Vector3.ONE * 1.12,
+		"pos": Vector3.ZERO,
+		"rot_deg": Vector3.ZERO,
+		"rim_color": Color(1.0, 0.86, 0.56, 1.0),
+		"rim_intensity": 0.32,
+	},
+	# --- Sculpted Baku Pickaxes & Builder's Hammer ---
+	"flint_pickaxe": {
+		"path": BAKU_PICKAXE_FLINT_GLB,
+		"scale": Vector3.ONE,
+		"pos": Vector3.ZERO,
+		"rot_deg": Vector3.ZERO,
+	},
+	"antler_pickaxe": {
+		"path": BAKU_PICKAXE_FLINT_GLB,
+		"scale": Vector3.ONE * 1.06,
+		"pos": Vector3.ZERO,
+		"rot_deg": Vector3.ZERO,
+		"tint": Color(0.95, 0.90, 0.80, 1.0),
+	},
+	"aether_pickaxe": {
+		"path": BAKU_PICKAXE_AETHER_GLB,
+		"scale": Vector3.ONE,
+		"pos": Vector3.ZERO,
+		"rot_deg": Vector3.ZERO,
+		"rim_color": Color(0.58, 0.90, 1.0, 1.0),
+		"rim_intensity": 0.28,
+	},
+	"sunsteel_pickaxe": {
+		"path": BAKU_PICKAXE_SUNSTEEL_GLB,
+		"scale": Vector3.ONE,
+		"pos": Vector3.ZERO,
+		"rot_deg": Vector3.ZERO,
+		"rim_color": Color(1.0, 0.84, 0.50, 1.0),
+		"rim_intensity": 0.30,
+	},
+	"build_hammer": {
+		"path": BAKU_BUILD_HAMMER_GLB,
+		"scale": Vector3.ONE,
+		"pos": Vector3.ZERO,
+		"rot_deg": Vector3.ZERO,
+	},
+	# --- Legacy Bows (kept intact for unit tests) ---
 	"gale_sun_bow": {
 		"path": WEAPON_GALE_BOW_GLB,
 		"scale": Vector3.ONE * 0.88,
@@ -329,77 +495,42 @@ const WEAPON_VISUALS: Dictionary = {
 		"rim_intensity": 0.24,
 		"gloss": 0.18,
 	},
-	"flint_pickaxe": {
-		"path": WEAPON_CLEAVER_GLB,
-		"scale": Vector3(0.95, 1.05, 0.95),
-		"pos": Vector3(0.0, 0.14, 0.0),
-		"rot_deg": Vector3(0.0, 90.0, 0.0),
-		"tint": Color(0.76, 0.74, 0.70, 1.0),
-		"gloss": 0.22,
-	},
-	"antler_pickaxe": {
-		"path": WEAPON_CLEAVER_GLB,
-		"scale": Vector3(1.02, 1.10, 1.02),
-		"pos": Vector3(0.0, 0.14, 0.0),
-		"rot_deg": Vector3(0.0, 90.0, 0.0),
-		"tint": Color(0.84, 0.78, 0.66, 1.0),
-		"gloss": 0.18,
-	},
-	"aether_pickaxe": {
-		"path": WEAPON_CLEAVER_GLB,
-		"scale": Vector3(1.10, 1.18, 1.10),
-		"pos": Vector3(0.0, 0.16, 0.0),
-		"rot_deg": Vector3(0.0, 90.0, 0.0),
-		"rim_color": Color(0.58, 0.90, 1.0, 1.0),
-		"rim_intensity": 0.28,
-		"gloss": 0.70,
-	},
-	"sunsteel_pickaxe": {
-		"path": WEAPON_CLEAVER_GLB,
-		"scale": Vector3(1.14, 1.22, 1.14),
-		"pos": Vector3(0.0, 0.16, 0.0),
-		"rot_deg": Vector3(0.0, 90.0, 0.0),
-		"rim_color": Color(1.0, 0.84, 0.50, 1.0),
-		"rim_intensity": 0.30,
-		"gloss": 0.76,
-	},
 }
 
 const SHIELD_VISUALS: Dictionary = {
 	"wood_buckler": {
-		"path": SHIELD_BUCKLER_GLB,
-		"scale": Vector3.ONE * 0.92,
-		"rot_deg": Vector3(90.0, 0.0, 0.0),
-		"tint": Color(0.86, 0.78, 0.66, 1.0),
-		"gloss": 0.12,
+		"path": BAKU_SHIELD_WOOD_GLB,
+		"scale": Vector3.ONE * 1.12,
+		"rot_deg": Vector3.ZERO,
 	},
 	"copper_roundshield": {
-		"path": SHIELD_BUCKLER_GLB,
-		"scale": Vector3.ONE * 1.12,
-		"rot_deg": Vector3(90.0, 0.0, 0.0),
+		"path": BAKU_SHIELD_COPPER_GLB,
+		"scale": Vector3.ONE * 1.02,
+		"rot_deg": Vector3.ZERO,
 		"rim_color": Color(0.88, 0.58, 0.34, 1.0),
-		"rim_intensity": 0.24,
-		"gloss": 0.64,
+		"rim_intensity": 0.22,
 	},
 	"aether_kite_shield": {
 		"path": SHIELD_HERO_GLB,
 		"scale": Vector3.ONE * 1.0,
+		"rot_deg": Vector3.ZERO,
 		"rim_color": Color(0.58, 0.90, 1.0, 1.0),
 		"rim_intensity": 0.26,
 	},
 	"carapace_tower_shield": {
-		"path": SHIELD_HERO_GLB,
-		"scale": Vector3(1.18, 1.24, 1.10),
-		"tint": Color(0.74, 0.84, 0.78, 1.0),
+		"path": SHIELD_TOWER_EXTRA_GLB,
+		"scale": Vector3.ONE * 0.92,
+		"rot_deg": Vector3.ZERO,
+		"tint": Color(0.80, 0.94, 0.86, 1.0),
 		"rim_color": Color(0.42, 0.90, 0.74, 1.0),
 		"rim_intensity": 0.24,
 	},
 	"sunsteel_aegis": {
-		"path": SHIELD_HERO_GLB,
-		"scale": Vector3.ONE * 1.10,
-		"tint": Color(1.0, 0.94, 0.80, 1.0),
-		"rim_color": Color(1.0, 0.84, 0.48, 1.0),
-		"rim_intensity": 0.32,
+		"path": BAKU_SHIELD_FROST_GLB,
+		"scale": Vector3.ONE * 1.02,
+		"rot_deg": Vector3.ZERO,
+		"rim_color": Color(0.86, 0.92, 1.0, 1.0),
+		"rim_intensity": 0.28,
 	},
 }
 
@@ -508,6 +639,15 @@ var _light_priority: int = 3
 var _equipped_weapon_id: String = ""
 var _equipped_weapon_path: String = ""
 var _equipped_shield_id: String = ""
+var _equipped_armor_head: String = ""
+var _equipped_armor_chest: String = ""
+var _equipped_armor_legs: String = ""
+var _armor_state_applied: bool = false
+var _armor_key: String = "__init__"
+var _hero_body_mi: MeshInstance3D = null
+var _hero_own_mesh: Mesh = null
+var _hero_own_skin: Skin = null
+var _armor_meshes: Array[MeshInstance3D] = []
 var _cur_anim: String = ""
 var _cur_attack_key: String = ""
 var _pulse_time: float = 0.0
@@ -520,6 +660,12 @@ var _shadow_base_scale: Vector3 = Vector3.ONE
 var _sockets_cache: Dictionary = {}
 var _slime_mat_script: Script = null
 var _using_v3_sockets: bool = false
+
+static var _armour_parts_cache: Dictionary = {}
+static var _armour_bodies_cache: Dictionary = {}
+static var _armour_sets_cache: Dictionary = {}
+static var _armour_cuts_cache: Dictionary = {}
+static var _armour_plain_skins_cache: Dictionary = {}
 
 
 static func get_palette_for_peer(peer_id: int) -> Dictionary:
@@ -888,6 +1034,9 @@ func set_hit_flash(amount: float) -> void:
 	var val: float = clampf(amount, 0.0, 1.0)
 	if _hero_mat != null:
 		_hero_mat.set_shader_parameter("hit_flash", val)
+	for am: MeshInstance3D in _armor_meshes:
+		if is_instance_valid(am) and am.material_override is ShaderMaterial:
+			(am.material_override as ShaderMaterial).set_shader_parameter("hit_flash", val)
 	_set_subtree_mat_param(_weapon_pivot, "hit_flash", val)
 	_set_subtree_mat_param(_shield_pivot, "hit_flash", val)
 
@@ -897,6 +1046,9 @@ func set_stagger_glow(amount: float) -> void:
 	var val: float = clampf(amount, 0.0, 1.0)
 	if _hero_mat != null:
 		_hero_mat.set_shader_parameter("stagger_glow", val)
+	for am: MeshInstance3D in _armor_meshes:
+		if is_instance_valid(am) and am.material_override is ShaderMaterial:
+			(am.material_override as ShaderMaterial).set_shader_parameter("stagger_glow", val)
 	_set_subtree_mat_param(_weapon_pivot, "stagger_glow", val)
 	_set_subtree_mat_param(_shield_pivot, "stagger_glow", val)
 
@@ -907,6 +1059,11 @@ func set_signal(amount: float, color: Color) -> void:
 	if _hero_mat != null:
 		_hero_mat.set_shader_parameter("signal", val)
 		_hero_mat.set_shader_parameter("signal_color", color)
+	for am: MeshInstance3D in _armor_meshes:
+		if is_instance_valid(am) and am.material_override is ShaderMaterial:
+			var sm := am.material_override as ShaderMaterial
+			sm.set_shader_parameter("signal", val)
+			sm.set_shader_parameter("signal_color", color)
 	_set_subtree_mat_param(_weapon_pivot, "signal", val)
 	_set_subtree_mat_param(_weapon_pivot, "signal_color", color)
 	_set_subtree_mat_param(_shield_pivot, "signal", val)
@@ -932,6 +1089,480 @@ func _set_subtree_mat_param(node: Node, param: String, value: Variant) -> void:
 func cleanup() -> void:
 	_unregister_lantern_light()
 	_light_budget_mgr = null
+
+
+# --- Skinned 3D armor sets (adapted from Abyss Venture HeroLook, strictly Slime Style) ---
+
+static func clear_armor_caches() -> void:
+	_armour_parts_cache.clear()
+	_armour_bodies_cache.clear()
+	_armour_sets_cache.clear()
+	_armour_cuts_cache.clear()
+	_armour_plain_skins_cache.clear()
+
+
+static func resolve_armor_set_name(item_id: String) -> String:
+	var id_low: String = item_id.strip_edges().to_lower()
+	if id_low.is_empty():
+		return ""
+	if id_low.begins_with("hide_") or id_low.contains("barkwarden"):
+		return "barkwarden"
+	if id_low.begins_with("copper_") or id_low.contains("sanctum"):
+		return "sanctum"
+	if id_low.begins_with("fungal_") or id_low.contains("matriarch"):
+		return "matriarch"
+	if id_low.begins_with("aether_"):
+		return "aether"
+	if id_low.begins_with("crypt_") or id_low.contains("nightmantle"):
+		return "nightmantle"
+	if id_low.begins_with("sunsteel_") or id_low.contains("sandking"):
+		return "sandking"
+	if id_low.contains("shelfplate"):
+		return "shelfplate"
+	if id_low.contains("tidewoven"):
+		return "tidewoven"
+	return ""
+
+
+func get_equipped_armor() -> Dictionary:
+	return {
+		"head": _equipped_armor_head,
+		"chest": _equipped_armor_chest,
+		"legs": _equipped_armor_legs,
+	}
+
+
+func get_active_armor_sets() -> Dictionary:
+	return {
+		"head": resolve_armor_set_name(_equipped_armor_head),
+		"chest": resolve_armor_set_name(_equipped_armor_chest),
+		"legs": resolve_armor_set_name(_equipped_armor_legs),
+	}
+
+
+func set_equipped_armor(head_id: String, chest_id: String, legs_id: String) -> void:
+	ensure_built()
+	var h_norm: String = head_id.strip_edges().to_lower()
+	var c_norm: String = chest_id.strip_edges().to_lower()
+	var l_norm: String = legs_id.strip_edges().to_lower()
+	_equipped_armor_head = h_norm
+	_equipped_armor_chest = c_norm
+	_equipped_armor_legs = l_norm
+	_armor_state_applied = true
+
+	var head_set: String = resolve_armor_set_name(h_norm)
+	var chest_set: String = resolve_armor_set_name(c_norm)
+	var legs_set: String = resolve_armor_set_name(l_norm)
+	var key: String = "%s|%s|%s" % [head_set, chest_set, legs_set]
+	if key == _armor_key:
+		return
+	_armor_key = key
+
+	if _using_fallback_rig or model_root == null or skeleton == null:
+		if _using_fallback_rig:
+			var dye_set: String = chest_set if not chest_set.is_empty() else (legs_set if not legs_set.is_empty() else head_set)
+			var fb_pal: Dictionary = ARMOUR_LOOKS.get(dye_set, BARE_ARMOUR_DYE) as Dictionary
+			_tint_fallback_rig(
+				fb_pal["cloth"] as Color,
+				fb_pal["cream"] as Color,
+				fb_pal["leather"] as Color,
+				fb_pal["steel"] as Color
+			)
+		return
+
+	var body: MeshInstance3D = _ensure_hero_body_ref()
+	if body == null:
+		return
+
+	_clear_armor_meshes()
+
+	# Strip hero's default Vanguard pauldron/straps/bracers/cuffs/cape so worn gear or bare rags show cleanly.
+	var strip_parts: Array = ["Straps", "Pauldron", "Bracers", "Cuffs", "Cape"]
+	var bare_mesh: ArrayMesh = _armour_body_without(strip_parts)
+	if bare_mesh != null and _armour_parts_cache.has("Body"):
+		body.mesh = bare_mesh
+		var body_skin: Skin = (_armour_parts_cache["Body"] as Dictionary).get("skin") as Skin
+		if body_skin != null:
+			body.skin = body_skin
+
+	# Map head/chest/legs slots onto HeroLook armor regions (chest+arms+cape, legs, optional hood/mantle cloak).
+	var pieces: Dictionary = {}
+	if not chest_set.is_empty():
+		pieces["chest"] = chest_set
+		pieces["arms"] = chest_set
+		pieces["cape"] = chest_set
+	if not legs_set.is_empty():
+		pieces["legs"] = legs_set
+	if not head_set.is_empty() and chest_set.is_empty():
+		pieces["cape"] = head_set
+
+	# Apply matching base-cloth dye (humble ragged tunic when bare).
+	var chest_pal: Dictionary = ARMOUR_LOOKS.get(chest_set, BARE_ARMOUR_DYE) as Dictionary
+	var legs_pal: Dictionary = ARMOUR_LOOKS.get(legs_set, chest_pal) as Dictionary
+	if _hero_mat != null:
+		if _dye_mask_tex != null:
+			_hero_mat.set_shader_parameter("dye_mask", _dye_mask_tex)
+			_hero_mat.set_shader_parameter("dye_cloth", chest_pal["cloth"] as Color)
+			_hero_mat.set_shader_parameter("dye_cream", chest_pal["cream"] as Color)
+			_hero_mat.set_shader_parameter("dye_steel", chest_pal["steel"] as Color)
+			_hero_mat.set_shader_parameter("dye_leather", legs_pal["leather"] as Color)
+		else:
+			_hero_mat.set_shader_parameter("dye_cloth", Color(0.0, 0.0, 0.0, 0.0))
+			_hero_mat.set_shader_parameter("dye_cream", Color(0.0, 0.0, 0.0, 0.0))
+			_hero_mat.set_shader_parameter("dye_leather", Color(0.0, 0.0, 0.0, 0.0))
+			_hero_mat.set_shader_parameter("dye_steel", Color(0.0, 0.0, 0.0, 0.0))
+		if not head_set.is_empty():
+			var head_pal: Dictionary = ARMOUR_LOOKS.get(head_set, BARE_ARMOUR_DYE) as Dictionary
+			_hero_mat.set_shader_parameter("rim_color", (head_pal["glow"] as Color).lerp(Color.WHITE, 0.15))
+			_hero_mat.set_shader_parameter("rim_intensity", 0.22)
+		else:
+			_hero_mat.set_shader_parameter("rim_color", Color(0.72, 0.97, 1.0, 1.0))
+			_hero_mat.set_shader_parameter("rim_intensity", 0.16)
+
+	# Group requested pieces by source armor set and attach skinned meshes cleanly to skeleton.
+	var by_set: Dictionary = {}
+	for part_name: String in pieces.keys():
+		var sname: String = str(pieces[part_name])
+		if not ARMOUR_LOOKS.has(sname):
+			continue
+		var arr: Array = by_set.get(sname, []) as Array
+		arr.append(part_name)
+		by_set[sname] = arr
+
+	for sname_v: Variant in by_set.keys():
+		var sname: String = str(sname_v)
+		var req_parts: Array = by_set[sname] as Array
+		var look: Dictionary = ARMOUR_LOOKS[sname] as Dictionary
+		var set_data: Dictionary = _load_armour_set(sname)
+		if set_data.is_empty():
+			continue
+		var has_cape: bool = "cape" in req_parts
+		if has_cape:
+			_add_armour_bones(skeleton, set_data.get("cape_bones", []) as Array)
+
+		var solid_parts: Array = req_parts.filter(func(p: String) -> bool: return p != "cape")
+		var solid_mesh: Mesh = set_data.get("solid_mesh") as Mesh
+		var solid_skin: Skin = set_data.get("solid_skin") as Skin
+		if solid_mesh != null and solid_skin != null and (not solid_parts.is_empty() or (has_cape and look.has("back_is_cape"))):
+			var full_set: bool = req_parts.size() >= ARMOUR_PARTS.size()
+			var use_mesh: Mesh = solid_mesh if full_set else _cut_armour_mesh(
+				sname,
+				solid_mesh,
+				solid_skin,
+				req_parts,
+				bool(look.get("back_is_cape", false)),
+				bool(look.get("kilt", false))
+			)
+			if use_mesh != null:
+				var use_skin: Skin = solid_skin if has_cape else _plain_armour_skin(sname, solid_skin)
+				_attach_armor_mesh("HeroArmor_Solid_" + sname, use_mesh, use_skin, _make_armour_material(sname, look))
+
+		var cape_mesh: Mesh = set_data.get("cape_mesh") as Mesh
+		var cape_skin: Skin = set_data.get("cape_skin") as Skin
+		if has_cape and cape_mesh != null and cape_skin != null:
+			_attach_armor_mesh("HeroArmor_Cape_" + sname, cape_mesh, cape_skin, _make_armour_material(sname + "_cape", look))
+
+
+func _ensure_hero_body_ref() -> MeshInstance3D:
+	if _hero_body_mi != null and is_instance_valid(_hero_body_mi):
+		return _hero_body_mi
+	if model_root == null:
+		return null
+	_hero_body_mi = model_root.find_child(HERO_BODY_MESH_NAME, true, false) as MeshInstance3D
+	if _hero_body_mi != null:
+		_hero_own_mesh = _hero_body_mi.mesh
+		_hero_own_skin = _hero_body_mi.skin
+	return _hero_body_mi
+
+
+func _clear_armor_meshes() -> void:
+	for am: MeshInstance3D in _armor_meshes:
+		if is_instance_valid(am):
+			if am.get_parent() != null:
+				am.get_parent().remove_child(am)
+			am.queue_free()
+	_armor_meshes.clear()
+	if _hero_body_mi != null and is_instance_valid(_hero_body_mi) and _hero_own_mesh != null:
+		_hero_body_mi.mesh = _hero_own_mesh
+		if _hero_own_skin != null:
+			_hero_body_mi.skin = _hero_own_skin
+
+
+func _attach_armor_mesh(node_name: String, mesh: Mesh, skin: Skin, mat: ShaderMaterial) -> void:
+	if skeleton == null or mesh == null or mat == null:
+		return
+	var worn := MeshInstance3D.new()
+	worn.name = node_name
+	worn.mesh = mesh
+	if skin != null:
+		worn.skin = skin
+	worn.material_override = mat
+	worn.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	worn.add_to_group("hero_armor")
+	skeleton.add_child(worn)
+	worn.skeleton = worn.get_path_to(skeleton)
+	_armor_meshes.append(worn)
+
+
+func _make_armour_material(tex_stem: String, look: Dictionary) -> ShaderMaterial:
+	var albedo_tex: Texture2D = _load_tex(ARMOUR_DIR + tex_stem + "_albedo.png")
+	var metal_tex: Texture2D = _load_tex(ARMOUR_DIR + tex_stem + "_metal.png")
+	var glow_tex: Texture2D = _load_tex(ARMOUR_DIR + tex_stem + "_glow.png")
+	var tint: Color = look.get("tint", Color.WHITE) as Color
+	var opts: Dictionary = {
+		"base_color": tint,
+		"use_texture": albedo_tex != null,
+		"albedo_tex": albedo_tex,
+		"albedo_saturation": 1.10,
+		"rim_color": look.get("glow", Color(0.76, 0.94, 1.0, 1.0)) as Color,
+		"rim_intensity": 0.18,
+		"edge_strength": 0.56,
+		"dye_cloth": Color(0.0, 0.0, 0.0, 0.0),
+		"dye_cream": Color(0.0, 0.0, 0.0, 0.0),
+		"dye_leather": Color(0.0, 0.0, 0.0, 0.0),
+		"dye_steel": Color(0.0, 0.0, 0.0, 0.0),
+	}
+	if metal_tex != null:
+		opts["use_metallic_map"] = true
+		opts["metallic_tex"] = metal_tex
+	if glow_tex != null:
+		opts["use_emissive_map"] = true
+		opts["emissive_tex"] = glow_tex
+		opts["emissive_tint"] = look.get("glow", Color.WHITE) as Color
+		opts["emissive_strength"] = float(look.get("shine", 1.1))
+	var mat: ShaderMaterial = null
+	if _slime_mat_script != null and _slime_mat_script.has_method("make_hero_cel"):
+		mat = _slime_mat_script.call("make_hero_cel", opts) as ShaderMaterial
+	if mat == null:
+		mat = ShaderMaterial.new()
+		var sh := ResourceLoader.load(SHADER_HERO_CEL_PATH) as Shader
+		if sh != null:
+			mat.shader = sh
+		mat.set_shader_parameter("base_color", tint)
+		if albedo_tex != null:
+			mat.set_shader_parameter("use_texture", true)
+			mat.set_shader_parameter("albedo_tex", albedo_tex)
+		if metal_tex != null:
+			mat.set_shader_parameter("use_metallic_map", true)
+			mat.set_shader_parameter("metallic_tex", metal_tex)
+		if glow_tex != null:
+			mat.set_shader_parameter("use_emissive_map", true)
+			mat.set_shader_parameter("emissive_tex", glow_tex)
+			mat.set_shader_parameter("emissive_tint", look.get("glow", Color.WHITE) as Color)
+			mat.set_shader_parameter("emissive_strength", float(look.get("shine", 1.1)))
+		mat.set_shader_parameter("dye_cloth", Color(0.0, 0.0, 0.0, 0.0))
+		mat.set_shader_parameter("dye_cream", Color(0.0, 0.0, 0.0, 0.0))
+		mat.set_shader_parameter("dye_leather", Color(0.0, 0.0, 0.0, 0.0))
+		mat.set_shader_parameter("dye_steel", Color(0.0, 0.0, 0.0, 0.0))
+	mat.next_pass = null
+	return mat
+
+
+static func _add_armour_bones(sk: Skeleton3D, bone_specs: Array) -> void:
+	if sk == null:
+		return
+	for spec_v: Variant in bone_specs:
+		if not (spec_v is Dictionary):
+			continue
+		var spec := spec_v as Dictionary
+		var bn: String = str(spec.get("name", ""))
+		var parent_name: String = str(spec.get("parent", ""))
+		var rest: Transform3D = spec.get("rest", Transform3D.IDENTITY) as Transform3D
+		if bn.is_empty():
+			continue
+		var idx: int = sk.find_bone(bn)
+		if idx < 0:
+			sk.add_bone(bn)
+			idx = sk.find_bone(bn)
+		if idx < 0:
+			continue
+		var parent_idx: int = sk.find_bone(parent_name) if not parent_name.is_empty() else -1
+		if parent_idx >= 0 and parent_idx != idx:
+			sk.set_bone_parent(idx, parent_idx)
+		sk.set_bone_rest(idx, rest)
+		sk.reset_bone_pose(idx)
+
+
+static func _armour_part_of_bone(bone_name: String) -> String:
+	if bone_name.begins_with("Cape") or bone_name == "Crown":
+		return "cape"
+	if bone_name.contains("ForeArm") or bone_name.contains("Hand"):
+		return "arms"
+	if bone_name.contains("Leg") or bone_name.contains("Foot") or bone_name.contains("Toe"):
+		return "legs"
+	return "chest"
+
+
+static func _cut_armour_mesh(
+	set_name_: String,
+	solid_mesh: Mesh,
+	solid_skin: Skin,
+	parts: Array,
+	back_is_cape: bool,
+	kilt: bool
+) -> ArrayMesh:
+	var key: String = set_name_ + " " + ",".join(parts)
+	if _armour_cuts_cache.has(key):
+		return _armour_cuts_cache[key] as ArrayMesh
+	if solid_mesh == null or solid_skin == null or solid_mesh.get_surface_count() <= 0:
+		_armour_cuts_cache[key] = null
+		return null
+	var here := PackedByteArray()
+	var hips := PackedByteArray()
+	var spine_idx: int = -1
+	for b in range(solid_skin.get_bind_count()):
+		var bname: String = String(solid_skin.get_bind_name(b))
+		here.append(int(_armour_part_of_bone(bname) in parts))
+		hips.append(int(bname.ends_with("Hips") or bname.ends_with("UpLeg")))
+		if back_is_cape and bname.ends_with("Spine2"):
+			spine_idx = b
+	var arrays: Array = solid_mesh.surface_get_arrays(0)
+	if arrays.is_empty() or arrays[Mesh.ARRAY_VERTEX] == null or arrays[Mesh.ARRAY_BONES] == null or arrays[Mesh.ARRAY_WEIGHTS] == null or arrays[Mesh.ARRAY_INDEX] == null:
+		_armour_cuts_cache[key] = null
+		return null
+	var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+	var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+	var idx: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var vcount: int = (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+	if vcount <= 0:
+		_armour_cuts_cache[key] = null
+		return null
+	var per: int = bones.size() / vcount
+	var stays := PackedInt32Array()
+	for i in range(0, idx.size(), 3):
+		var v: int = idx[i] * per
+		var top: int = v
+		for k in range(v + 1, v + per):
+			if weights[k] > weights[top] + 0.001:
+				top = k
+		var b_idx: int = bones[top]
+		if b_idx < 0 or b_idx >= here.size():
+			continue
+		var keep: bool = here[b_idx] == 1
+		if b_idx == spine_idx and weights[top] > 0.55 and weights[top] < 0.95:
+			keep = "cape" in parts
+		if kilt:
+			var low: float = 0.0
+			for k in range(v, v + per):
+				var kb: int = bones[k]
+				if kb >= 0 and kb < hips.size():
+					low += weights[k] * float(hips[kb])
+			if low > 0.9:
+				keep = "legs" in parts
+		if keep:
+			stays.append_array(idx.slice(i, i + 3))
+	var out: ArrayMesh = null
+	if not stays.is_empty():
+		arrays[Mesh.ARRAY_INDEX] = stays
+		out = ArrayMesh.new()
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	_armour_cuts_cache[key] = out
+	return out
+
+
+static func _plain_armour_skin(set_name_: String, skin: Skin) -> Skin:
+	if not _armour_plain_skins_cache.has(set_name_):
+		var dup := skin.duplicate() as Skin
+		for b in range(dup.get_bind_count()):
+			if _armour_part_of_bone(String(dup.get_bind_name(b))) == "cape":
+				dup.set_bind_name(b, "mixamorig_Spine2")
+		_armour_plain_skins_cache[set_name_] = dup
+	return _armour_plain_skins_cache[set_name_] as Skin
+
+
+static func _load_armour_set(set_name_: String) -> Dictionary:
+	if set_name_.is_empty():
+		return {}
+	if _armour_sets_cache.has(set_name_):
+		return _armour_sets_cache[set_name_] as Dictionary
+	var data: Dictionary = {}
+	var path: String = ARMOUR_DIR + set_name_ + ".glb"
+	if ResourceLoader.exists(path):
+		var packed := ResourceLoader.load(path) as PackedScene
+		if packed != null:
+			var src: Node = packed.instantiate()
+			if src != null:
+				var solid := src.find_child("Solid", true, false) as MeshInstance3D
+				if solid != null:
+					data["solid_mesh"] = solid.mesh
+					data["solid_skin"] = solid.skin
+				var cape := src.find_child("Cape", true, false) as MeshInstance3D
+				if cape != null:
+					data["cape_mesh"] = cape.mesh
+					data["cape_skin"] = cape.skin
+				var cape_bones: Array = []
+				var sks: Array[Node] = src.find_children("*", "Skeleton3D", true, false)
+				if not sks.is_empty():
+					var from_sk := sks[0] as Skeleton3D
+					if from_sk != null:
+						for b in range(from_sk.get_bone_count()):
+							var bn: String = from_sk.get_bone_name(b)
+							if bn.begins_with("Cape") or bn == "Crown":
+								var pb: int = from_sk.get_bone_parent(b)
+								cape_bones.append({
+									"name": bn,
+									"parent": from_sk.get_bone_name(pb) if pb >= 0 else "",
+									"rest": from_sk.get_bone_rest(b),
+								})
+				data["cape_bones"] = cape_bones
+				src.free()
+	_armour_sets_cache[set_name_] = data
+	return data
+
+
+static func _armour_body_without(off: Array) -> ArrayMesh:
+	if _armour_parts_cache.is_empty():
+		var path: String = ARMOUR_DIR + "hero_parts.glb"
+		if not ResourceLoader.exists(path):
+			return null
+		var packed := ResourceLoader.load(path) as PackedScene
+		if packed == null:
+			return null
+		var src: Node = packed.instantiate()
+		if src == null:
+			return null
+		for m: Node in src.find_children("*", "MeshInstance3D", true, false):
+			var mi := m as MeshInstance3D
+			_armour_parts_cache[String(mi.name)] = {"mesh": mi.mesh, "skin": mi.skin}
+		src.free()
+	if _armour_parts_cache.is_empty():
+		return null
+	var keep_names: Array = _armour_parts_cache.keys().filter(func(n: String) -> bool: return not (n in off))
+	return _merge_armour_parts(keep_names)
+
+
+static func _merge_armour_parts(names: Array) -> ArrayMesh:
+	if names.is_empty():
+		return null
+	var key: String = ",".join(names)
+	if _armour_bodies_cache.has(key):
+		return _armour_bodies_cache[key] as ArrayMesh
+	var all_arr: Array = []
+	for name_v: Variant in names:
+		var pname: String = str(name_v)
+		if not _armour_parts_cache.has(pname):
+			continue
+		var part_mesh: Mesh = (_armour_parts_cache[pname] as Dictionary).get("mesh") as Mesh
+		if part_mesh == null or part_mesh.get_surface_count() <= 0:
+			continue
+		var part_arr: Array = part_mesh.surface_get_arrays(0)
+		if all_arr.is_empty():
+			all_arr = part_arr
+			continue
+		var base_idx: int = (all_arr[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+		for k: int in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_TANGENT, Mesh.ARRAY_TEX_UV, Mesh.ARRAY_BONES, Mesh.ARRAY_WEIGHTS]:
+			if all_arr[k] != null and part_arr[k] != null:
+				all_arr[k].append_array(part_arr[k])
+		var part_idx: PackedInt32Array = part_arr[Mesh.ARRAY_INDEX]
+		for i in range(part_idx.size()):
+			part_idx[i] += base_idx
+		(all_arr[Mesh.ARRAY_INDEX] as PackedInt32Array).append_array(part_idx)
+	if all_arr.is_empty():
+		return null
+	var out := ArrayMesh.new()
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, all_arr)
+	_armour_bodies_cache[key] = out
+	return out
 
 
 # --- Internal build helpers ---
@@ -1407,7 +2038,41 @@ func _unregister_lantern_light() -> void:
 func _resolve_weapon_config(item_id: String) -> Dictionary:
 	if WEAPON_VISUALS.has(item_id):
 		return (WEAPON_VISUALS[item_id] as Dictionary).duplicate()
-	if item_id.contains("sunsteel") or item_id.contains("khafre") or item_id.contains("obsidian"):
+	if item_id.contains("hammer"):
+		return (WEAPON_VISUALS["build_hammer"] as Dictionary).duplicate()
+	if item_id.contains("knife") or item_id.contains("dagger"):
+		if item_id.contains("sunsteel"):
+			return (WEAPON_VISUALS["sunsteel_knife"] as Dictionary).duplicate()
+		if item_id.contains("aether"):
+			return (WEAPON_VISUALS["aether_knife"] as Dictionary).duplicate()
+		if item_id.contains("copper"):
+			return (WEAPON_VISUALS["copper_knife"] as Dictionary).duplicate()
+		return (WEAPON_VISUALS["flint_knife"] as Dictionary).duplicate()
+	if item_id.contains("spear"):
+		if item_id.contains("sunsteel"):
+			return (WEAPON_VISUALS["sunsteel_spear"] as Dictionary).duplicate()
+		if item_id.contains("aether"):
+			return (WEAPON_VISUALS["aether_spear"] as Dictionary).duplicate()
+		if item_id.contains("copper"):
+			return (WEAPON_VISUALS["copper_spear"] as Dictionary).duplicate()
+		return (WEAPON_VISUALS["flint_spear"] as Dictionary).duplicate()
+	if item_id.contains("pickaxe"):
+		if item_id.contains("sunsteel"):
+			return (WEAPON_VISUALS["sunsteel_pickaxe"] as Dictionary).duplicate()
+		if item_id.contains("aether"):
+			return (WEAPON_VISUALS["aether_pickaxe"] as Dictionary).duplicate()
+		return (WEAPON_VISUALS["flint_pickaxe"] as Dictionary).duplicate()
+	if item_id.contains("axe"):
+		if item_id.contains("sunsteel"):
+			return (WEAPON_VISUALS["sunsteel_axe"] as Dictionary).duplicate()
+		if item_id.contains("aether"):
+			return (WEAPON_VISUALS["aether_axe"] as Dictionary).duplicate()
+		if item_id.contains("copper"):
+			return (WEAPON_VISUALS["copper_axe"] as Dictionary).duplicate()
+		return (WEAPON_VISUALS["flint_axe"] as Dictionary).duplicate()
+	if item_id.contains("obsidian"):
+		return (WEAPON_VISUALS["obsidian_greatsword"] as Dictionary).duplicate()
+	if item_id.contains("sunsteel") or item_id.contains("khafre"):
 		return (WEAPON_VISUALS["sunsteel_blade"] as Dictionary).duplicate()
 	if item_id.contains("ruinwake"):
 		return (WEAPON_VISUALS["ruinwake_blade"] as Dictionary).duplicate()
@@ -1419,16 +2084,20 @@ func _resolve_weapon_config(item_id: String) -> Dictionary:
 		return (WEAPON_VISUALS["gale_sun_bow"] as Dictionary).duplicate()
 	if item_id.contains("bow"):
 		return (WEAPON_VISUALS["crude_bow"] as Dictionary).duplicate()
-	if item_id.contains("axe") or item_id.contains("pickaxe"):
-		return (WEAPON_VISUALS["copper_axe"] as Dictionary).duplicate()
 	return {"path": WEAPON_LONGSWORD_GLB, "scale": Vector3.ONE, "pos": Vector3.ZERO, "rot_deg": Vector3.ZERO, "gloss": 0.65}
 
 
 func _resolve_shield_config(item_id: String) -> Dictionary:
 	if SHIELD_VISUALS.has(item_id):
 		return (SHIELD_VISUALS[item_id] as Dictionary).duplicate()
-	if item_id.contains("buckler") or item_id.contains("round"):
+	if item_id.contains("tower"):
+		return (SHIELD_VISUALS["carapace_tower_shield"] as Dictionary).duplicate()
+	if item_id.contains("round"):
+		return (SHIELD_VISUALS["copper_roundshield"] as Dictionary).duplicate()
+	if item_id.contains("buckler"):
 		return (SHIELD_VISUALS["wood_buckler"] as Dictionary).duplicate()
+	if item_id.contains("aegis") or item_id.contains("sunsteel"):
+		return (SHIELD_VISUALS["sunsteel_aegis"] as Dictionary).duplicate()
 	return (SHIELD_VISUALS["aether_kite_shield"] as Dictionary).duplicate()
 
 
@@ -1531,6 +2200,10 @@ func _style_shield_glb(inst: Node3D, model_path: String, cfg: Dictionary) -> voi
 
 
 func _build_preset_for_path(model_path: String, cfg: Dictionary) -> Dictionary:
+	# Multi-material Baku and extra sculpted GLBs carry accurate per-surface metallic/emission flags;
+	# preserve wood/leather matte surfaces and metallic blades without forcing a blanket preset.
+	if model_path.begins_with("res://assets/models/weapons/") or model_path.ends_with("dagger.glb") or model_path.ends_with("SM_GoblinTowerShield_v3.glb"):
+		return {}
 	if cfg.has("gloss") and float(cfg["gloss"]) >= 0.55:
 		return {"preset": "metal"}
 	if model_path.contains("bow") or model_path.contains("buckler"):

@@ -79,11 +79,37 @@ void fragment() {
 	}
 	float steep = 1.0 - smoothstep(0.62, 0.84, wn.y);
 	if (steep > 0.001) {
-		vec2 cp = abs(wn.x) > abs(wn.z) ? vec2(w_pos.z, -w_pos.y) : vec2(w_pos.x, -w_pos.y);
-		vec3 cl = texture(cliff_tex, cp / sizes.w).rgb * cliff_tint.rgb;
+		float wx = pow(abs(wn.x), 4.0);
+		float wz = pow(abs(wn.z), 4.0);
+		float w_sum = max(wx + wz, 0.0001);
+		wx /= w_sum;
+		wz /= w_sum;
+		vec2 warp_x = (texture(noise_tex, mat2(vec2(0.86, 0.51), vec2(-0.51, 0.86)) * w_pos.zy / 31.0).rg - 0.5) * 3.8;
+		vec2 warp_z = (texture(noise_tex, mat2(vec2(0.64, -0.77), vec2(0.77, 0.64)) * w_pos.xy / 31.0 + 0.43).rg - 0.5) * 3.8;
+		vec2 cp_x = vec2(w_pos.z, -w_pos.y) + warp_x;
+		vec2 cp_z = vec2(w_pos.x, -w_pos.y) + warp_z;
+		vec3 cl_x = sheet(cliff_tex, cp_x, sizes.w, 1.0, far);
+		vec3 cl_z = sheet(cliff_tex, cp_z, sizes.w, 1.0, far);
+		vec3 cl = (cl_x * wx + cl_z * wz) * cliff_tint.rgb;
+		float n_blend_x = smoothstep(0.42, 0.58, texture(noise_tex, cp_x / 23.0).r);
+		float n_blend_z = smoothstep(0.42, 0.58, texture(noise_tex, cp_z / 23.0).r);
+		vec3 cn_x = mix(
+			texture(cliff_n, cp_x / sizes.w).xyz,
+			texture(cliff_n, mat2(vec2(0.80, 0.60), vec2(-0.60, 0.80)) * cp_x / (sizes.w * 1.37) + 0.31).xyz,
+			n_blend_x
+		);
+		vec3 cn_z = mix(
+			texture(cliff_n, cp_z / sizes.w).xyz,
+			texture(cliff_n, mat2(vec2(0.80, 0.60), vec2(-0.60, 0.80)) * cp_z / (sizes.w * 1.37) + 0.31).xyz,
+			n_blend_z
+		);
+		vec3 cn = (cn_x * wx + cn_z * wz) * 2.0 - 1.0;
+		float lip_noise = (texture(noise_tex, p / 17.0 + 0.19).r - 0.5) * 0.18;
+		float shelf = smoothstep(0.45, 0.72, wn.y + lip_noise);
+		cl = mix(cl, cb, shelf * 0.65);
 		float k = smoothstep(0.25, 0.75, steep + (luma(cl) - 0.4) * 0.5 * (1.0 - steep));
 		col = mix(col, cl, k);
-		nm = mix(nm, texture(cliff_n, cp / sizes.w).xyz * 2.0 - 1.0, k);
+		nm = mix(nm, cn, k * (1.0 - shelf * 0.55));
 	}
 	col = f1_sat(col, saturation);
 	float wet = m.b * (1.0 - wb * 0.5);

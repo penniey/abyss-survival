@@ -10,11 +10,15 @@ signal start_game_requested(config: Dictionary)
 const SettingsMenuScript := preload("res://scripts/ui/settings_menu.gd")
 const PLAYER_RIG_PATH: String = "res://scripts/player/player_rig.gd"
 const BACKDROP_PATH: String = "res://assets/textures/arena/sky_terraced.png"
+const ITEM_ICONS_PATH: String = "res://scripts/ui/item_icons.gd"
+const UI_TEX_DIR: String = "res://assets/textures/ui/"
 
 const COL_BASE_BG: Color = Color(0.025, 0.036, 0.058, 1.0)
-const COL_PANEL: Color = Color(0.048, 0.068, 0.104, 0.89)
+const COL_PANEL: Color = Color(0.048, 0.068, 0.104, 0.90)
 const COL_PANEL_INNER: Color = Color(0.031, 0.046, 0.072, 0.88)
-const COL_BORDER: Color = Color(0.23, 0.34, 0.48, 0.78)
+const COL_BORDER: Color = Color(0.76, 0.62, 0.34, 0.82)
+const COL_GOLD_BRIGHT: Color = Color(0.99, 0.86, 0.48, 1.0)
+const COL_INK_DARK: Color = Color(0.12, 0.08, 0.03, 1.0)
 const COL_CYAN: Color = Color(0.30, 0.84, 0.96, 1.0)
 const COL_CYAN_SOFT: Color = Color(0.09, 0.27, 0.36, 0.92)
 const COL_AMBER: Color = Color(0.95, 0.69, 0.28, 1.0)
@@ -22,8 +26,8 @@ const COL_AMBER_SOFT: Color = Color(0.36, 0.24, 0.09, 0.94)
 const COL_DANGER: Color = Color(0.94, 0.38, 0.44, 1.0)
 const COL_DANGER_SOFT: Color = Color(0.28, 0.09, 0.12, 0.88)
 const COL_SUCCESS: Color = Color(0.34, 0.86, 0.60, 1.0)
-const COL_TEXT: Color = Color(0.95, 0.97, 0.99, 1.0)
-const COL_MUTED: Color = Color(0.64, 0.73, 0.84, 1.0)
+const COL_TEXT: Color = Color(0.96, 0.95, 0.90, 1.0)
+const COL_MUTED: Color = Color(0.68, 0.74, 0.83, 1.0)
 
 const MOTE_COUNT: int = 58
 const MIST_BANDS: int = 4
@@ -47,6 +51,9 @@ var _is_joining: bool = false
 var _anim_time: float = 0.0
 var _motes: Array[Dictionary] = []
 var _net_bound: Node = null
+var _item_icons_script: Variant = null
+var _item_icons_checked: bool = false
+var _ui_tex_cache: Dictionary = {}
 
 # Backdrop nodes
 var _backdrop_tex: TextureRect = null
@@ -478,17 +485,18 @@ func _build_ui() -> void:
 
 	var deck_panel := PanelContainer.new()
 	deck_panel.name = "LaunchDeck"
-	deck_panel.custom_minimum_size = Vector2(980.0, 0.0)
+	deck_panel.custom_minimum_size = Vector2(1010.0, 0.0)
 	deck_panel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	deck_panel.add_theme_stylebox_override("panel", _make_box(COL_PANEL, COL_BORDER, 2, 14, 24, 20))
+	deck_panel.add_theme_stylebox_override("panel", _make_tex_panel("frame_panel", 56.0, 34.0, 28.0, 24.0, Color.WHITE, COL_PANEL, COL_BORDER))
 	deck_center.add_child(deck_panel)
 
 	var deck_col := VBoxContainer.new()
-	deck_col.add_theme_constant_override("separation", 14)
+	deck_col.add_theme_constant_override("separation", 13)
 	deck_panel.add_child(deck_col)
 
-	# Tab Bar
+	# Tab Bar + ornate divider
 	deck_col.add_child(_build_tab_bar())
+	deck_col.add_child(_make_divider())
 
 	# 2-Column Body: World/Network | Character & Dye Palettes
 	var body_split := HBoxContainer.new()
@@ -506,13 +514,15 @@ func _build_ui() -> void:
 
 	var vsep := ColorRect.new()
 	vsep.custom_minimum_size = Vector2(1.0, 0.0)
-	vsep.color = Color(0.26, 0.38, 0.52, 0.45)
+	vsep.color = Color(0.76, 0.62, 0.34, 0.36)
 	body_split.add_child(vsep)
 
 	var right_col := _build_character_section()
 	right_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	right_col.size_flags_stretch_ratio = 1.0
 	body_split.add_child(right_col)
+
+	deck_col.add_child(_make_divider())
 
 	# Status + Primary Launch Row
 	deck_col.add_child(_build_action_row())
@@ -537,31 +547,49 @@ func _build_header() -> Control:
 	kicker_row.add_theme_constant_override("separation", 12)
 	box.add_child(kicker_row)
 
-	kicker_row.add_child(_make_line_accent(80.0, COL_AMBER))
+	kicker_row.add_child(_make_line_accent(88.0, COL_AMBER))
 	var kicker := Label.new()
-	kicker.text = "SUNLESS CO-OP SURVIVAL ACTION RPG"
+	kicker.text = "MELEE SURVIVAL CO-OP ACTION RPG"
 	kicker.add_theme_font_size_override("font_size", 11)
-	kicker.add_theme_color_override("font_color", COL_CYAN)
+	kicker.add_theme_color_override("font_color", COL_GOLD_BRIGHT)
 	kicker_row.add_child(kicker)
-	kicker_row.add_child(_make_line_accent(80.0, COL_AMBER))
+	kicker_row.add_child(_make_line_accent(88.0, COL_AMBER))
+
+	var title_row := HBoxContainer.new()
+	title_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	title_row.add_theme_constant_override("separation", 14)
+	box.add_child(title_row)
+
+	var left_star := _make_ornament_tex("star", 26.0)
+	if left_star != null:
+		title_row.add_child(left_star)
 
 	var title := Label.new()
 	title.text = "ABYSSAL VALE"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 52)
-	title.add_theme_color_override("font_color", Color(0.99, 0.94, 0.82, 1.0))
-	title.add_theme_color_override("font_shadow_color", Color(0.02, 0.04, 0.08, 0.92))
+	title.add_theme_font_size_override("font_size", 54)
+	title.add_theme_color_override("font_color", Color(0.99, 0.94, 0.80, 1.0))
+	title.add_theme_color_override("font_shadow_color", Color(0.02, 0.04, 0.08, 0.94))
 	title.add_theme_constant_override("shadow_offset_x", 0)
 	title.add_theme_constant_override("shadow_offset_y", 4)
-	title.add_theme_constant_override("shadow_outline_size", 8)
-	box.add_child(title)
+	title.add_theme_constant_override("shadow_outline_size", 10)
+	title_row.add_child(title)
+
+	var right_star := _make_ornament_tex("star", 26.0)
+	if right_star != null:
+		title_row.add_child(right_star)
+
+	var div := _make_divider()
+	div.custom_minimum_size = Vector2(560.0, 14.0)
+	div.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	box.add_child(div)
 
 	var pills := HBoxContainer.new()
 	pills.alignment = BoxContainer.ALIGNMENT_CENTER
-	pills.add_theme_constant_override("separation", 8)
+	pills.add_theme_constant_override("separation", 10)
 	pills.add_child(_make_pill("2–8 PLAYER CO-OP", COL_CYAN))
-	pills.add_child(_make_pill("3 SUNLESS BIOMES", COL_AMBER))
-	pills.add_child(_make_pill("PURE SKILL • NO MANA", COL_SUCCESS))
+	pills.add_child(_make_pill("3 REGIONS · RUINS · SPORE JUNGLE · FROST PEAKS", COL_AMBER))
+	pills.add_child(_make_pill("PURE MELEE • NO MANA", COL_SUCCESS))
 	box.add_child(pills)
 	return box
 
@@ -590,7 +618,7 @@ func _build_world_section() -> VBoxContainer:
 	_world_section.add_child(hdr)
 
 	var list_card := PanelContainer.new()
-	list_card.add_theme_stylebox_override("panel", _make_box(COL_PANEL_INNER, COL_BORDER, 1, 9, 8, 8))
+	list_card.add_theme_stylebox_override("panel", _make_tex_panel("frame_inset", 12.0, 0.0, 10.0, 10.0, Color.WHITE, COL_PANEL_INNER, COL_BORDER))
 	_world_list = ItemList.new()
 	_world_list.name = "WorldList"
 	_world_list.custom_minimum_size = Vector2(0.0, 120.0)
@@ -655,7 +683,7 @@ func _build_world_section() -> VBoxContainer:
 	# Host Co-op sub-panel
 	_host_section = PanelContainer.new()
 	_host_section.name = "HostSettings"
-	_host_section.add_theme_stylebox_override("panel", _make_box(COL_PANEL_INNER, COL_CYAN, 1, 9, 12, 10))
+	_host_section.add_theme_stylebox_override("panel", _make_tex_panel("frame_inset", 12.0, 0.0, 12.0, 10.0, Color(0.92, 0.98, 1.0, 0.95), COL_PANEL_INNER, COL_CYAN))
 	var host_col := VBoxContainer.new()
 	host_col.add_theme_constant_override("separation", 8)
 	_host_section.add_child(host_col)
@@ -754,7 +782,7 @@ func _build_join_section() -> VBoxContainer:
 	_join_section.add_child(hdr)
 
 	var card := PanelContainer.new()
-	card.add_theme_stylebox_override("panel", _make_box(COL_PANEL_INNER, COL_CYAN, 1, 10, 14, 14))
+	card.add_theme_stylebox_override("panel", _make_tex_panel("frame_inset", 12.0, 0.0, 14.0, 14.0, Color(0.92, 0.98, 1.0, 0.96), COL_PANEL_INNER, COL_CYAN))
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 12)
 	card.add_child(col)
@@ -807,7 +835,7 @@ func _build_join_section() -> VBoxContainer:
 	pw_row.add_child(_edit_join_pass)
 
 	var tip_box := PanelContainer.new()
-	tip_box.add_theme_stylebox_override("panel", _make_box(Color(0.05, 0.11, 0.16, 0.86), Color(0.22, 0.44, 0.56, 0.6), 1, 8, 12, 9))
+	tip_box.add_theme_stylebox_override("panel", _make_tex_panel("slot_bed", 12.0, 0.0, 12.0, 9.0, Color(0.90, 0.96, 1.0, 0.90), Color(0.05, 0.11, 0.16, 0.86), Color(0.22, 0.44, 0.56, 0.6)))
 	var tip := Label.new()
 	tip.text = "Tip: Characters are portable (Valheim-style)! Bring your favorite hero, gear, and Slime-Style dye straight into any friend's hosted world via LAN, Tailscale, or forwarded UDP port 2456."
 	tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -832,7 +860,7 @@ func _build_character_section() -> VBoxContainer:
 	col.add_child(hdr)
 
 	var list_card := PanelContainer.new()
-	list_card.add_theme_stylebox_override("panel", _make_box(COL_PANEL_INNER, COL_BORDER, 1, 9, 8, 8))
+	list_card.add_theme_stylebox_override("panel", _make_tex_panel("frame_inset", 12.0, 0.0, 10.0, 10.0, Color.WHITE, COL_PANEL_INNER, COL_BORDER))
 	_char_list = ItemList.new()
 	_char_list.name = "CharacterList"
 	_char_list.custom_minimum_size = Vector2(0.0, 96.0)
@@ -870,16 +898,31 @@ func _build_character_section() -> VBoxContainer:
 	)
 	name_row.add_child(_edit_char_name)
 
-	# Selected Dye Preview Card
+	# Selected Dye Preview Card with medallion crest backing
 	var preview_card := PanelContainer.new()
-	preview_card.add_theme_stylebox_override("panel", _make_box(COL_PANEL_INNER, COL_BORDER, 1, 9, 12, 9))
+	preview_card.add_theme_stylebox_override("panel", _make_tex_panel("slot_bed", 14.0, 0.0, 12.0, 10.0, Color.WHITE, COL_PANEL_INNER, COL_BORDER))
 	var prev_row := HBoxContainer.new()
 	prev_row.add_theme_constant_override("separation", 12)
 	preview_card.add_child(prev_row)
 
+	var crest_holder := Control.new()
+	crest_holder.custom_minimum_size = Vector2(62.0, 62.0)
+	crest_holder.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	prev_row.add_child(crest_holder)
+
+	var med := _make_ornament_tex("medallion", 62.0)
+	if med != null:
+		med.set_anchors_preset(Control.PRESET_FULL_RECT)
+		med.modulate = Color(1.0, 0.96, 0.88, 0.72)
+		crest_holder.add_child(med)
+
 	_crest_preview = _DyeCrestPreview.new()
-	_crest_preview.custom_minimum_size = Vector2(54.0, 54.0)
-	prev_row.add_child(_crest_preview)
+	_crest_preview.set_anchors_preset(Control.PRESET_CENTER)
+	_crest_preview.offset_left = -22.0
+	_crest_preview.offset_right = 22.0
+	_crest_preview.offset_top = -22.0
+	_crest_preview.offset_bottom = 22.0
+	crest_holder.add_child(_crest_preview)
 
 	var prev_info := VBoxContainer.new()
 	prev_info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1307,23 +1350,36 @@ func _make_tab_button(label_text: String, tab_id: String) -> Button:
 func _style_tab(btn: Button, active: bool, accent: Color) -> void:
 	if btn == null:
 		return
-	var fill: Color = Color(accent.r * 0.28, accent.g * 0.28, accent.b * 0.34, 0.94) if active else Color(0.05, 0.08, 0.12, 0.88)
-	var border: Color = accent if active else COL_BORDER
-	btn.add_theme_stylebox_override("normal", _make_box(fill, border, 2 if active else 1, 9, 12, 7))
-	btn.add_theme_stylebox_override("hover", _make_box(fill.lightened(0.12), accent, 2, 9, 12, 7))
-	btn.add_theme_stylebox_override("pressed", _make_box(fill, accent, 2, 9, 12, 7))
-	btn.add_theme_color_override("font_color", accent if active else COL_MUTED)
-	btn.add_theme_color_override("font_hover_color", COL_TEXT)
+	if active:
+		var mod_gold: Color = Color.WHITE if accent == COL_AMBER else Color(0.86, 0.96, 1.0, 1.0)
+		btn.add_theme_stylebox_override("normal", _make_tex_panel("btn_primary", 24.0, 0.0, 14.0, 6.0, mod_gold, accent, accent, 158, 44))
+		btn.add_theme_stylebox_override("hover", _make_tex_panel("btn_primary", 24.0, 0.0, 14.0, 6.0, mod_gold * Color(1.10, 1.06, 0.98, 1.0), accent, accent, 158, 44))
+		btn.add_theme_stylebox_override("pressed", _make_tex_panel("btn_primary", 24.0, 0.0, 14.0, 6.0, Color(0.84, 0.78, 0.68, 1.0), accent, accent, 158, 44))
+		btn.add_theme_color_override("font_color", COL_INK_DARK)
+		btn.add_theme_color_override("font_hover_color", Color(0.08, 0.05, 0.02, 1.0))
+		btn.add_theme_color_override("font_pressed_color", COL_INK_DARK)
+	else:
+		btn.add_theme_stylebox_override("normal", _make_tex_panel("btn_secondary", 16.0, 0.0, 12.0, 6.0, Color.WHITE, Color(0.05, 0.08, 0.12, 0.88), COL_BORDER, 176, 40))
+		btn.add_theme_stylebox_override("hover", _make_tex_panel("btn_hover", 18.0, 0.0, 12.0, 6.0, Color.WHITE, Color(0.14, 0.16, 0.22, 0.94), accent, 64, 40))
+		btn.add_theme_stylebox_override("pressed", _make_tex_panel("btn_down", 18.0, 0.0, 12.0, 6.0, Color.WHITE, Color(0.10, 0.09, 0.12, 0.96), accent, 64, 40))
+		btn.add_theme_color_override("font_color", COL_MUTED)
+		btn.add_theme_color_override("font_hover_color", COL_TEXT)
+		btn.add_theme_color_override("font_pressed_color", COL_GOLD_BRIGHT)
 
 
 func _style_launch_btn(bg: Color, border: Color) -> void:
 	if _btn_launch == null:
 		return
-	_btn_launch.add_theme_stylebox_override("normal", _make_box(bg, border, 2, 10, 22, 10))
-	_btn_launch.add_theme_stylebox_override("hover", _make_box(bg.lightened(0.16), border.lightened(0.20), 2, 10, 22, 10))
-	_btn_launch.add_theme_stylebox_override("pressed", _make_box(bg.darkened(0.12), border, 2, 10, 22, 10))
-	_btn_launch.add_theme_color_override("font_color", border.lightened(0.28))
-	_btn_launch.add_theme_color_override("font_hover_color", COL_TEXT)
+	var is_gold: bool = (border == COL_AMBER)
+	var mod_norm: Color = Color.WHITE if is_gold else Color(0.84, 0.96, 1.04, 1.0)
+	_btn_launch.add_theme_stylebox_override("normal", _make_tex_panel("btn_primary", 24.0, 0.0, 26.0, 10.0, mod_norm, bg, border, 158, 48))
+	_btn_launch.add_theme_stylebox_override("hover", _make_tex_panel("btn_primary", 24.0, 0.0, 26.0, 10.0, mod_norm * Color(1.12, 1.08, 0.98, 1.0), bg.lightened(0.16), border.lightened(0.20), 158, 48))
+	_btn_launch.add_theme_stylebox_override("pressed", _make_tex_panel("btn_primary", 24.0, 0.0, 26.0, 10.0, Color(0.84, 0.78, 0.68, 1.0), bg.darkened(0.12), border, 158, 48))
+	_btn_launch.add_theme_stylebox_override("disabled", _make_tex_panel("btn_primary", 24.0, 0.0, 26.0, 10.0, Color(0.45, 0.45, 0.48, 0.72), Color(0.16, 0.16, 0.18, 0.75), COL_BORDER, 158, 48))
+	_btn_launch.add_theme_color_override("font_color", COL_INK_DARK)
+	_btn_launch.add_theme_color_override("font_hover_color", Color(0.08, 0.05, 0.02, 1.0))
+	_btn_launch.add_theme_color_override("font_pressed_color", COL_INK_DARK)
+	_btn_launch.add_theme_color_override("font_disabled_color", Color(0.24, 0.23, 0.22, 0.85))
 
 
 func _make_dye_button(pal: Dictionary, idx: int) -> Button:
@@ -1401,12 +1457,14 @@ func _style_spin_box(sb: SpinBox) -> void:
 func _make_small_button(label_text: String, bg: Color, border: Color, font_col: Color) -> Button:
 	var btn := Button.new()
 	btn.text = label_text
-	btn.custom_minimum_size = Vector2(74.0, 34.0)
+	btn.custom_minimum_size = Vector2(78.0, 34.0)
 	btn.add_theme_font_size_override("font_size", 12)
-	btn.add_theme_color_override("font_color", font_col)
-	btn.add_theme_color_override("font_hover_color", COL_TEXT)
-	btn.add_theme_stylebox_override("normal", _make_box(bg, border, 1, 7, 10, 5))
-	btn.add_theme_stylebox_override("hover", _make_box(bg.lightened(0.14), border.lightened(0.22), 1, 7, 10, 5))
+	btn.add_theme_color_override("font_color", COL_TEXT if font_col == COL_MUTED else font_col)
+	btn.add_theme_color_override("font_hover_color", COL_GOLD_BRIGHT)
+	btn.add_theme_color_override("font_pressed_color", COL_AMBER)
+	btn.add_theme_stylebox_override("normal", _make_tex_panel("btn_secondary", 16.0, 0.0, 10.0, 5.0, Color.WHITE, bg, border, 176, 40))
+	btn.add_theme_stylebox_override("hover", _make_tex_panel("btn_hover", 18.0, 0.0, 10.0, 5.0, Color.WHITE, bg.lightened(0.14), border.lightened(0.22), 64, 40))
+	btn.add_theme_stylebox_override("pressed", _make_tex_panel("btn_down", 18.0, 0.0, 10.0, 5.0, Color.WHITE, bg.darkened(0.12), border, 64, 40))
 	return btn
 
 
@@ -1414,7 +1472,7 @@ func _make_pill(text: String, accent: Color) -> PanelContainer:
 	var pill := PanelContainer.new()
 	pill.add_theme_stylebox_override(
 		"panel",
-		_make_box(Color(accent.r * 0.14, accent.g * 0.14, accent.b * 0.16, 0.82), Color(accent.r, accent.g, accent.b, 0.55), 1, 12, 10, 3)
+		_make_tex_panel("frame_inset", 8.0, 0.0, 10.0, 3.0, Color(0.95, 0.96, 1.0, 0.90), Color(accent.r * 0.14, accent.g * 0.14, accent.b * 0.16, 0.82), Color(accent.r, accent.g, accent.b, 0.55))
 	)
 	var lbl := Label.new()
 	lbl.text = text
@@ -1430,6 +1488,110 @@ func _make_line_accent(width_px: float, col: Color) -> ColorRect:
 	line.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	line.color = Color(col.r, col.g, col.b, 0.72)
 	return line
+
+
+func _make_divider() -> Control:
+	var tex: Texture2D = _get_ui_texture("divider")
+	if tex != null:
+		var tr := TextureRect.new()
+		tr.texture = tex
+		tr.custom_minimum_size = Vector2(0.0, 14.0)
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		return tr
+	var line := ColorRect.new()
+	line.custom_minimum_size = Vector2(0.0, 1.0)
+	line.color = COL_BORDER
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return line
+
+
+func _make_ornament_tex(tex_name: String, px: float) -> TextureRect:
+	var tex: Texture2D = _get_ui_texture(tex_name)
+	if tex == null:
+		return null
+	var tr := TextureRect.new()
+	tr.texture = tex
+	tr.custom_minimum_size = Vector2(px, px)
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return tr
+
+
+func _get_item_icons_script() -> Variant:
+	if _item_icons_checked:
+		return _item_icons_script
+	_item_icons_checked = true
+	if ResourceLoader.exists(ITEM_ICONS_PATH):
+		var res: Resource = ResourceLoader.load(ITEM_ICONS_PATH)
+		if res is GDScript:
+			_item_icons_script = res
+	return _item_icons_script
+
+
+func _get_ui_texture(tex_name: String, target_w: int = 0, target_h: int = 0) -> Texture2D:
+	var cache_key: String = "%s_%dx%d" % [tex_name, target_w, target_h]
+	if _ui_tex_cache.has(cache_key):
+		return _ui_tex_cache[cache_key] as Texture2D
+	var raw_tex: Texture2D = null
+	var icons: Variant = _get_item_icons_script()
+	if icons != null and icons is GDScript:
+		var res: Variant = (icons as GDScript).call("get_ui_texture", tex_name)
+		if res is Texture2D:
+			raw_tex = res as Texture2D
+	if raw_tex == null:
+		var p: String = UI_TEX_DIR + tex_name + ".png"
+		if ResourceLoader.exists(p):
+			raw_tex = ResourceLoader.load(p) as Texture2D
+	if raw_tex != null and target_w > 0 and target_h > 0:
+		var img: Image = raw_tex.get_image()
+		if img != null and not img.is_empty():
+			var copy_img: Image = img.duplicate() as Image
+			copy_img.resize(target_w, target_h, Image.INTERPOLATE_LANCZOS)
+			var scaled: ImageTexture = ImageTexture.create_from_image(copy_img)
+			if scaled != null:
+				_ui_tex_cache[cache_key] = scaled
+				return scaled
+	if raw_tex != null:
+		_ui_tex_cache[cache_key] = raw_tex
+	return raw_tex
+
+
+func _make_tex_panel(
+	tex_name: String,
+	tex_margin: float,
+	expand_margin: float,
+	pad_x: float,
+	pad_y: float,
+	mod_col: Color,
+	fallback_bg: Color,
+	fallback_border: Color,
+	scale_w: int = 0,
+	scale_h: int = 0
+) -> StyleBox:
+	var tex: Texture2D = _get_ui_texture(tex_name, scale_w, scale_h)
+	if tex != null:
+		var st := StyleBoxTexture.new()
+		st.texture = tex
+		var tm_x: float = minf(tex_margin, float(tex.get_width()) * 0.45)
+		var tm_y: float = minf(tex_margin, float(tex.get_height()) * 0.45)
+		st.texture_margin_left = tm_x
+		st.texture_margin_right = tm_x
+		st.texture_margin_top = tm_y
+		st.texture_margin_bottom = tm_y
+		st.expand_margin_left = expand_margin
+		st.expand_margin_right = expand_margin
+		st.expand_margin_top = expand_margin
+		st.expand_margin_bottom = expand_margin
+		st.content_margin_left = pad_x
+		st.content_margin_right = pad_x
+		st.content_margin_top = pad_y
+		st.content_margin_bottom = pad_y
+		st.modulate_color = mod_col
+		return st
+	return _make_box(fallback_bg, fallback_border, 1, 8, int(pad_x), int(pad_y))
 
 
 func _set_status(msg: String, is_error: bool) -> void:

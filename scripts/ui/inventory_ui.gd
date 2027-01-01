@@ -37,20 +37,24 @@ const EQUIP_LABELS: Dictionary = {
 	"lantern": "Lantern",
 }
 const ITEM_DB_PATH: String = "res://scripts/data/item_db.gd"
+const ITEM_ICONS_PATH: String = "res://scripts/ui/item_icons.gd"
+const UI_TEX_DIR: String = "res://assets/textures/ui/"
 
-# Dark slate / gold / cyan palette
-const COL_BACKDROP: Color = Color(0.02, 0.03, 0.05, 0.56)
+# Dark slate / brushed gold / cyan Abyss Venture palette
+const COL_BACKDROP: Color = Color(0.02, 0.03, 0.05, 0.62)
 const COL_PANEL_BG: Color = Color(0.06, 0.08, 0.11, 0.96)
 const COL_PANEL_INNER: Color = Color(0.09, 0.12, 0.16, 0.96)
 const COL_SLOT_BG: Color = Color(0.07, 0.09, 0.13, 0.95)
 const COL_SLOT_HOTBAR: Color = Color(0.10, 0.13, 0.18, 0.98)
 const COL_SLOT_HOVER: Color = Color(0.15, 0.20, 0.27, 0.98)
 const COL_SLOT_SELECTED: Color = Color(0.12, 0.26, 0.31, 0.99)
-const COL_BORDER_GOLD: Color = Color(0.84, 0.68, 0.34, 0.88)
-const COL_BORDER_DIM: Color = Color(0.28, 0.34, 0.42, 0.85)
+const COL_BORDER_GOLD: Color = Color(0.88, 0.72, 0.36, 0.92)
+const COL_GOLD_BRIGHT: Color = Color(0.99, 0.86, 0.48, 1.0)
+const COL_BORDER_DIM: Color = Color(0.32, 0.38, 0.46, 0.85)
 const COL_ACCENT_CYAN: Color = Color(0.32, 0.84, 0.90, 0.96)
-const COL_TEXT_PRIMARY: Color = Color(0.93, 0.94, 0.96, 1.0)
-const COL_TEXT_MUTED: Color = Color(0.62, 0.68, 0.76, 1.0)
+const COL_TEXT_PRIMARY: Color = Color(0.95, 0.94, 0.89, 1.0)
+const COL_TEXT_MUTED: Color = Color(0.66, 0.72, 0.80, 1.0)
+const COL_INK_DARK: Color = Color(0.12, 0.08, 0.03, 1.0)
 const COL_GREEN: Color = Color(0.36, 0.85, 0.56, 1.0)
 const COL_AMBER: Color = Color(0.95, 0.72, 0.28, 1.0)
 const COL_RED: Color = Color(0.92, 0.38, 0.38, 1.0)
@@ -66,6 +70,9 @@ var _split_mode: bool = false
 
 var _item_db: Variant = null
 var _owns_item_db: bool = false
+var _item_icons_script: Variant = null
+var _item_icons_checked: bool = false
+var _ui_tex_cache: Dictionary = {}
 
 # UI refs
 var _root_panel: PanelContainer = null
@@ -81,7 +88,10 @@ var _chest_deposit_btn: Button = null
 var _chest_stack_btn: Button = null
 var _weight_bar: ProgressBar = null
 var _weight_label: Label = null
+var _damage_label: Label = null
 var _armor_label: Label = null
+var _resist_label: Label = null
+var _stat_weight_label: Label = null
 var _repair_btn: Button = null
 var _split_toggle_btn: Button = null
 var _split_box: HBoxContainer = null
@@ -93,11 +103,14 @@ var _pending_split_from: int = -1
 var _pending_split_to: int = -1
 
 # Cached StyleBoxes
-var _sb_slot_normal: StyleBoxFlat = null
-var _sb_slot_hotbar: StyleBoxFlat = null
-var _sb_slot_active_hotbar: StyleBoxFlat = null
-var _sb_slot_selected: StyleBoxFlat = null
-var _sb_slot_hover: StyleBoxFlat = null
+var _sb_slot_normal: StyleBox = null
+var _sb_slot_hotbar: StyleBox = null
+var _sb_slot_active_hotbar: StyleBox = null
+var _sb_slot_selected: StyleBox = null
+var _sb_slot_hover: StyleBox = null
+var _sb_slot_rim: StyleBox = null
+var _sb_slot_on: StyleBox = null
+var _sb_card_frame: StyleBox = null
 
 
 func _ready() -> void:
@@ -147,8 +160,8 @@ func ensure_built() -> void:
 	# --- Main Inventory Panel ---
 	_root_panel = PanelContainer.new()
 	_root_panel.name = "InventoryPanel"
-	_root_panel.add_theme_stylebox_override("panel", _make_panel_style(COL_PANEL_BG, COL_BORDER_GOLD, 2, 10, 14))
-	_root_panel.custom_minimum_size = Vector2(780, 500)
+	_root_panel.add_theme_stylebox_override("panel", _make_tex_panel("frame_panel", 56.0, 34.0, 22.0, 20.0, Color.WHITE, COL_PANEL_BG, COL_BORDER_GOLD))
+	_root_panel.custom_minimum_size = Vector2(830, 560)
 	outer_hbox.add_child(_root_panel)
 
 	var main_vbox := VBoxContainer.new()
@@ -162,8 +175,8 @@ func ensure_built() -> void:
 
 	var title := Label.new()
 	title.text = "INVENTORY"
-	title.add_theme_font_size_override("font_size", 20)
-	title.add_theme_color_override("font_color", COL_BORDER_GOLD)
+	title.add_theme_font_size_override("font_size", 21)
+	title.add_theme_color_override("font_color", COL_GOLD_BRIGHT)
 	header.add_child(title)
 
 	var hint := Label.new()
@@ -178,39 +191,42 @@ func ensure_built() -> void:
 	_split_toggle_btn.name = "SplitToggleBtn"
 	_split_toggle_btn.text = "Split Mode"
 	_split_toggle_btn.toggle_mode = true
+	_split_toggle_btn.custom_minimum_size = Vector2(104, 32)
 	_split_toggle_btn.tooltip_text = "When active, left-clicking a target slot splits the selected stack in half."
-	_style_action_button(_split_toggle_btn, COL_ACCENT_CYAN)
+	_style_secondary_button(_split_toggle_btn)
 	_split_toggle_btn.toggled.connect(_on_split_mode_toggled)
 	header.add_child(_split_toggle_btn)
 
 	var close_btn := Button.new()
 	close_btn.name = "CloseBtn"
 	close_btn.text = "✕"
-	close_btn.custom_minimum_size = Vector2(32, 28)
-	_style_action_button(close_btn, COL_BORDER_DIM)
+	close_btn.custom_minimum_size = Vector2(36, 32)
+	_style_secondary_button(close_btn)
 	close_btn.pressed.connect(_on_close_pressed)
 	header.add_child(close_btn)
+
+	main_vbox.add_child(_make_divider())
 
 	# Content HBox: Equipment column | Backpack grid
 	var body := HBoxContainer.new()
 	body.add_theme_constant_override("separation", 14)
 	main_vbox.add_child(body)
 
-	# Left: Equipment + Stats
+	# Left: Equipment + Stats Summary
 	var equip_panel := PanelContainer.new()
 	equip_panel.name = "EquipmentPanel"
-	equip_panel.add_theme_stylebox_override("panel", _make_panel_style(COL_PANEL_INNER, COL_BORDER_DIM, 1, 8, 10))
-	equip_panel.custom_minimum_size = Vector2(204, 340)
+	equip_panel.add_theme_stylebox_override("panel", _make_tex_panel("frame_inset", 12.0, 0.0, 10.0, 10.0, Color.WHITE, COL_PANEL_INNER, COL_BORDER_DIM))
+	equip_panel.custom_minimum_size = Vector2(236, 400)
 	body.add_child(equip_panel)
 
 	var equip_vbox := VBoxContainer.new()
-	equip_vbox.add_theme_constant_override("separation", 6)
+	equip_vbox.add_theme_constant_override("separation", 5)
 	equip_panel.add_child(equip_vbox)
 
 	var eq_header := Label.new()
 	eq_header.text = "EQUIPMENT (7)"
-	eq_header.add_theme_font_size_override("font_size", 13)
-	eq_header.add_theme_color_override("font_color", COL_BORDER_GOLD)
+	eq_header.add_theme_font_size_override("font_size", 12)
+	eq_header.add_theme_color_override("font_color", COL_GOLD_BRIGHT)
 	equip_vbox.add_child(eq_header)
 
 	_equip_buttons.clear()
@@ -219,39 +235,72 @@ func ensure_built() -> void:
 		equip_vbox.add_child(btn)
 		_equip_buttons[eq_key] = btn
 
-	var sep := HSeparator.new()
-	equip_vbox.add_child(sep)
+	var stat_card := PanelContainer.new()
+	stat_card.name = "StatsSummaryCard"
+	stat_card.add_theme_stylebox_override("panel", _make_tex_panel("slot_bed", 12.0, 0.0, 9.0, 7.0, Color.WHITE, COL_SLOT_BG, COL_BORDER_DIM))
+	equip_vbox.add_child(stat_card)
+
+	var stat_vbox := VBoxContainer.new()
+	stat_vbox.add_theme_constant_override("separation", 3)
+	stat_card.add_child(stat_vbox)
+
+	var stat_hdr := Label.new()
+	stat_hdr.text = "COMBAT & SURVIVAL STATS"
+	stat_hdr.add_theme_font_size_override("font_size", 9)
+	stat_hdr.add_theme_color_override("font_color", COL_BORDER_GOLD)
+	stat_vbox.add_child(stat_hdr)
+
+	_damage_label = Label.new()
+	_damage_label.name = "MeleeDamageLabel"
+	_damage_label.text = "Melee Damage: 0"
+	_damage_label.add_theme_font_size_override("font_size", 12)
+	_damage_label.add_theme_color_override("font_color", COL_GOLD_BRIGHT)
+	stat_vbox.add_child(_damage_label)
 
 	_armor_label = Label.new()
 	_armor_label.name = "ArmorLabel"
 	_armor_label.text = "Armor: 0"
-	_armor_label.add_theme_font_size_override("font_size", 14)
+	_armor_label.add_theme_font_size_override("font_size", 12)
 	_armor_label.add_theme_color_override("font_color", COL_ACCENT_CYAN)
-	equip_vbox.add_child(_armor_label)
+	stat_vbox.add_child(_armor_label)
+
+	_resist_label = Label.new()
+	_resist_label.name = "ResistLabel"
+	_resist_label.text = "Cold 0%  ·  Spore 0%"
+	_resist_label.add_theme_font_size_override("font_size", 11)
+	_resist_label.add_theme_color_override("font_color", COL_GREEN)
+	stat_vbox.add_child(_resist_label)
+
+	_stat_weight_label = Label.new()
+	_stat_weight_label.name = "StatWeightLabel"
+	_stat_weight_label.text = "Weight: 0.0 / 300.0"
+	_stat_weight_label.add_theme_font_size_override("font_size", 11)
+	_stat_weight_label.add_theme_color_override("font_color", COL_TEXT_MUTED)
+	stat_vbox.add_child(_stat_weight_label)
 
 	_repair_btn = Button.new()
 	_repair_btn.name = "RepairAllBtn"
 	_repair_btn.text = "Repair All"
-	_repair_btn.custom_minimum_size = Vector2(0, 32)
-	_style_action_button(_repair_btn, COL_AMBER)
+	_repair_btn.custom_minimum_size = Vector2(0, 38)
+	_style_primary_button(_repair_btn)
 	_repair_btn.pressed.connect(_on_repair_all_pressed)
 	equip_vbox.add_child(_repair_btn)
 
 	# Right: Backpack Grid (row 0 = hotbar 1..8)
 	var bag_panel := PanelContainer.new()
 	bag_panel.name = "BackpackPanel"
-	bag_panel.add_theme_stylebox_override("panel", _make_panel_style(COL_PANEL_INNER, COL_BORDER_DIM, 1, 8, 10))
+	bag_panel.add_theme_stylebox_override("panel", _make_tex_panel("frame_inset", 12.0, 0.0, 12.0, 10.0, Color.WHITE, COL_PANEL_INNER, COL_BORDER_DIM))
 	bag_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.add_child(bag_panel)
 
 	var bag_vbox := VBoxContainer.new()
-	bag_vbox.add_theme_constant_override("separation", 6)
+	bag_vbox.add_theme_constant_override("separation", 8)
 	bag_panel.add_child(bag_vbox)
 
 	var hotbar_hdr := Label.new()
 	hotbar_hdr.text = "HOTBAR (1–8) & BACKPACK (32 SLOTS)"
-	hotbar_hdr.add_theme_font_size_override("font_size", 13)
-	hotbar_hdr.add_theme_color_override("font_color", COL_BORDER_GOLD)
+	hotbar_hdr.add_theme_font_size_override("font_size", 12)
+	hotbar_hdr.add_theme_color_override("font_color", COL_GOLD_BRIGHT)
 	bag_vbox.add_child(hotbar_hdr)
 
 	var grid := GridContainer.new()
@@ -285,18 +334,18 @@ func ensure_built() -> void:
 	_split_spin.max_value = 50
 	_split_spin.step = 1
 	_split_spin.value = 1
-	_split_spin.custom_minimum_size = Vector2(78, 26)
+	_split_spin.custom_minimum_size = Vector2(78, 28)
 	_split_box.add_child(_split_spin)
 
 	var split_confirm := Button.new()
 	split_confirm.text = "Confirm Split"
-	_style_action_button(split_confirm, COL_ACCENT_CYAN)
+	_style_primary_button(split_confirm)
 	split_confirm.pressed.connect(_on_split_confirm_pressed)
 	_split_box.add_child(split_confirm)
 
 	var split_cancel := Button.new()
 	split_cancel.text = "Cancel"
-	_style_action_button(split_cancel, COL_BORDER_DIM)
+	_style_secondary_button(split_cancel)
 	split_cancel.pressed.connect(_cancel_pending_split)
 	_split_box.add_child(split_cancel)
 
@@ -310,9 +359,9 @@ func ensure_built() -> void:
 	footer_vbox.add_child(weight_row)
 
 	var w_title := Label.new()
-	w_title.text = "WEIGHT"
-	w_title.add_theme_font_size_override("font_size", 12)
-	w_title.add_theme_color_override("font_color", COL_TEXT_MUTED)
+	w_title.text = "CARRY WEIGHT"
+	w_title.add_theme_font_size_override("font_size", 11)
+	w_title.add_theme_color_override("font_color", COL_BORDER_GOLD)
 	weight_row.add_child(w_title)
 
 	_weight_bar = ProgressBar.new()
@@ -352,8 +401,8 @@ func ensure_built() -> void:
 	_chest_panel = PanelContainer.new()
 	_chest_panel.name = "ChestPanel"
 	_chest_panel.visible = false
-	_chest_panel.add_theme_stylebox_override("panel", _make_panel_style(COL_PANEL_BG, COL_ACCENT_CYAN, 2, 10, 14))
-	_chest_panel.custom_minimum_size = Vector2(360, 420)
+	_chest_panel.add_theme_stylebox_override("panel", _make_tex_panel("frame_panel", 56.0, 34.0, 20.0, 20.0, Color.WHITE, COL_PANEL_BG, COL_ACCENT_CYAN))
+	_chest_panel.custom_minimum_size = Vector2(360, 440)
 	outer_hbox.add_child(_chest_panel)
 
 	var chest_vbox := VBoxContainer.new()
@@ -368,15 +417,17 @@ func ensure_built() -> void:
 	_chest_title_label.text = "STORAGE CHEST"
 	_chest_title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_chest_title_label.add_theme_font_size_override("font_size", 17)
-	_chest_title_label.add_theme_color_override("font_color", COL_ACCENT_CYAN)
+	_chest_title_label.add_theme_color_override("font_color", COL_GOLD_BRIGHT)
 	c_header.add_child(_chest_title_label)
 
 	var c_close_btn := Button.new()
 	c_close_btn.text = "✕"
-	c_close_btn.custom_minimum_size = Vector2(28, 26)
-	_style_action_button(c_close_btn, COL_BORDER_DIM)
+	c_close_btn.custom_minimum_size = Vector2(32, 30)
+	_style_secondary_button(c_close_btn)
 	c_close_btn.pressed.connect(_on_chest_close_pressed)
 	c_header.add_child(c_close_btn)
+
+	chest_vbox.add_child(_make_divider())
 
 	_chest_info_label = Label.new()
 	_chest_info_label.text = "0 / 16 slots used · Click slot to withdraw"
@@ -392,7 +443,7 @@ func ensure_built() -> void:
 	chest_vbox.add_child(_chest_lock_label)
 
 	var c_inner := PanelContainer.new()
-	c_inner.add_theme_stylebox_override("panel", _make_panel_style(COL_PANEL_INNER, COL_BORDER_DIM, 1, 8, 10))
+	c_inner.add_theme_stylebox_override("panel", _make_tex_panel("frame_inset", 12.0, 0.0, 10.0, 10.0, Color.WHITE, COL_PANEL_INNER, COL_BORDER_DIM))
 	chest_vbox.add_child(c_inner)
 
 	_chest_grid = GridContainer.new()
@@ -409,14 +460,16 @@ func ensure_built() -> void:
 	_chest_deposit_btn = Button.new()
 	_chest_deposit_btn.text = "Deposit Selected"
 	_chest_deposit_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_style_action_button(_chest_deposit_btn, COL_BORDER_GOLD)
+	_chest_deposit_btn.custom_minimum_size = Vector2(0, 34)
+	_style_primary_button(_chest_deposit_btn)
 	_chest_deposit_btn.pressed.connect(_on_deposit_selected_pressed)
 	c_actions.add_child(_chest_deposit_btn)
 
 	_chest_stack_btn = Button.new()
 	_chest_stack_btn.text = "Quick Stack"
 	_chest_stack_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_style_action_button(_chest_stack_btn, COL_ACCENT_CYAN)
+	_chest_stack_btn.custom_minimum_size = Vector2(0, 34)
+	_style_secondary_button(_chest_stack_btn)
 	_chest_stack_btn.pressed.connect(_on_quick_stack_pressed)
 	c_actions.add_child(_chest_stack_btn)
 
@@ -746,6 +799,9 @@ func _refresh_backpack() -> void:
 
 func _refresh_repair_and_stats() -> void:
 	var armor: float = 0.0
+	var melee_dmg: float = 0.0
+	var cold_res: float = 0.0
+	var spore_res: float = 0.0
 	var cur_w: float = 0.0
 	var max_w: float = 300.0
 	if _inv != null:
@@ -757,7 +813,40 @@ func _refresh_repair_and_stats() -> void:
 		if mw is float or mw is int:
 			max_w = maxf(1.0, float(mw))
 
+		if _inv.has_method("get_equip_stats"):
+			var w_stats_v: Variant = _inv.call("get_equip_stats", "weapon")
+			if w_stats_v is Dictionary and not (w_stats_v as Dictionary).is_empty():
+				melee_dmg = float((w_stats_v as Dictionary).get("damage", 0.0))
+			for rkey: String in ["head", "chest", "legs", "shield", "lantern"]:
+				var s_v: Variant = _inv.call("get_equip_stats", rkey)
+				if s_v is Dictionary and not (s_v as Dictionary).is_empty():
+					var sd: Dictionary = s_v as Dictionary
+					cold_res += float(sd.get("cold_resist", 0.0))
+					spore_res += float(sd.get("spore_resist", 0.0))
+
+		if melee_dmg <= 0.0 and _inv.has_method("get_hotbar_slot"):
+			var hb_idx_v: Variant = _inv.get("active_hotbar_idx")
+			var hb_idx: int = int(hb_idx_v) if hb_idx_v is int else 0
+			var h_slot_v: Variant = _inv.call("get_hotbar_slot", hb_idx)
+			if h_slot_v is Dictionary and not (h_slot_v as Dictionary).is_empty():
+				var hs: Dictionary = h_slot_v as Dictionary
+				var hid: String = str(hs.get("item_id", ""))
+				var hq: int = int(hs.get("quality", 1))
+				var db: Variant = _get_item_db()
+				if not hid.is_empty() and db != null and db.has_method("get_item_stats"):
+					var h_stats_v: Variant = db.call("get_item_stats", hid, hq)
+					if h_stats_v is Dictionary:
+						melee_dmg = float((h_stats_v as Dictionary).get("damage", 0.0))
+
+	cold_res = clampf(cold_res, 0.0, 0.95)
+	spore_res = clampf(spore_res, 0.0, 0.95)
+
+	if _damage_label != null:
+		_damage_label.text = "Melee Damage: %d" % int(roundf(melee_dmg)) if melee_dmg > 0.0 else "Melee Damage: 0 (Unarmed)"
 	_armor_label.text = "Armor: %d" % int(roundf(armor))
+	if _resist_label != null:
+		_resist_label.text = "Cold %d%%  ·  Spore %d%%" % [int(roundf(cold_res * 100.0)), int(roundf(spore_res * 100.0))]
+
 	_weight_bar.max_value = max_w
 	_weight_bar.value = clampf(cur_w, 0.0, max_w)
 	var ratio: float = cur_w / max_w
@@ -771,6 +860,9 @@ func _refresh_repair_and_stats() -> void:
 	_weight_bar.add_theme_stylebox_override("fill", _make_fill_style(fill_col, 4))
 	_weight_label.text = w_text
 	_weight_label.add_theme_color_override("font_color", fill_col if ratio >= 0.75 else COL_TEXT_PRIMARY)
+	if _stat_weight_label != null:
+		_stat_weight_label.text = "Weight: %.1f / %.1f" % [cur_w, max_w]
+		_stat_weight_label.add_theme_color_override("font_color", fill_col if ratio >= 0.75 else COL_TEXT_MUTED)
 
 	_repair_btn.disabled = not _can_repair or _inv == null
 	_repair_btn.tooltip_text = (
@@ -802,8 +894,19 @@ func _refresh_food_strip() -> void:
 		if not (entry_v is Dictionary):
 			continue
 		var entry: Dictionary = entry_v
+		var item_id: String = str(entry.get("item_id", "")).strip_edges()
 		var pill := PanelContainer.new()
-		pill.add_theme_stylebox_override("panel", _make_panel_style(Color(0.08, 0.12, 0.16, 0.96), COL_GREEN if not bool(entry.get("flashing", false)) else COL_AMBER, 1, 5, 4))
+		pill.add_theme_stylebox_override("panel", _make_tex_panel("slot_bed", 12.0, 0.0, 6.0, 3.0, Color.WHITE, Color(0.08, 0.12, 0.16, 0.96), COL_GREEN if not bool(entry.get("flashing", false)) else COL_AMBER))
+		var ph := HBoxContainer.new()
+		ph.add_theme_constant_override("separation", 5)
+		pill.add_child(ph)
+
+		var f_icon := _make_icon_rect(18.0)
+		var f_tex: Texture2D = _get_item_icon(item_id)
+		if f_tex != null:
+			f_icon.texture = f_tex
+			ph.add_child(f_icon)
+
 		var pl := Label.new()
 		var rem_s: int = int(ceilf(float(entry.get("remaining_s", 0.0))))
 		var mins: int = rem_s / 60
@@ -816,8 +919,8 @@ func _refresh_food_strip() -> void:
 			secs,
 		]
 		pl.add_theme_font_size_override("font_size", 11)
-		pl.add_theme_color_override("font_color", COL_TEXT_PRIMARY)
-		pill.add_child(pl)
+		pl.add_theme_color_override("font_color", COL_AMBER if bool(entry.get("flashing", false)) else COL_TEXT_PRIMARY)
+		ph.add_child(pl)
 		_food_strip.add_child(pill)
 
 
@@ -871,7 +974,7 @@ func _refresh_chest() -> void:
 func _create_equip_slot_button(eq_key: String) -> Button:
 	var btn := Button.new()
 	btn.name = "Equip_%s" % eq_key
-	btn.custom_minimum_size = Vector2(180, 36)
+	btn.custom_minimum_size = Vector2(214, 38)
 	btn.focus_mode = Control.FOCUS_NONE
 	btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	btn.add_theme_stylebox_override("normal", _sb_slot_normal)
@@ -881,21 +984,33 @@ func _create_equip_slot_button(eq_key: String) -> Button:
 	var hbox := HBoxContainer.new()
 	hbox.name = "Row"
 	hbox.set_anchors_preset(Control.PRESET_FULL_RECT)
-	hbox.offset_left = 6
-	hbox.offset_right = -6
-	hbox.offset_top = 2
-	hbox.offset_bottom = -2
-	hbox.add_theme_constant_override("separation", 6)
+	hbox.offset_left = 7
+	hbox.offset_right = -7
+	hbox.offset_top = 3
+	hbox.offset_bottom = -3
+	hbox.add_theme_constant_override("separation", 8)
 	hbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	btn.add_child(hbox)
 
+	var icon_box := Control.new()
+	icon_box.name = "IconBox"
+	icon_box.custom_minimum_size = Vector2(28, 28)
+	icon_box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	icon_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hbox.add_child(icon_box)
+
 	var swatch := ColorRect.new()
 	swatch.name = "Swatch"
-	swatch.custom_minimum_size = Vector2(18, 18)
-	swatch.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	swatch.color = Color(0.16, 0.20, 0.26, 0.8)
+	swatch.set_anchors_preset(Control.PRESET_FULL_RECT)
+	swatch.color = Color(0.14, 0.17, 0.22, 0.55)
 	swatch.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hbox.add_child(swatch)
+	icon_box.add_child(swatch)
+
+	var icon_rect := _make_icon_rect(28.0)
+	icon_rect.name = "Icon"
+	icon_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	icon_rect.visible = false
+	icon_box.add_child(icon_rect)
 
 	var lbl := Label.new()
 	lbl.name = "Title"
@@ -911,8 +1026,8 @@ func _create_equip_slot_button(eq_key: String) -> Button:
 	var dur := ColorRect.new()
 	dur.name = "DurBar"
 	dur.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	dur.offset_left = 4
-	dur.offset_right = -4
+	dur.offset_left = 5
+	dur.offset_right = -5
 	dur.offset_top = -3
 	dur.offset_bottom = -1
 	dur.color = COL_GREEN
@@ -927,20 +1042,37 @@ func _create_equip_slot_button(eq_key: String) -> Button:
 func _create_item_slot_button(idx: int, is_hotbar: bool, is_chest: bool) -> Button:
 	var btn := Button.new()
 	btn.name = "%s_%d" % ["ChestSlot" if is_chest else "Slot", idx]
-	btn.custom_minimum_size = Vector2(62, 62)
+	btn.custom_minimum_size = Vector2(64, 64)
 	btn.focus_mode = Control.FOCUS_NONE
 	btn.add_theme_stylebox_override("normal", _sb_slot_hotbar if is_hotbar else _sb_slot_normal)
 	btn.add_theme_stylebox_override("hover", _sb_slot_hover)
 	btn.add_theme_stylebox_override("pressed", _sb_slot_selected)
 
+	var rim := Panel.new()
+	rim.name = "RimOverlay"
+	rim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	rim.add_theme_stylebox_override("panel", _sb_slot_rim)
+	rim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rim.modulate = Color(0.95, 0.85, 0.52, 0.60) if is_hotbar else Color(0.82, 0.86, 0.92, 0.28)
+	btn.add_child(rim)
+
+	var sel_ring := Panel.new()
+	sel_ring.name = "SelOverlay"
+	sel_ring.set_anchors_preset(Control.PRESET_FULL_RECT)
+	sel_ring.add_theme_stylebox_override("panel", _sb_slot_on)
+	sel_ring.visible = false
+	sel_ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	btn.add_child(sel_ring)
+
 	var swatch := ColorRect.new()
 	swatch.name = "Swatch"
 	swatch.set_anchors_preset(Control.PRESET_CENTER)
 	swatch.offset_left = -16
-	swatch.offset_top = -18
+	swatch.offset_top = -19
 	swatch.offset_right = 16
-	swatch.offset_bottom = 10
+	swatch.offset_bottom = 11
 	swatch.color = Color(0, 0, 0, 0)
+	swatch.visible = false
 	swatch.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	btn.add_child(swatch)
 
@@ -948,15 +1080,26 @@ func _create_item_slot_button(idx: int, is_hotbar: bool, is_chest: bool) -> Butt
 	glyph.name = "Glyph"
 	glyph.set_anchors_preset(Control.PRESET_CENTER)
 	glyph.offset_left = -18
-	glyph.offset_top = -18
+	glyph.offset_top = -19
 	glyph.offset_right = 18
-	glyph.offset_bottom = 10
+	glyph.offset_bottom = 11
 	glyph.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	glyph.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	glyph.add_theme_font_size_override("font_size", 11)
 	glyph.add_theme_color_override("font_color", Color(0.05, 0.06, 0.09, 0.95))
+	glyph.visible = false
 	glyph.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	btn.add_child(glyph)
+
+	var icon_rect := _make_icon_rect(40.0)
+	icon_rect.name = "Icon"
+	icon_rect.set_anchors_preset(Control.PRESET_CENTER)
+	icon_rect.offset_left = -20
+	icon_rect.offset_top = -22
+	icon_rect.offset_right = 20
+	icon_rect.offset_bottom = 16
+	icon_rect.visible = false
+	btn.add_child(icon_rect)
 
 	if is_hotbar:
 		var key_lbl := Label.new()
@@ -964,7 +1107,9 @@ func _create_item_slot_button(idx: int, is_hotbar: bool, is_chest: bool) -> Butt
 		key_lbl.text = str(idx + 1)
 		key_lbl.position = Vector2(4, 1)
 		key_lbl.add_theme_font_size_override("font_size", 10)
-		key_lbl.add_theme_color_override("font_color", COL_BORDER_GOLD)
+		key_lbl.add_theme_color_override("font_color", COL_GOLD_BRIGHT)
+		key_lbl.add_theme_color_override("font_outline_color", Color(0.02, 0.03, 0.05, 0.95))
+		key_lbl.add_theme_constant_override("outline_size", 2)
 		key_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		btn.add_child(key_lbl)
 
@@ -976,7 +1121,9 @@ func _create_item_slot_button(idx: int, is_hotbar: bool, is_chest: bool) -> Butt
 	q_lbl.offset_top = 1
 	q_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	q_lbl.add_theme_font_size_override("font_size", 9)
-	q_lbl.add_theme_color_override("font_color", COL_BORDER_GOLD)
+	q_lbl.add_theme_color_override("font_color", COL_GOLD_BRIGHT)
+	q_lbl.add_theme_color_override("font_outline_color", Color(0.02, 0.03, 0.05, 0.95))
+	q_lbl.add_theme_constant_override("outline_size", 2)
 	q_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	btn.add_child(q_lbl)
 
@@ -990,6 +1137,8 @@ func _create_item_slot_button(idx: int, is_hotbar: bool, is_chest: bool) -> Butt
 	count_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	count_lbl.add_theme_font_size_override("font_size", 11)
 	count_lbl.add_theme_color_override("font_color", COL_TEXT_PRIMARY)
+	count_lbl.add_theme_color_override("font_outline_color", Color(0.02, 0.03, 0.05, 0.95))
+	count_lbl.add_theme_constant_override("outline_size", 2)
 	count_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	btn.add_child(count_lbl)
 
@@ -1001,19 +1150,22 @@ func _create_item_slot_button(idx: int, is_hotbar: bool, is_chest: bool) -> Butt
 	name_lbl.offset_top = -17
 	name_lbl.offset_bottom = -4
 	name_lbl.clip_text = true
-	name_lbl.add_theme_font_size_override("font_size", 9)
-	name_lbl.add_theme_color_override("font_color", COL_TEXT_MUTED)
+	name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	name_lbl.add_theme_font_size_override("font_size", 8)
+	name_lbl.add_theme_color_override("font_color", COL_TEXT_PRIMARY)
+	name_lbl.add_theme_color_override("font_outline_color", Color(0.02, 0.03, 0.05, 0.95))
+	name_lbl.add_theme_constant_override("outline_size", 2)
 	name_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	btn.add_child(name_lbl)
 
 	var dur_bg := ColorRect.new()
 	dur_bg.name = "DurBg"
 	dur_bg.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	dur_bg.offset_left = 4
-	dur_bg.offset_right = -4
+	dur_bg.offset_left = 5
+	dur_bg.offset_right = -5
 	dur_bg.offset_top = -4
 	dur_bg.offset_bottom = -1
-	dur_bg.color = Color(0.03, 0.04, 0.06, 0.85)
+	dur_bg.color = Color(0.03, 0.04, 0.06, 0.88)
 	dur_bg.visible = false
 	dur_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	btn.add_child(dur_bg)
@@ -1034,13 +1186,18 @@ func _create_item_slot_button(idx: int, is_hotbar: bool, is_chest: bool) -> Butt
 
 func _populate_equip_button(btn: Button, eq_key: String, stack: Dictionary) -> void:
 	var row: HBoxContainer = btn.get_node("Row") as HBoxContainer
-	var swatch: ColorRect = row.get_node("Swatch") as ColorRect
+	var icon_box: Control = row.get_node("IconBox") as Control
+	var swatch: ColorRect = icon_box.get_node("Swatch") as ColorRect
+	var icon_rect: TextureRect = icon_box.get_node("Icon") as TextureRect
 	var lbl: Label = row.get_node("Title") as Label
 	var dur_bar: ColorRect = btn.get_node("DurBar") as ColorRect
 	var slot_name: String = str(EQUIP_LABELS.get(eq_key, eq_key))
 
 	if _is_empty_stack(stack):
-		swatch.color = Color(0.14, 0.17, 0.22, 0.7)
+		icon_rect.texture = null
+		icon_rect.visible = false
+		swatch.visible = true
+		swatch.color = Color(0.14, 0.17, 0.22, 0.45)
 		lbl.text = "%s — Empty" % slot_name
 		lbl.add_theme_color_override("font_color", COL_TEXT_MUTED)
 		dur_bar.visible = false
@@ -1050,7 +1207,17 @@ func _populate_equip_button(btn: Button, eq_key: String, stack: Dictionary) -> v
 	var item_id: String = str(stack.get("item_id", ""))
 	var quality: int = int(stack.get("quality", 1))
 	var dname: String = _get_item_display_name(item_id)
-	swatch.color = _get_item_color(item_id)
+	var tex: Texture2D = _get_item_icon(item_id)
+	if tex != null:
+		icon_rect.texture = tex
+		icon_rect.visible = true
+		swatch.visible = false
+	else:
+		icon_rect.texture = null
+		icon_rect.visible = false
+		swatch.visible = true
+		swatch.color = _get_item_color(item_id)
+
 	lbl.text = "%s%s" % [dname, (" ★%d" % quality) if quality > 1 else ""]
 	lbl.add_theme_color_override("font_color", COL_TEXT_PRIMARY)
 
@@ -1071,17 +1238,16 @@ func _populate_slot_button(
 	is_active_hb: bool,
 	is_selected: bool
 ) -> void:
-	var style: StyleBoxFlat = _sb_slot_normal
-	if is_selected:
-		style = _sb_slot_selected
-	elif is_active_hb:
-		style = _sb_slot_active_hotbar
-	elif is_hotbar:
-		style = _sb_slot_hotbar
-	btn.add_theme_stylebox_override("normal", style)
+	var rim: Panel = btn.get_node("RimOverlay") as Panel
+	var sel_ring: Panel = btn.get_node("SelOverlay") as Panel
+	sel_ring.visible = is_selected or is_active_hb
+	sel_ring.modulate = COL_GOLD_BRIGHT if is_selected else Color(0.55, 0.92, 1.0, 0.90)
+	rim.visible = not sel_ring.visible
+	rim.modulate = Color(0.95, 0.85, 0.52, 0.60) if is_hotbar else Color(0.82, 0.86, 0.92, 0.28)
 
 	var swatch: ColorRect = btn.get_node("Swatch") as ColorRect
 	var glyph: Label = btn.get_node("Glyph") as Label
+	var icon_rect: TextureRect = btn.get_node("Icon") as TextureRect
 	var q_lbl: Label = btn.get_node("Quality") as Label
 	var count_lbl: Label = btn.get_node("Count") as Label
 	var name_lbl: Label = btn.get_node("MiniName") as Label
@@ -1089,8 +1255,10 @@ func _populate_slot_button(
 	var dur_fill: ColorRect = dur_bg.get_node("DurFill") as ColorRect
 
 	if _is_empty_stack(stack):
-		swatch.color = Color(0, 0, 0, 0)
-		glyph.text = ""
+		swatch.visible = false
+		glyph.visible = false
+		icon_rect.texture = null
+		icon_rect.visible = false
 		q_lbl.text = ""
 		count_lbl.text = ""
 		name_lbl.text = ""
@@ -1103,8 +1271,20 @@ func _populate_slot_button(
 	var quality: int = int(stack.get("quality", 1))
 	var dname: String = _get_item_display_name(item_id)
 
-	swatch.color = _get_item_color(item_id)
-	glyph.text = _make_abbrev(dname)
+	var tex: Texture2D = _get_item_icon(item_id)
+	if tex != null:
+		icon_rect.texture = tex
+		icon_rect.visible = true
+		swatch.visible = false
+		glyph.visible = false
+	else:
+		icon_rect.texture = null
+		icon_rect.visible = false
+		swatch.visible = true
+		swatch.color = _get_item_color(item_id)
+		glyph.visible = true
+		glyph.text = _make_abbrev(dname)
+
 	q_lbl.text = ("Q%d" % quality) if quality > 1 else ""
 	count_lbl.text = str(cnt) if cnt > 1 else ""
 	name_lbl.text = dname if cnt <= 1 else ""
@@ -1424,11 +1604,38 @@ func _set_status(msg: String, col: Color) -> void:
 
 
 func _init_styleboxes() -> void:
-	_sb_slot_normal = _make_panel_style(COL_SLOT_BG, COL_BORDER_DIM, 1, 6, 2)
-	_sb_slot_hotbar = _make_panel_style(COL_SLOT_HOTBAR, Color(0.76, 0.62, 0.30, 0.72), 1, 6, 2)
-	_sb_slot_active_hotbar = _make_panel_style(COL_SLOT_HOTBAR, COL_ACCENT_CYAN, 2, 6, 2)
-	_sb_slot_selected = _make_panel_style(COL_SLOT_SELECTED, COL_BORDER_GOLD, 2, 6, 2)
-	_sb_slot_hover = _make_panel_style(COL_SLOT_HOVER, COL_ACCENT_CYAN, 1, 6, 2)
+	_sb_slot_normal = _make_tex_panel("slot_bed", 14.0, 0.0, 2.0, 2.0, Color.WHITE, COL_SLOT_BG, COL_BORDER_DIM)
+	_sb_slot_hotbar = _make_tex_panel("slot_bed", 14.0, 0.0, 2.0, 2.0, Color(1.06, 1.02, 0.94, 1.0), COL_SLOT_HOTBAR, Color(0.76, 0.62, 0.30, 0.72))
+	_sb_slot_active_hotbar = _make_tex_panel("slot_bed", 14.0, 0.0, 2.0, 2.0, Color(1.05, 1.12, 1.16, 1.0), COL_SLOT_HOTBAR, COL_ACCENT_CYAN)
+	_sb_slot_selected = _make_tex_panel("slot_bed", 14.0, 0.0, 2.0, 2.0, Color(1.16, 1.08, 0.90, 1.0), COL_SLOT_SELECTED, COL_BORDER_GOLD)
+	_sb_slot_hover = _make_tex_panel("slot_bed", 14.0, 0.0, 2.0, 2.0, Color(1.24, 1.24, 1.28, 1.0), COL_SLOT_HOVER, COL_ACCENT_CYAN)
+	_sb_slot_rim = _make_tex_panel("slot_line", 14.0, 0.0, 0.0, 0.0, Color.WHITE, Color(0, 0, 0, 0), COL_BORDER_DIM)
+	_sb_slot_on = _make_tex_panel("slot_on", 28.0, 6.0, 0.0, 0.0, Color.WHITE, Color(0, 0, 0, 0), COL_BORDER_GOLD)
+	_sb_card_frame = _make_tex_panel("card_frame", 18.0, 0.0, 0.0, 0.0, Color.WHITE, Color(0, 0, 0, 0), COL_BORDER_GOLD)
+
+
+func _style_primary_button(btn: Button) -> void:
+	btn.focus_mode = Control.FOCUS_NONE
+	btn.add_theme_stylebox_override("normal", _make_tex_panel("btn_primary", 24.0, 0.0, 16.0, 6.0, Color.WHITE, COL_AMBER, COL_GOLD_BRIGHT, 158, 44))
+	btn.add_theme_stylebox_override("hover", _make_tex_panel("btn_primary", 24.0, 0.0, 16.0, 6.0, Color(1.12, 1.08, 0.98, 1.0), COL_GOLD_BRIGHT, COL_GOLD_BRIGHT, 158, 44))
+	btn.add_theme_stylebox_override("pressed", _make_tex_panel("btn_primary", 24.0, 0.0, 16.0, 6.0, Color(0.84, 0.78, 0.68, 1.0), COL_AMBER.darkened(0.2), COL_BORDER_GOLD, 158, 44))
+	btn.add_theme_stylebox_override("disabled", _make_tex_panel("btn_primary", 24.0, 0.0, 16.0, 6.0, Color(0.45, 0.45, 0.48, 0.72), Color(0.18, 0.18, 0.20, 0.75), Color(0.30, 0.30, 0.34, 0.65), 158, 44))
+	btn.add_theme_color_override("font_color", COL_INK_DARK)
+	btn.add_theme_color_override("font_hover_color", Color(0.08, 0.05, 0.02, 1.0))
+	btn.add_theme_color_override("font_pressed_color", COL_INK_DARK)
+	btn.add_theme_color_override("font_disabled_color", Color(0.22, 0.22, 0.24, 0.85))
+
+
+func _style_secondary_button(btn: Button) -> void:
+	btn.focus_mode = Control.FOCUS_NONE
+	btn.add_theme_stylebox_override("normal", _make_tex_panel("btn_secondary", 16.0, 0.0, 10.0, 5.0, Color.WHITE, Color(0.10, 0.16, 0.26, 0.96), COL_BORDER_GOLD, 176, 40))
+	btn.add_theme_stylebox_override("hover", _make_tex_panel("btn_hover", 18.0, 0.0, 10.0, 5.0, Color.WHITE, Color(0.18, 0.20, 0.24, 0.98), COL_GOLD_BRIGHT, 64, 40))
+	btn.add_theme_stylebox_override("pressed", _make_tex_panel("btn_down", 18.0, 0.0, 10.0, 5.0, Color.WHITE, Color(0.12, 0.10, 0.12, 0.98), COL_BORDER_GOLD, 64, 40))
+	btn.add_theme_stylebox_override("disabled", _make_tex_panel("btn_secondary", 16.0, 0.0, 10.0, 5.0, Color(0.55, 0.56, 0.60, 0.55), Color(0.07, 0.08, 0.10, 0.75), Color(0.22, 0.25, 0.30, 0.65), 176, 40))
+	btn.add_theme_color_override("font_color", COL_TEXT_PRIMARY)
+	btn.add_theme_color_override("font_hover_color", COL_GOLD_BRIGHT)
+	btn.add_theme_color_override("font_pressed_color", COL_AMBER)
+	btn.add_theme_color_override("font_disabled_color", Color(0.50, 0.54, 0.60, 0.80))
 
 
 func _style_action_button(btn: Button, accent: Color) -> void:
@@ -1439,6 +1646,117 @@ func _style_action_button(btn: Button, accent: Color) -> void:
 	btn.add_theme_stylebox_override("disabled", _make_panel_style(Color(0.07, 0.08, 0.10, 0.75), Color(0.22, 0.25, 0.30, 0.65), 1, 6, 6))
 	btn.add_theme_color_override("font_color", COL_TEXT_PRIMARY)
 	btn.add_theme_color_override("font_disabled_color", Color(0.45, 0.48, 0.54, 0.8))
+
+
+func _make_divider() -> Control:
+	var tex: Texture2D = _get_ui_texture("divider")
+	if tex != null:
+		var tr := TextureRect.new()
+		tr.texture = tex
+		tr.custom_minimum_size = Vector2(0.0, 14.0)
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		return tr
+	var line := ColorRect.new()
+	line.custom_minimum_size = Vector2(0.0, 1.0)
+	line.color = COL_BORDER_GOLD
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return line
+
+
+func _make_icon_rect(px: float) -> TextureRect:
+	var tr := TextureRect.new()
+	tr.custom_minimum_size = Vector2(px, px)
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return tr
+
+
+func _get_item_icons_script() -> Variant:
+	if _item_icons_checked:
+		return _item_icons_script
+	_item_icons_checked = true
+	if ResourceLoader.exists(ITEM_ICONS_PATH):
+		var res: Resource = ResourceLoader.load(ITEM_ICONS_PATH)
+		if res is GDScript:
+			_item_icons_script = res
+	return _item_icons_script
+
+
+func _get_item_icon(item_id: String) -> Texture2D:
+	if item_id.is_empty():
+		return null
+	var icons: Variant = _get_item_icons_script()
+	if icons != null and icons is GDScript:
+		var tex: Variant = (icons as GDScript).call("get_icon", item_id)
+		if tex is Texture2D:
+			return tex as Texture2D
+	return null
+
+
+func _get_ui_texture(tex_name: String, target_w: int = 0, target_h: int = 0) -> Texture2D:
+	var cache_key: String = "%s_%dx%d" % [tex_name, target_w, target_h]
+	if _ui_tex_cache.has(cache_key):
+		return _ui_tex_cache[cache_key] as Texture2D
+	var raw_tex: Texture2D = null
+	var icons: Variant = _get_item_icons_script()
+	if icons != null and icons is GDScript:
+		var res: Variant = (icons as GDScript).call("get_ui_texture", tex_name)
+		if res is Texture2D:
+			raw_tex = res as Texture2D
+	if raw_tex == null:
+		var p: String = UI_TEX_DIR + tex_name + ".png"
+		if ResourceLoader.exists(p):
+			raw_tex = ResourceLoader.load(p) as Texture2D
+	if raw_tex != null and target_w > 0 and target_h > 0:
+		var img: Image = raw_tex.get_image()
+		if img != null and not img.is_empty():
+			var copy_img: Image = img.duplicate() as Image
+			copy_img.resize(target_w, target_h, Image.INTERPOLATE_LANCZOS)
+			var scaled: ImageTexture = ImageTexture.create_from_image(copy_img)
+			if scaled != null:
+				_ui_tex_cache[cache_key] = scaled
+				return scaled
+	if raw_tex != null:
+		_ui_tex_cache[cache_key] = raw_tex
+	return raw_tex
+
+
+func _make_tex_panel(
+	tex_name: String,
+	tex_margin: float,
+	expand_margin: float,
+	pad_x: float,
+	pad_y: float,
+	mod_col: Color,
+	fallback_bg: Color,
+	fallback_border: Color,
+	scale_w: int = 0,
+	scale_h: int = 0
+) -> StyleBox:
+	var tex: Texture2D = _get_ui_texture(tex_name, scale_w, scale_h)
+	if tex != null:
+		var st := StyleBoxTexture.new()
+		st.texture = tex
+		var tm_x: float = minf(tex_margin, float(tex.get_width()) * 0.45)
+		var tm_y: float = minf(tex_margin, float(tex.get_height()) * 0.45)
+		st.texture_margin_left = tm_x
+		st.texture_margin_right = tm_x
+		st.texture_margin_top = tm_y
+		st.texture_margin_bottom = tm_y
+		st.expand_margin_left = expand_margin
+		st.expand_margin_right = expand_margin
+		st.expand_margin_top = expand_margin
+		st.expand_margin_bottom = expand_margin
+		st.content_margin_left = pad_x
+		st.content_margin_right = pad_x
+		st.content_margin_top = pad_y
+		st.content_margin_bottom = pad_y
+		st.modulate_color = mod_col
+		return st
+	return _make_panel_style(fallback_bg, fallback_border, 1, 6, int(pad_x))
 
 
 func _make_panel_style(bg: Color, border: Color, border_w: int, radius: int, pad: int) -> StyleBoxFlat:

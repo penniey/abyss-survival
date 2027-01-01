@@ -149,7 +149,11 @@ func _ready() -> void:
 	if not parkour.air_slam_landed.is_connected(_on_parkour_air_slam_landed):
 		parkour.air_slam_landed.connect(_on_parkour_air_slam_landed)
 
-	glider.set_tier(glider_tier, glider_quality)
+	if glider_tier <= 0:
+		glider.set_equipped(false)
+	else:
+		glider.set_tier(glider_tier, glider_quality)
+		glider.set_equipped(true)
 	_air_peak_y = global_position.y
 	body_yaw = rotation.y
 	if camera_yaw == 0.0 and body_yaw != 0.0:
@@ -399,7 +403,7 @@ func step_physics(delta: float, input_override: Dictionary = {}) -> void:
 			# Priority: wall-kick when brushing a steep cliff/wall, otherwise deploy glider!
 			if parkour.try_wall_kick(self):
 				pass
-			elif glider.try_deploy(velocity, _get_body_forward(), height_above, double_tapped, current_stamina):
+			elif glider_tier > 0 and glider.try_deploy(velocity, _get_body_forward(), height_above, double_tapped, current_stamina):
 				parkour.cancel_all_actions(self, true)
 				_air_peak_y = global_position.y
 			else:
@@ -648,7 +652,7 @@ func _update_rig_pose(delta: float) -> void:
 	if player_rig == null or not is_instance_valid(player_rig):
 		return
 	if player_rig.has_method("set_glider_visual"):
-		player_rig.call("set_glider_visual", glider_tier, glider.is_gliding)
+		player_rig.call("set_glider_visual", glider_tier, glider.is_gliding and glider_tier > 0)
 	if player_rig.has_method("update_pose"):
 		var hspd: float = Vector2(velocity.x, velocity.z).length()
 		player_rig.call(
@@ -669,12 +673,12 @@ func _sync_rig_equipment() -> void:
 	if player_rig == null or not is_instance_valid(player_rig):
 		return
 	if player_rig.has_method("set_glider_visual"):
-		player_rig.call("set_glider_visual", glider_tier, glider.is_gliding)
+		player_rig.call("set_glider_visual", glider_tier, glider.is_gliding and glider_tier > 0)
 	if player_rig.has_method("set_hip_lantern"):
 		player_rig.call("set_hip_lantern", lantern_tier)
-	if equipped_weapon_id != "" and player_rig.has_method("set_equipped_weapon_visual"):
+	if player_rig.has_method("set_equipped_weapon_visual"):
 		player_rig.call("set_equipped_weapon_visual", equipped_weapon_id)
-	if equipped_shield_id != "" and player_rig.has_method("set_equipped_shield_visual"):
+	if player_rig.has_method("set_equipped_shield_visual"):
 		player_rig.call("set_equipped_shield_visual", equipped_shield_id)
 
 
@@ -720,14 +724,38 @@ func get_height_above_ground() -> float:
 	return maxf(0.0, global_position.y - (hit["position"] as Vector3).y)
 
 
+func get_aim_ray() -> Dictionary:
+	var origin: Vector3 = (global_position if is_inside_tree() else position) + Vector3(0.0, 1.35, 0.0)
+	var aim_dir: Vector3 = Vector3(
+		-sin(camera_yaw) * cos(camera_pitch),
+		sin(camera_pitch),
+		-cos(camera_yaw) * cos(camera_pitch)
+	).normalized()
+	if camera_3d != null and is_instance_valid(camera_3d) and camera_3d.is_inside_tree():
+		origin = camera_3d.global_position
+		aim_dir = -camera_3d.global_transform.basis.z.normalized()
+	return {"origin": origin, "dir": aim_dir}
+
+
+func get_interact_target() -> Node:
+	if not is_inside_tree() or is_dead:
+		return null
+	return _probe_interact_target()
+
+
 func try_interact() -> Node:
 	if not is_inside_tree() or is_dead:
 		return null
-	var origin: Vector3 = global_position + Vector3(0.0, 1.35, 0.0)
-	var aim_dir := Vector3(-sin(camera_yaw) * cos(camera_pitch), sin(camera_pitch), -cos(camera_yaw) * cos(camera_pitch)).normalized()
-	if camera_3d != null and is_instance_valid(camera_3d):
-		origin = camera_3d.global_position
-		aim_dir = -camera_3d.global_transform.basis.z.normalized()
+	var target: Node = _probe_interact_target()
+	if target != null:
+		interacted.emit(target)
+	return target
+
+
+func _probe_interact_target() -> Node:
+	var ray: Dictionary = get_aim_ray()
+	var origin: Vector3 = ray["origin"] as Vector3
+	var aim_dir: Vector3 = ray["dir"] as Vector3
 
 	var target: Node = null
 	var w3d: World3D = get_world_3d()
@@ -754,8 +782,6 @@ func try_interact() -> Node:
 				best_d2 = d2
 				target = cand_node
 
-	if target != null:
-		interacted.emit(target)
 	return target
 
 
@@ -904,9 +930,13 @@ func set_encumbrance(current_weight: float, max_weight: float) -> void:
 
 
 func set_glider_tier(tier: int, quality: int = 1) -> void:
-	glider_tier = clampi(tier, 1, 3)
+	glider_tier = clampi(tier, 0, 3)
 	glider_quality = clampi(quality, 1, 4)
-	glider.set_tier(glider_tier, glider_quality)
+	if glider_tier <= 0:
+		glider.set_equipped(false)
+	else:
+		glider.set_tier(glider_tier, glider_quality)
+		glider.set_equipped(true)
 	_sync_rig_equipment()
 
 

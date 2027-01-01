@@ -1,11 +1,18 @@
 class_name MobsGilded
 extends RefCounted
 
-## Static factory builders for Biome 2 (GILDED — The Gilded Sunless Wastes) monsters.
+## Static factory builders for Biome 2 (GILDED — Frostbound Peaks) monsters & wildlife.
+## All sculpted guardians (sentinel, scarab, falcon, khopesh, shield) are retinted at runtime
+## into crisp Frost-Forged Glacial Guardians (frosted sapphire-steel, pale ice-white cloth/chitin,
+## icy cyan glow & subtle frost-gold trim) paired with the sculpted Baku Frost Wolf predator.
 ## Uses Abyss Venture Slime Style exclusively (SlimeMat.apply_to_glb / anime_cel.gdshader):
 ## zero black outlines, zero inverted hulls, zero StandardMaterial3D on visible meshes.
 
 const _CRYPT_DIR: String = "res://assets/models/v3/crypt/"
+
+const _FROST_WOLF_GLB: String = "res://assets/models/fauna/frost_wolf.glb"
+const _FROST_WOLF_NATIVE_HEIGHT_M: float = 1.50
+const _FROST_WOLF_TARGET_HEIGHT_M: float = 1.50
 
 const _SENTINEL_GLB: String = _CRYPT_DIR + "sentinel.glb"
 const _SENTINEL_ALBEDO: String = _CRYPT_DIR + "sentinel_albedo.png"
@@ -33,11 +40,12 @@ const _SHIELD_EMISSIVE: String = _CRYPT_DIR + "shield_emissive.png"
 const _SHIELD_METALLIC: String = _CRYPT_DIR + "shield_metallic.png"
 
 # Verified GLB rest dimensions (metres):
-# - sentinel.glb: height 1.2614 m (Armature scale 0.01, bones in cm), faces +Z
-# - scarab.glb:   size (1.5262, 1.0393, 1.7554) m, faces +Z
-# - falcon.glb:   wingspan 1.6500 m, height 0.7606 m, faces +Z
-# - khopesh.glb:  length 0.8649 m (+Y blade, +Z curve)
-# - shield.glb:   width 0.6210 m, height 1.1160 m (+Z front face)
+# - frost_wolf.glb: size (0.632, 1.500, 2.955) m, faces -Z, grounded y = 0
+# - sentinel.glb:   height 1.2614 m (Armature scale 0.01, bones in cm), faces +Z
+# - scarab.glb:     size (1.5262, 1.0393, 1.7554) m, faces +Z
+# - falcon.glb:     wingspan 1.6500 m, height 0.7606 m, faces +Z
+# - khopesh.glb:    length 0.8649 m (+Y blade, +Z curve)
+# - shield.glb:     width 0.6210 m, height 1.1160 m (+Z front face)
 const _SENTINEL_BASE_HEIGHT_M: float = 1.261415
 const _SCARAB_BASE_LENGTH_M: float = 1.755425
 const _FALCON_BASE_SPAN_M: float = 1.649998
@@ -46,13 +54,19 @@ const _FALCON_BASE_SPAN_M: float = 1.649998
 # so attached unscaled weapons multiply by 100.0 to match body proportions.
 const _ARMATURE_COMP_SCALE: float = 100.0
 
-const _COL_GOLD_TELEGRAPH: Color = Color(0.98, 0.72, 0.22, 1.0)
-const _COL_AMBER_TELEGRAPH: Color = Color(1.0, 0.46, 0.14, 1.0)
-const _COL_TEAL_TELEGRAPH: Color = Color(0.24, 0.88, 0.82, 1.0)
-const _COL_FALCON_TELEGRAPH: Color = Color(1.0, 0.80, 0.24, 1.0)
-const _COL_AMBER_RIM: Color = Color(1.0, 0.66, 0.16, 1.0)
+# Frost-Forged Glacial Guardian palette constants.
+const _COL_ICE_CYAN_TELEGRAPH: Color = Color(0.32, 0.88, 1.0, 1.0)
+const _COL_GLACIER_BLUE_TELEGRAPH: Color = Color(0.42, 0.72, 1.0, 1.0)
+const _COL_FROST_GOLD_TELEGRAPH: Color = Color(0.88, 0.82, 0.56, 1.0)
+const _COL_PERMAFROST_RIM: Color = Color(0.56, 0.92, 1.0, 1.0)
+const _COL_SAPPHIRE_RIM: Color = Color(0.48, 0.78, 1.0, 1.0)
+const _COL_FROST_GOLD_EMISSIVE: Color = Color(0.46, 0.92, 1.0, 1.0)
+const _COL_JUGG_EMISSIVE: Color = Color(0.58, 0.84, 1.0, 1.0)
+
+const _FROST_TEX_MAX_DIM: int = 512
 
 static var _scene_cache: Dictionary = {}
+static var _frost_tex_cache: Dictionary = {}
 
 
 # ---------------------------------------------------------------------------
@@ -63,9 +77,16 @@ static var _scene_cache: Dictionary = {}
 static func get_spawn_table() -> Array[Dictionary]:
 	return [
 		{
+			"monster_id": "frost_wolf",
+			"factory": Callable(MobsGilded, "create_frost_wolf"),
+			"weight": 3.8,
+			"min_count": 2,
+			"max_count": 3,
+		},
+		{
 			"monster_id": "crypt_scarab",
 			"factory": Callable(MobsGilded, "create_crypt_scarab"),
-			"weight": 4.2,
+			"weight": 4.0,
 			"min_count": 2,
 			"max_count": 3,
 		},
@@ -93,7 +114,87 @@ static func get_spawn_table() -> Array[Dictionary]:
 	]
 
 
-## 1. Armored skirmisher (2.4 m, scarab.glb, HP 240).
+## 0. Agile alpine dire predator (1.5 m, frost_wolf.glb, HP 190, poise 70).
+static func create_frost_wolf(pos: Vector3) -> GiantMonsterBase:
+	var m := _FrostWolf.new()
+	m.name = "FrostWolf"
+	m.monster_id = "frost_wolf"
+	m.display_name = "Frost Wolf"
+	m.biome_id = Contracts.BiomeId.GILDED
+	m.approx_height_m = _FROST_WOLF_TARGET_HEIGHT_M
+	_set_stats(m, 190.0, 70.0)
+	m.move_speed = 7.4
+	m.turn_speed = 7.2
+	m.aggro_radius = 30.0
+	m.leash_radius = 70.0
+	m.attack_damage = 28.0
+	m.attack_poise_damage = 20.0
+	m.attack_range_m = 5.4
+	m.attack_radius_m = 2.6
+	m.attack_windup_s = 0.56
+	m.attack_active_s = 0.28
+	m.attack_recovery_s = 0.64
+	m.attack_cooldown_s = 0.90
+	m.attack_parryable = true
+	m.kneel_duration_s = 3.0
+	m.is_boss = false
+	m.is_passive_until_hit = false
+	m.body_radius_m = 0.68
+	m.weakpoint_height_ratio = 0.72
+	m.weakpoint_kneel_height_m = 0.85
+	m.weakpoint_radius_m = 0.68
+	m.loot_table = [
+		{"item_id": "fine_leather", "min": 1, "max": 2, "chance": 1.0},
+		{"item_id": "stag_meat", "min": 1, "max": 2, "chance": 1.0},
+		{"item_id": "monster_fang", "min": 1, "max": 2, "chance": 0.75},
+	]
+	m.telegraph_color_primary = _COL_ICE_CYAN_TELEGRAPH
+
+	var visual_root := _make_visual_root()
+	var body_pivot := Node3D.new()
+	body_pivot.name = "BodyPivot"
+	visual_root.add_child(body_pivot)
+
+	var model: Node3D = _instantiate_glb(_FROST_WOLF_GLB, "FrostWolfModel")
+	if model != null:
+		var scale_f: float = _FROST_WOLF_TARGET_HEIGHT_M / _FROST_WOLF_NATIVE_HEIGHT_M
+		model.scale = Vector3.ONE * scale_f
+		# frost_wolf.glb already faces Godot -Z with paws flush at y = 0.
+		SlimeMat.apply_to_glb(model, {
+			"preset": "organic",
+			"albedo_saturation": 1.04,
+			"rim_color": _COL_PERMAFROST_RIM,
+			"rim_intensity": 0.22,
+			"self_glow": 0.15,
+			"surfaces": {
+				"WolfPelt": {"preset": "organic", "albedo_saturation": 1.02, "rim_intensity": 0.20},
+				"WolfDark": {"preset": "organic", "albedo_saturation": 1.04, "edge_strength": 0.42},
+				"WolfFrost": {"preset": "organic", "albedo_saturation": 0.90, "edge_strength": 0.30, "rim_color": Color(0.76, 0.95, 1.0, 1.0), "rim_intensity": 0.30},
+				"WolfNose": {"preset": "organic", "matte_shine": 0.35, "edge_strength": 0.28},
+				"WolfEye": {
+					"preset": "crystal",
+					"self_glow": 0.85,
+					"matte_shine": 0.86,
+					"edge_strength": 0.18,
+					"rim_color": Color(0.55, 0.96, 1.0, 1.0),
+					"rim_intensity": 0.34,
+				},
+			},
+		})
+		body_pivot.add_child(model)
+		m.body_pivot = body_pivot
+
+	m.add_child(visual_root)
+	m.set_visual_root(visual_root)
+	m.setup_collision(0.68, _FROST_WOLF_TARGET_HEIGHT_M, true)
+	_attach_weakpoint_marker(m)
+	m.ensure_contact_shadow(1.30, 0.44)
+	m.set_world_pos(pos)
+	m.set_home_pos(pos)
+	return m
+
+
+## 1. Armored glacial skirmisher (2.4 m, scarab.glb frost-retinted, HP 240).
 static func create_crypt_scarab(pos: Vector3) -> GiantMonsterBase:
 	var m := _CryptScarab.new()
 	m.name = "CryptScarab"
@@ -124,24 +225,26 @@ static func create_crypt_scarab(pos: Vector3) -> GiantMonsterBase:
 		{"item_id": "carapace", "min": 1, "max": 2, "chance": 0.70},
 		{"item_id": "obsidian_gold", "min": 1, "max": 1, "chance": 0.28},
 	]
-	m.telegraph_color_primary = _COL_TEAL_TELEGRAPH
+	m.telegraph_color_primary = _COL_ICE_CYAN_TELEGRAPH
 
 	var visual_root := _make_visual_root()
 	var model: Node3D = _instantiate_glb(_SCARAB_GLB, "ScarabModel")
 	if model != null:
-		# Scale length to ~2.6 m (height ~1.54 m, width ~2.26 m) for an agile armored beetle.
+		# Scale length to ~2.6 m (height ~1.54 m, width ~2.26 m) for an agile frost-armored beetle.
 		var scale_f: float = 2.60 / _SCARAB_BASE_LENGTH_M
 		model.scale = Vector3.ONE * scale_f
 		model.rotation_degrees.y = 180.0
 		SlimeMat.apply_to_glb(model, {
 			"preset": "character",
-			"albedo_tex": _SCARAB_ALBEDO,
+			"albedo_tex": _get_frost_albedo(_SCARAB_ALBEDO, "scarab"),
 			"metallic_tex": _SCARAB_METALLIC,
 			"emissive_tex": _SCARAB_EMISSIVE,
-			"emissive_tint": Color(0.22, 0.92, 0.86, 1.0),
+			"emissive_tint": Color(0.32, 0.94, 1.0, 1.0),
 			"emissive_strength": 1.85,
-			"albedo_saturation": 1.06,
-			"rim_intensity": 0.24,
+			"albedo_saturation": 1.04,
+			"matte_shine": 0.26,
+			"rim_color": _COL_PERMAFROST_RIM,
+			"rim_intensity": 0.34,
 			"self_glow": 0.16,
 		})
 		visual_root.add_child(model)
@@ -156,7 +259,7 @@ static func create_crypt_scarab(pos: Vector3) -> GiantMonsterBase:
 	return m
 
 
-## 2. 11 m gilded temple guard (sentinel.glb + khopesh.glb + shield.glb, HP 1150, poise 340).
+## 2. 11 m frost-forged glacial temple guard (sentinel.glb + khopesh.glb + shield.glb, HP 1150, poise 340).
 static func create_ushabti_colossus(pos: Vector3) -> GiantMonsterBase:
 	var m := _UshabtiColossus.new()
 	m.name = "UshabtiColossus"
@@ -188,7 +291,7 @@ static func create_ushabti_colossus(pos: Vector3) -> GiantMonsterBase:
 		{"item_id": "ancient_bone", "min": 2, "max": 5, "chance": 1.0},
 		{"item_id": "pharaoh_relic", "min": 1, "max": 1, "chance": 0.35},
 	]
-	m.telegraph_color_primary = _COL_GOLD_TELEGRAPH
+	m.telegraph_color_primary = _COL_ICE_CYAN_TELEGRAPH
 
 	var visual_root := _make_visual_root()
 	var model: Node3D = _instantiate_glb(_SENTINEL_GLB, "SentinelModel")
@@ -198,15 +301,15 @@ static func create_ushabti_colossus(pos: Vector3) -> GiantMonsterBase:
 		model.rotation_degrees.y = 180.0
 		SlimeMat.apply_to_glb(model, {
 			"preset": "boss",
-			"albedo_tex": _SENTINEL_ALBEDO,
+			"albedo_tex": _get_frost_albedo(_SENTINEL_ALBEDO, "sentinel"),
 			"metallic_tex": _SENTINEL_METALLIC,
 			"emissive_tex": _SENTINEL_EMISSIVE,
-			"emissive_tint": Color(0.96, 0.74, 0.26, 1.0),
-			"emissive_strength": 2.2,
+			"emissive_tint": _COL_FROST_GOLD_EMISSIVE,
+			"emissive_strength": 2.0,
 			"emissive_cover": 0.55,
-			"albedo_saturation": 1.08,
-			"rim_color": _COL_AMBER_RIM,
-			"rim_intensity": 0.28,
+			"albedo_saturation": 1.04,
+			"rim_color": _COL_PERMAFROST_RIM,
+			"rim_intensity": 0.38,
 			"self_glow": 0.16,
 		})
 		_attach_colossus_gear(model)
@@ -222,7 +325,7 @@ static func create_ushabti_colossus(pos: Vector3) -> GiantMonsterBase:
 	return m
 
 
-## 3. 10 m giant rolling carapace brute (scarab.glb oversized + amber rim, HP 1280, poise 380).
+## 3. 10 m giant frost-plated rolling carapace brute (scarab.glb oversized + icy rim, HP 1280, poise 380).
 static func create_scarab_juggernaut(pos: Vector3) -> GiantMonsterBase:
 	var m := _ScarabJuggernaut.new()
 	m.name = "ScarabJuggernaut"
@@ -254,26 +357,27 @@ static func create_scarab_juggernaut(pos: Vector3) -> GiantMonsterBase:
 		{"item_id": "obsidian_gold", "min": 1, "max": 3, "chance": 1.0},
 		{"item_id": "pharaoh_relic", "min": 1, "max": 1, "chance": 0.40},
 	]
-	m.telegraph_color_primary = _COL_AMBER_TELEGRAPH
+	m.telegraph_color_primary = _COL_GLACIER_BLUE_TELEGRAPH
 
 	var visual_root := _make_visual_root()
 	var model: Node3D = _instantiate_glb(_SCARAB_GLB, "ScarabJuggernautModel")
 	if model != null:
-		# Oversize scarab to 10.0 m body length (8.7 m wide x 5.9 m tall armored boulder).
+		# Oversize scarab to 10.0 m body length (8.7 m wide x 5.9 m tall glacial boulder).
 		var scale_f: float = 10.0 / _SCARAB_BASE_LENGTH_M
 		model.scale = Vector3.ONE * scale_f
 		model.rotation_degrees.y = 180.0
 		SlimeMat.apply_to_glb(model, {
 			"preset": "boss",
-			"albedo_tex": _SCARAB_ALBEDO,
+			"albedo_tex": _get_frost_albedo(_SCARAB_ALBEDO, "juggernaut"),
 			"metallic_tex": _SCARAB_METALLIC,
 			"emissive_tex": _SCARAB_EMISSIVE,
-			"emissive_tint": Color(1.0, 0.58, 0.14, 1.0),
-			"emissive_strength": 2.45,
+			"emissive_tint": _COL_JUGG_EMISSIVE,
+			"emissive_strength": 2.35,
 			"emissive_cover": 0.85,
-			"albedo_saturation": 1.12,
-			"rim_color": _COL_AMBER_RIM,
-			"rim_intensity": 0.52,
+			"albedo_saturation": 1.08,
+			"matte_shine": 0.34,
+			"rim_color": _COL_SAPPHIRE_RIM,
+			"rim_intensity": 0.54,
 			"self_glow": 0.18,
 		})
 		visual_root.add_child(model)
@@ -288,7 +392,7 @@ static func create_scarab_juggernaut(pos: Vector3) -> GiantMonsterBase:
 	return m
 
 
-## 4. 16 m soaring gilded hunter (falcon.glb + swooping aerial AI, HP 920, poise 260).
+## 4. 16 m soaring frost-forged glacial hunter (falcon.glb + swooping aerial AI, HP 920, poise 260).
 static func create_gilded_falcon_titan(pos: Vector3) -> GiantMonsterBase:
 	var m := _GildedFalconTitan.new()
 	m.name = "GildedFalconTitan"
@@ -323,7 +427,7 @@ static func create_gilded_falcon_titan(pos: Vector3) -> GiantMonsterBase:
 		{"item_id": "ancient_bone", "min": 2, "max": 4, "chance": 1.0},
 		{"item_id": "pharaoh_relic", "min": 1, "max": 1, "chance": 1.0},
 	]
-	m.telegraph_color_primary = _COL_FALCON_TELEGRAPH
+	m.telegraph_color_primary = _COL_FROST_GOLD_TELEGRAPH
 
 	var visual_root := _make_visual_root()
 	var model: Node3D = _instantiate_glb(_FALCON_GLB, "FalconModel")
@@ -334,15 +438,15 @@ static func create_gilded_falcon_titan(pos: Vector3) -> GiantMonsterBase:
 		model.rotation_degrees.y = 180.0
 		SlimeMat.apply_to_glb(model, {
 			"preset": "boss",
-			"albedo_tex": _FALCON_ALBEDO,
+			"albedo_tex": _get_frost_albedo(_FALCON_ALBEDO, "falcon"),
 			"metallic_tex": _FALCON_METALLIC,
 			"emissive_tex": _FALCON_EMISSIVE,
-			"emissive_tint": Color(1.0, 0.78, 0.26, 1.0),
-			"emissive_strength": 2.35,
+			"emissive_tint": Color(0.42, 0.94, 1.0, 1.0),
+			"emissive_strength": 2.15,
 			"emissive_cover": 0.68,
-			"albedo_saturation": 1.12,
-			"rim_color": Color(1.0, 0.84, 0.36, 1.0),
-			"rim_intensity": 0.38,
+			"albedo_saturation": 1.06,
+			"rim_color": _COL_PERMAFROST_RIM,
+			"rim_intensity": 0.42,
 			"self_glow": 0.18,
 		})
 		visual_root.add_child(model)
@@ -358,11 +462,129 @@ static func create_gilded_falcon_titan(pos: Vector3) -> GiantMonsterBase:
 
 
 # ---------------------------------------------------------------------------
-# Private Asset & Rig Helpers
+# Private Asset, Frost-Forged Retint & Rig Helpers
 # ---------------------------------------------------------------------------
 
 static func clear_caches() -> void:
 	_scene_cache.clear()
+	_frost_tex_cache.clear()
+
+
+static func _get_frost_albedo(path: String, profile: String) -> Texture2D:
+	var cache_key: String = "%s|%s" % [path, profile]
+	if _frost_tex_cache.has(cache_key):
+		return _frost_tex_cache[cache_key] as Texture2D
+
+	var src_img: Image = _load_source_image(path)
+	if src_img == null or src_img.is_empty():
+		return load(path) as Texture2D if ResourceLoader.exists(path) else null
+
+	var img: Image = src_img.duplicate() as Image
+	if img.is_compressed():
+		img.decompress()
+	var w: int = img.get_width()
+	var h: int = img.get_height()
+	if w > _FROST_TEX_MAX_DIM or h > _FROST_TEX_MAX_DIM:
+		var scale_down: float = float(_FROST_TEX_MAX_DIM) / float(maxi(w, h))
+		img.resize(maxi(1, int(round(w * scale_down))), maxi(1, int(round(h * scale_down))), Image.INTERPOLATE_BILINEAR)
+	if img.get_format() != Image.FORMAT_RGBA8:
+		img.convert(Image.FORMAT_RGBA8)
+
+	var is_cloth_heavy: bool = (profile == "sentinel")
+	var is_jugg: bool = (profile == "juggernaut")
+	var is_falcon: bool = (profile == "falcon")
+	var is_metal: bool = (profile == "metal")
+	var bytes: PackedByteArray = img.get_data()
+	var total: int = bytes.size()
+	var idx: int = 0
+	while idx < total:
+		var r: float = float(bytes[idx]) * 0.0039215686
+		var g: float = float(bytes[idx + 1]) * 0.0039215686
+		var b: float = float(bytes[idx + 2]) * 0.0039215686
+		var mx: float = maxf(r, maxf(g, b))
+		var mn: float = minf(r, minf(g, b))
+		var sat: float = (mx - mn) / mx if mx > 0.001 else 0.0
+		var lum: float = r * 0.2126 + g * 0.7152 + b * 0.0722
+
+		# Base frosted sapphire-steel ramp (never near-black, never blown out).
+		var st: float = clampf((lum - 0.14) / 0.62, 0.0, 1.0)
+		var nr: float = lerpf(0.22, 0.56, st) if is_jugg else lerpf(0.25, 0.72, st)
+		var ng: float = lerpf(0.30, 0.72, st) if is_jugg else lerpf(0.37, 0.83, st)
+		var nb: float = lerpf(0.48, 0.90, st) if is_jugg else lerpf(0.55, 0.94, st)
+
+		# Smooth blend for pale falcon plumage -> glacier-white & frosted steel.
+		if is_falcon:
+			var ft: float = clampf((lum - 0.30) / 0.56, 0.0, 1.0)
+			var fw: float = _smooth01((lum - 0.38) / 0.22)
+			nr = lerpf(nr, lerpf(0.46, 0.88, ft), fw)
+			ng = lerpf(ng, lerpf(0.59, 0.92, ft), fw)
+			nb = lerpf(nb, lerpf(0.75, 0.96, ft), fw)
+
+		# Smooth blend for sentinel linen bandages -> pale ice-white cloth with cool azure shade.
+		if is_cloth_heavy:
+			var cloth_sat: float = 1.0 - _smooth01((sat - 0.22) / 0.16)
+			var cloth_lum: float = _smooth01((lum - 0.38) / 0.20)
+			var cw: float = cloth_sat * cloth_lum
+			var ice_t: float = clampf((lum - 0.36) / 0.52, 0.0, 1.0)
+			nr = lerpf(nr, lerpf(0.62, 0.90, ice_t), cw)
+			ng = lerpf(ng, lerpf(0.72, 0.94, ice_t), cw)
+			nb = lerpf(nb, lerpf(0.84, 0.96, ice_t), cw)
+
+		# Smooth subtle pale frost-gold trim (strongest on sentinel/weapons, whisper-soft on falcon/scarab).
+		if not is_jugg:
+			var g_hue: float = _smooth01((r - g - 0.01) / 0.10) * _smooth01((g - b * 1.15) / 0.12)
+			var g_sat: float = _smooth01((sat - 0.42) / 0.18)
+			var g_lum: float = _smooth01((lum - (0.38 if (is_cloth_heavy or is_metal) else 0.56)) / 0.20)
+			var g_gain: float = 0.88 if (is_cloth_heavy or is_metal) else (0.36 if is_falcon else 0.22)
+			var gw: float = g_hue * g_sat * g_lum * g_gain
+			if gw > 0.001:
+				var gold_t: float = clampf((lum - 0.40) / 0.48, 0.0, 1.0)
+				nr = lerpf(nr, lerpf(0.68, 0.88, gold_t), gw)
+				ng = lerpf(ng, lerpf(0.65, 0.82, gold_t), gw)
+				nb = lerpf(nb, lerpf(0.48, 0.60, gold_t), gw)
+
+		# Preserve existing royal sapphire & icy cyan markings smoothly (shifted brighter & frostier).
+		var cool_b: float = _smooth01((b - r - 0.03) / 0.10)
+		var cool_c: float = _smooth01((g - r - 0.06) / 0.12) * _smooth01((b - r - 0.02) / 0.10)
+		var cool_w: float = maxf(cool_b, cool_c)
+		if cool_w > 0.001:
+			var cr: float = lerpf(r, 0.34 if is_jugg else 0.42, 0.20 if is_jugg else 0.14)
+			var cg: float = lerpf(g, 0.80 if is_jugg else 0.78, 0.22 if is_jugg else 0.16)
+			var cb: float = lerpf(b, 0.98 if is_jugg else 0.96, 0.28 if is_jugg else 0.22)
+			nr = lerpf(nr, cr, cool_w)
+			ng = lerpf(ng, cg, cool_w)
+			nb = lerpf(nb, cb, cool_w)
+
+		bytes[idx] = clampi(int(round(nr * 255.0)), 52, 242)
+		bytes[idx + 1] = clampi(int(round(ng * 255.0)), 56, 244)
+		bytes[idx + 2] = clampi(int(round(nb * 255.0)), 72, 246)
+		idx += 4
+
+	var out_img: Image = Image.create_from_data(img.get_width(), img.get_height(), false, Image.FORMAT_RGBA8, bytes)
+	out_img.generate_mipmaps()
+	var tex: ImageTexture = ImageTexture.create_from_image(out_img)
+	_frost_tex_cache[cache_key] = tex
+	return tex
+
+
+static func _smooth01(t: float) -> float:
+	var c: float = clampf(t, 0.0, 1.0)
+	return c * c * (3.0 - 2.0 * c)
+
+
+static func _load_source_image(path: String) -> Image:
+	if ResourceLoader.exists(path):
+		var loaded: Resource = load(path)
+		if loaded is Texture2D:
+			var img: Image = (loaded as Texture2D).get_image()
+			if img != null and not img.is_empty():
+				return img
+	var abs_path: String = ProjectSettings.globalize_path(path)
+	if FileAccess.file_exists(abs_path):
+		var file_img: Image = Image.load_from_file(abs_path)
+		if file_img != null and not file_img.is_empty():
+			return file_img
+	return null
 
 
 static func _set_stats(m: GiantMonsterBase, hp: float, poise: float) -> void:
@@ -441,21 +663,21 @@ static func _attach_colossus_gear(sentinel_model: Node3D) -> void:
 		push_warning("MobsGilded: sentinel.glb missing Skeleton3D; skipping khopesh/shield attach")
 		return
 
-	# Right hand: giant gilded khopesh.
+	# Right hand: giant frost-forged sapphire-and-gold khopesh.
 	var r_bone: String = _pick_existing_bone(skel, ["mixamorig_RightHand", "mixamorig:RightHand"])
 	var khopesh: Node3D = _instantiate_glb(_KHOPESH_GLB, "KhopeshWeapon")
 	if not r_bone.is_empty() and khopesh != null:
 		SlimeMat.apply_to_glb(khopesh, {
 			"preset": "metal",
-			"albedo_tex": _KHOPESH_ALBEDO,
+			"albedo_tex": _get_frost_albedo(_KHOPESH_ALBEDO, "metal"),
 			"metallic_tex": _KHOPESH_METALLIC,
 			"emissive_tex": _KHOPESH_EMISSIVE,
-			"emissive_tint": Color(1.0, 0.78, 0.28, 1.0),
+			"emissive_tint": _COL_FROST_GOLD_EMISSIVE,
 			"emissive_strength": 2.0,
 			"gloss": 0.72,
-			"albedo_saturation": 1.10,
-			"rim_color": _COL_AMBER_RIM,
-			"rim_intensity": 0.26,
+			"albedo_saturation": 1.06,
+			"rim_color": _COL_PERMAFROST_RIM,
+			"rim_intensity": 0.34,
 		})
 		var r_attach := BoneAttachment3D.new()
 		r_attach.name = "RightHandAttachment"
@@ -468,21 +690,21 @@ static func _attach_colossus_gear(sentinel_model: Node3D) -> void:
 		r_attach.add_child(khopesh)
 		skel.add_child(r_attach)
 
-	# Left forearm/hand: giant gilded tower shield facing outward (-Z bone = +X world).
+	# Left forearm/hand: giant frost-forged tower shield facing outward (-Z bone = +X world).
 	var l_bone: String = _pick_existing_bone(skel, ["mixamorig_LeftHand", "mixamorig:LeftHand", "mixamorig_LeftForeArm"])
 	var shield: Node3D = _instantiate_glb(_SHIELD_GLB, "ColossusShield")
 	if not l_bone.is_empty() and shield != null:
 		SlimeMat.apply_to_glb(shield, {
 			"preset": "metal",
-			"albedo_tex": _SHIELD_ALBEDO,
+			"albedo_tex": _get_frost_albedo(_SHIELD_ALBEDO, "metal"),
 			"metallic_tex": _SHIELD_METALLIC,
 			"emissive_tex": _SHIELD_EMISSIVE,
-			"emissive_tint": Color(1.0, 0.74, 0.24, 1.0),
+			"emissive_tint": _COL_FROST_GOLD_EMISSIVE,
 			"emissive_strength": 2.0,
-			"gloss": 0.45,
-			"albedo_saturation": 1.08,
-			"rim_color": _COL_AMBER_RIM,
-			"rim_intensity": 0.24,
+			"gloss": 0.50,
+			"albedo_saturation": 1.06,
+			"rim_color": _COL_PERMAFROST_RIM,
+			"rim_intensity": 0.32,
 		})
 		var l_attach := BoneAttachment3D.new()
 		l_attach.name = "LeftHandAttachment"
@@ -506,7 +728,7 @@ static func _pick_existing_bone(skel: Skeleton3D, candidates: Array[String]) -> 
 # ---------------------------------------------------------------------------
 
 class _GildedMonsterBase extends GiantMonsterBase:
-	var telegraph_color_primary: Color = _COL_GOLD_TELEGRAPH
+	var telegraph_color_primary: Color = _COL_ICE_CYAN_TELEGRAPH
 	var _anim_player: AnimationPlayer = null
 	var _current_anim: String = ""
 	var _hit_anim_lock_s: float = 0.0
@@ -570,6 +792,65 @@ class _GildedMonsterBase extends GiantMonsterBase:
 		return delta_v.normalized()
 
 
+class _FrostWolf extends _GildedMonsterBase:
+	var body_pivot: Node3D = null
+	var _gait_phase: float = 0.0
+	var _idle_phase: float = 0.0
+	var _lunge_dir: Vector3 = Vector3.FORWARD
+
+	func _on_choose_attack(target_pos: Vector3, dist: float) -> void:
+		var my_pos: Vector3 = get_world_pos()
+		_lunge_dir = _flat_dir_to(target_pos)
+		var origin: Vector3 = my_pos + _lunge_dir * minf(dist, 2.8)
+		start_attack(
+			"frost_fang_lunge",
+			origin,
+			attack_radius_m,
+			attack_damage,
+			attack_poise_damage,
+			attack_windup_s,
+			true,
+			_COL_ICE_CYAN_TELEGRAPH
+		)
+
+	func _step_active(dt: float) -> void:
+		var lunge_speed: float = 15.0 * maxf(0.0, 1.0 - state_time / maxf(0.05, attack_active_s))
+		velocity.x = _lunge_dir.x * lunge_speed
+		velocity.z = _lunge_dir.z * lunge_speed
+		active_attack_origin = get_world_pos() + _lunge_dir * 1.4
+		if state_time >= attack_active_s:
+			_attack_cooldown_timer = maxf(0.1, attack_cooldown_s)
+			set_state("recovery")
+
+	func _on_tick_custom(delta: float) -> void:
+		super._on_tick_custom(delta)
+		if body_pivot == null:
+			return
+		var blend: float = minf(1.0, delta * 10.5)
+		var speed_xz: float = Vector2(velocity.x, velocity.z).length()
+		var target_y: float = 0.0
+		var target_pitch: float = 0.0
+		var target_roll: float = 0.0
+		if state == "windup":
+			target_y = -0.09
+			target_pitch = -0.14
+		elif state == "active":
+			target_y = 0.14
+			target_pitch = 0.16
+		elif speed_xz > 0.45 and (state == "patrol" or state == "chase"):
+			_gait_phase += delta * clampf(speed_xz * 2.0, 5.0, 14.5)
+			target_y = absf(sin(_gait_phase)) * 0.16
+			target_pitch = cos(_gait_phase) * 0.08
+			target_roll = sin(_gait_phase * 0.5) * 0.04
+		else:
+			_idle_phase += delta * 2.1
+			target_y = sin(_idle_phase) * 0.022
+			target_pitch = cos(_idle_phase * 0.7) * 0.015
+		body_pivot.position.y = lerpf(body_pivot.position.y, target_y, blend)
+		body_pivot.rotation.x = lerpf(body_pivot.rotation.x, target_pitch, blend)
+		body_pivot.rotation.z = lerpf(body_pivot.rotation.z, target_roll, blend)
+
+
 class _CryptScarab extends _GildedMonsterBase:
 	var _lunge_dir: Vector3 = Vector3.FORWARD
 
@@ -585,7 +866,7 @@ class _CryptScarab extends _GildedMonsterBase:
 			attack_poise_damage,
 			0.65,
 			true,
-			_COL_TEAL_TELEGRAPH
+			_COL_ICE_CYAN_TELEGRAPH
 		)
 
 	func _step_active(dt: float) -> void:
@@ -612,7 +893,7 @@ class _UshabtiColossus extends _GildedMonsterBase:
 		var use_bash: bool = (_attack_seq % 2 == 1)
 		_attack_seq += 1
 		if use_bash:
-			telegraph_color_primary = _COL_AMBER_TELEGRAPH
+			telegraph_color_primary = _COL_GLACIER_BLUE_TELEGRAPH
 			var bash_origin: Vector3 = my_pos + dir * minf(dist, 5.2)
 			attack_active_s = 0.30
 			attack_recovery_s = 1.10
@@ -624,10 +905,10 @@ class _UshabtiColossus extends _GildedMonsterBase:
 				54.0,
 				0.95,
 				false,
-				_COL_AMBER_TELEGRAPH
+				_COL_GLACIER_BLUE_TELEGRAPH
 			)
 		else:
-			telegraph_color_primary = _COL_GOLD_TELEGRAPH
+			telegraph_color_primary = _COL_ICE_CYAN_TELEGRAPH
 			var cleave_origin: Vector3 = my_pos + dir * minf(dist, 6.4)
 			attack_active_s = 0.28
 			attack_recovery_s = 1.25
@@ -639,7 +920,7 @@ class _UshabtiColossus extends _GildedMonsterBase:
 				40.0,
 				1.18,
 				true,
-				_COL_GOLD_TELEGRAPH
+				_COL_ICE_CYAN_TELEGRAPH
 			)
 
 	func _step_active(dt: float) -> void:
@@ -665,7 +946,7 @@ class _ScarabJuggernaut extends _GildedMonsterBase:
 		var use_slam: bool = (_attack_seq % 2 == 1) or dist < 5.5
 		_attack_seq += 1
 		if use_slam:
-			telegraph_color_primary = _COL_AMBER_TELEGRAPH
+			telegraph_color_primary = _COL_GLACIER_BLUE_TELEGRAPH
 			attack_active_s = 0.28
 			attack_recovery_s = 1.35
 			start_attack(
@@ -676,10 +957,10 @@ class _ScarabJuggernaut extends _GildedMonsterBase:
 				62.0,
 				1.25,
 				false,
-				_COL_AMBER_TELEGRAPH
+				_COL_GLACIER_BLUE_TELEGRAPH
 			)
 		else:
-			telegraph_color_primary = _COL_GOLD_TELEGRAPH
+			telegraph_color_primary = _COL_ICE_CYAN_TELEGRAPH
 			attack_active_s = 0.45
 			attack_recovery_s = 1.25
 			start_attack(
@@ -690,7 +971,7 @@ class _ScarabJuggernaut extends _GildedMonsterBase:
 				48.0,
 				1.05,
 				true,
-				_COL_GOLD_TELEGRAPH
+				_COL_ICE_CYAN_TELEGRAPH
 			)
 
 	func _step_active(dt: float) -> void:
@@ -795,7 +1076,7 @@ class _GildedFalconTitan extends _GildedMonsterBase:
 	func _on_choose_attack(target_pos: Vector3, _dist: float) -> void:
 		var ground_y: float = _sample_ground_y(target_pos)
 		_dive_target_pos = Vector3(target_pos.x, ground_y, target_pos.z)
-		telegraph_color_primary = _COL_FALCON_TELEGRAPH
+		telegraph_color_primary = _COL_FROST_GOLD_TELEGRAPH
 		start_attack(
 			"diving_talon_strike",
 			_dive_target_pos,
@@ -804,7 +1085,7 @@ class _GildedFalconTitan extends _GildedMonsterBase:
 			36.0,
 			1.10,
 			true,
-			_COL_FALCON_TELEGRAPH
+			_COL_FROST_GOLD_TELEGRAPH
 		)
 
 	func _step_windup(dt: float) -> void:

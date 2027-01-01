@@ -38,13 +38,18 @@ const MAX_HOLLOWS_LIGHTS_PER_CHUNK: int = 5
 const MAX_GILDED_LIGHTS_PER_CHUNK: int = 4
 const FIREFLY_MOTES_PER_CHUNK: int = 140
 
+const HIGHLAND_PINE_GLB: String = "res://assets/models/arena/ruins/T_HighlandPine.glb"
+const HIGHLAND_PINE_SCALE_MULT: float = 0.78
+const ORE_CHUNK_GLB: String = "res://assets/models/v3/f_ore_chunk_pickup/f_ore_chunk_pickup.glb"
+const CLIFF_ROCK_S_GLB: String = "res://assets/models/arena/terraced/T_CliffRock_S.glb"
+
 const TREE_SPECIES_GLBS: Dictionary = {
 	"oak": ["oak_a", "oak_b", "oak_c", "oak_d", "old_tree"],
 	"ash": ["ash_a", "ash_b", "ash_c"],
 	"sapling": ["sapling_a", "sapling_b", "sapling_c"],
 	"shrub": ["shrub_a", "shrub_b", "shrub_c", "shrub_d"],
 	"gnarl": ["gnarl_a", "gnarl_b", "gnarl_c"],
-	"acacia": ["acacia_a", "acacia_b"],
+	"acacia": ["highland_pine"],
 }
 
 const FOLIAGE_GLBS: Array[String] = [
@@ -374,6 +379,7 @@ static var _grass_material_cache: Dictionary = {}
 static var _grass_tuft_meshes: Array[ArrayMesh] = []
 static var _firefly_mesh: ArrayMesh = null
 static var _firefly_mat_cache: Dictionary = {}
+static var _twig_bundle_mesh: ArrayMesh = null
 static var _white_mask_tex: ImageTexture = null
 static var _noise_tex: Texture2D = null
 static var _atlas_tex: Texture2D = null
@@ -394,6 +400,7 @@ static func clear_static_caches() -> void:
 	_grass_tuft_meshes.clear()
 	_firefly_mat_cache.clear()
 	_firefly_mesh = null
+	_twig_bundle_mesh = null
 
 
 static func get_all_expected_glb_paths() -> Array[String]:
@@ -401,7 +408,11 @@ static func get_all_expected_glb_paths() -> Array[String]:
 	for sp: String in TREE_SPECIES_GLBS:
 		var ids: Array = TREE_SPECIES_GLBS[sp]
 		for id_v: Variant in ids:
-			out.append(TREE_MODEL_DIR + String(id_v) + ".glb")
+			var mid: String = String(id_v)
+			if mid == "highland_pine":
+				out.append(HIGHLAND_PINE_GLB)
+			else:
+				out.append(TREE_MODEL_DIR + mid + ".glb")
 	for fid: String in FOLIAGE_GLBS:
 		out.append(FOLIAGE_MODEL_DIR + fid + ".glb")
 	return out
@@ -497,10 +508,11 @@ func populate_chunk(coord: Vector2i, chunk_node: Node3D, is_near: bool) -> void:
 		# ~15% towering cathedral canopy giants
 		if species in ["oak", "ash", "gnarl", "acacia"] and rng.randf() < 0.15:
 			sc += 0.55
+		var visual_sc: float = sc * (HIGHLAND_PINE_SCALE_MULT if model_id == "highland_pine" else 1.0)
 		var yaw: float = rng.randf_range(0.0, TAU)
-		var low_y: float = _tree_embed_y(wx, wz, sc)
+		var low_y: float = _tree_embed_y(wx, wz, visual_sc)
 		var pos: Vector3 = Vector3(wx, low_y, wz)
-		var xf: Transform3D = Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * sc), pos)
+		var xf: Transform3D = Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * visual_sc), pos)
 
 		placed_tree_xz.append(Vector2(wx, wz))
 		placed_tree_meta.append({"pos": pos, "biome_id": biome_id, "species": species, "sc": sc})
@@ -515,7 +527,7 @@ func populate_chunk(coord: Vector2i, chunk_node: Node3D, is_near: bool) -> void:
 			"biome_id": biome_id,
 			"xf": xf,
 			"pos": pos,
-			"scale": Vector3.ONE * sc,
+			"scale": Vector3.ONE * visual_sc,
 			"required_tier": int(spec["tier"]),
 			"hp": float(spec["hp"]),
 			"max_hp": float(spec["hp"]),
@@ -806,6 +818,41 @@ func populate_chunk(coord: Vector2i, chunk_node: Node3D, is_near: bool) -> void:
 			var fproxy: _HarvestProxy = _spawn_proxy_collider(holder, frec)
 			frec["collider"] = fproxy
 
+	# --- 3b. Tier 0 hand-forageable ground starter pickups (twigs, flint, stone) in Region 0 ---
+	if is_near:
+		var starter_kinds: Array[String] = ["loose_twigs", "loose_flint", "loose_stone"]
+		var starter_idx: int = 0
+		# Guarantee 12 pickups right near the outer ring of Standing Stones (chunk 0,0) for immediate Tier 0 survival.
+		if coord == Vector2i(0, 0):
+			for s_i: int in range(12):
+				var kind_s: String = starter_kinds[s_i % 3]
+				var ang_s: float = (TAU * float(s_i) / 12.0) + 0.14
+				var rad_s: float = 13.8 + float(s_i % 3) * 1.4
+				var sx_p: float = cos(ang_s) * rad_s
+				var sz_p: float = sin(ang_s) * rad_s
+				var sy_p: float = _sample_height(sx_p, sz_p)
+				var pid_s: String = "pickup_ring_%d" % s_i
+				if not _harvested_ids.has(pid_s):
+					_register_starter_pickup(holder, entries, mm_buckets, coord, pid_s, kind_s, sx_p, sy_p, sz_p, rng)
+		# Scatter additional Tier 0 ground pickups across Region 0 near chunks.
+		for p_i: int in range(9):
+			var px_s: float = rng.randf_range(origin_x + 5.0, origin_x + CHUNK_SIZE_M - 5.0)
+			var pz_s: float = rng.randf_range(origin_z + 5.0, origin_z + CHUNK_SIZE_M - 5.0)
+			var pid: String = "pickup_%d_%d_%d" % [coord.x, coord.y, starter_idx]
+			starter_idx += 1
+			if sqrt(px_s * px_s + pz_s * pz_s) > MAX_WORLD_R:
+				continue
+			if _sample_biome(px_s, pz_s) != Contracts.BiomeId.HOLLOWS:
+				continue
+			if _is_excluded(px_s, pz_s, 1.5, chunk_excl) or _is_road_blocked(px_s, pz_s) or _is_water(px_s, pz_s):
+				continue
+			if _sample_slope(px_s, pz_s) > MAX_SLOPE:
+				continue
+			if _harvested_ids.has(pid):
+				continue
+			var py_s: float = _sample_height(px_s, pz_s)
+			_register_starter_pickup(holder, entries, mm_buckets, coord, pid, starter_kinds[p_i % 3], px_s, py_s, pz_s, rng)
+
 	# --- 4. Wind-swaying real grass blades (Avatar lush carpet, batched into 3 MultiMeshes) ---
 	if is_near:
 		var grass_target_tufts: int = 420 if center_biome != Contracts.BiomeId.GILDED else 300
@@ -877,8 +924,8 @@ func populate_chunk(coord: Vector2i, chunk_node: Node3D, is_near: bool) -> void:
 		if items.is_empty():
 			continue
 		var parts: Dictionary = _load_tree_parts(model_id)
-		var wood_mat: ShaderMaterial = _get_bark_material(species)
-		var leaf_mat: ShaderMaterial = _get_tree_leaf_material(biome_id)
+		var wood_mat: ShaderMaterial = _get_pine_bark_material() if model_id == "highland_pine" else _get_bark_material(species)
+		var leaf_mat: ShaderMaterial = null if model_id == "highland_pine" else _get_tree_leaf_material(biome_id)
 		var has_far: bool = parts.has("far")
 
 		if parts.has("wood") and parts.has("leaves") and (is_near or not has_far):
@@ -1305,9 +1352,10 @@ func _convert_to_live_tree(crec: Dictionary, entry: Dictionary) -> HarvestableTr
 		var fmat: ShaderMaterial = _get_foliage_material(String(entry.get("mat_key", "H_berry")))
 		live.setup_forage_visual(fmesh, fmat, vscale)
 	else:
-		var parts: Dictionary = _load_tree_parts(String(entry["model_id"]))
-		var wmat: ShaderMaterial = _get_bark_material(String(entry["species"]))
-		var lmat: ShaderMaterial = _get_tree_leaf_material(int(entry["biome_id"]))
+		var model_id: String = String(entry["model_id"])
+		var parts: Dictionary = _load_tree_parts(model_id)
+		var wmat: ShaderMaterial = _get_pine_bark_material() if model_id == "highland_pine" else _get_bark_material(String(entry["species"]))
+		var lmat: ShaderMaterial = null if model_id == "highland_pine" else _get_tree_leaf_material(int(entry["biome_id"]))
 		live.setup_tree_visuals(parts.get("wood", null) as Mesh, parts.get("leaves", null) as Mesh, wmat, lmat, vscale)
 
 	entry["live_node"] = live
@@ -1582,9 +1630,80 @@ func _lily_mat(biome_id: int) -> String:
 func _vis_end_for_mesh(mesh_id: String) -> float:
 	if mesh_id in ["bush_dome", "bush_wide", "bush_tall", "hedge_low", "ivy_wall", "vine_hang", "desert_scrub", "palm_seedling", "papyrus"]:
 		return VIS_BIG
-	if mesh_id in ["flower_carpet", "glow_shroom", "lily_pad", "tough_grass"]:
+	if mesh_id in ["flower_carpet", "glow_shroom", "lily_pad", "tough_grass", "loose_twigs", "loose_flint", "loose_stone"]:
 		return VIS_LOW
 	return VIS_MID
+
+
+func _register_starter_pickup(
+	holder: Node3D,
+	entries: Dictionary,
+	mm_buckets: Dictionary,
+	coord: Vector2i,
+	node_id: String,
+	kind: String,
+	px: float,
+	py: float,
+	pz: float,
+	rng: RandomNumberGenerator
+) -> void:
+	var item_id: String = "twigs"
+	var mat_key: String = "P_twigs"
+	var pscale: float = rng.randf_range(0.95, 1.25)
+	var y_off: float = 0.03
+	if kind == "loose_flint":
+		item_id = "flint"
+		mat_key = "P_flint"
+		pscale = rng.randf_range(0.42, 0.56)
+		y_off = 0.14
+	elif kind == "loose_stone":
+		item_id = "stone"
+		mat_key = "P_stone"
+		pscale = rng.randf_range(0.28, 0.38)
+		y_off = 0.04
+	var pyaw: float = rng.randf_range(0.0, TAU)
+	var ppos := Vector3(px, py + y_off, pz)
+	var pxf := Transform3D(Basis(Vector3.UP, pyaw).scaled(Vector3.ONE * pscale), ppos)
+	var drops: Array[Dictionary] = [{"item_id": item_id, "count": 2}]
+	var rec: Dictionary = {
+		"node_id": node_id,
+		"species": kind,
+		"model_id": kind,
+		"biome_id": Contracts.BiomeId.HOLLOWS,
+		"mat_key": mat_key,
+		"xf": pxf,
+		"pos": ppos,
+		"scale": Vector3.ONE * pscale,
+		"required_tier": Contracts.ToolTier.HAND,
+		"hp": 1.0,
+		"max_hp": 1.0,
+		"drops": drops,
+		"trunk_radius": 0.62,
+		"trunk_height": 0.72,
+		"is_forageable": true,
+		"harvested": false,
+		"mm_entries": [],
+		"collider": null,
+		"live_node": null,
+	}
+	entries[node_id] = rec
+	_node_to_chunk[node_id] = coord
+
+	var bk: String = "%s|%s" % [kind, mat_key]
+	if not mm_buckets.has(bk):
+		mm_buckets[bk] = {
+			"mesh_id": kind,
+			"mat_key": mat_key,
+			"xfs": [],
+			"customs": [],
+			"node_ids": [],
+		}
+	var bucket: Dictionary = mm_buckets[bk]
+	(bucket["xfs"] as Array).append(pxf)
+	(bucket["customs"] as Array).append(Color(rng.randf(), rng.randf(), rng.randf(), 1.0))
+	(bucket["node_ids"] as Array).append(node_id)
+	var proxy: _HarvestProxy = _spawn_proxy_collider(holder, rec)
+	rec["collider"] = proxy
 
 
 # ------------------------------------------------------------------ Exclusions & Terrain ----
@@ -1697,7 +1816,7 @@ func _load_tree_parts(model_id: String) -> Dictionary:
 	if _tree_mesh_cache.has(model_id):
 		return _tree_mesh_cache[model_id] as Dictionary
 	var raw_parts: Dictionary = {}
-	var path: String = TREE_MODEL_DIR + model_id + ".glb"
+	var path: String = HIGHLAND_PINE_GLB if model_id == "highland_pine" else (TREE_MODEL_DIR + model_id + ".glb")
 	var root: Node = _instantiate_glb(path)
 	if root != null:
 		_collect_named_meshes(root, raw_parts)
@@ -1705,6 +1824,15 @@ func _load_tree_parts(model_id: String) -> Dictionary:
 	else:
 		push_warning("FoliageGenerator: missing tree GLB %s" % path)
 	var parts: Dictionary = raw_parts.duplicate()
+	if model_id == "highland_pine":
+		for k: String in raw_parts:
+			var kl: String = k.to_lower()
+			if kl.contains("trunk") or kl.contains("bark") or kl.contains("wood"):
+				parts["wood"] = raw_parts[k]
+			elif kl.contains("needle") or kl.contains("leaf") or kl.contains("canopy"):
+				parts["leaves"] = _build_highland_pine_foliage_mesh(raw_parts[k] as Mesh)
+		_tree_mesh_cache[model_id] = parts
+		return parts
 	# Case-insensitive fallback mapping (trunk/bark -> wood, leaf/canopy/crown -> leaves, lod -> far).
 	if not parts.has("wood"):
 		for k: String in raw_parts:
@@ -1728,18 +1856,139 @@ func _load_tree_parts(model_id: String) -> Dictionary:
 	return parts
 
 
+func _build_highland_pine_foliage_mesh(src_mesh: Mesh) -> Mesh:
+	if src_mesh == null or src_mesh.get_surface_count() == 0:
+		return src_mesh
+	if _cel_shader == null:
+		_cel_shader = ResourceLoader.load(SHADER_CEL_PATH) as Shader
+	var arr: Array = src_mesh.surface_get_arrays(0)
+	if arr.is_empty():
+		return src_mesh
+	var verts: PackedVector3Array = arr[Mesh.ARRAY_VERTEX] as PackedVector3Array
+	var norms: PackedVector3Array = arr[Mesh.ARRAY_NORMAL] as PackedVector3Array
+	var uvs: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV] as PackedVector2Array
+	var idxs: PackedInt32Array = arr[Mesh.ARRAY_INDEX] as PackedInt32Array
+	var has_uvs: bool = uvs.size() == verts.size()
+	var st_spruce := SurfaceTool.new()
+	st_spruce.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var st_snow := SurfaceTool.new()
+	st_snow.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var tri_count: int = (idxs.size() / 3) if idxs.size() >= 3 else (verts.size() / 3)
+	var snow_tris: int = 0
+	for ti: int in range(tri_count):
+		var i0: int = idxs[ti * 3] if idxs.size() >= 3 else (ti * 3)
+		var i1: int = idxs[ti * 3 + 1] if idxs.size() >= 3 else (ti * 3 + 1)
+		var i2: int = idxs[ti * 3 + 2] if idxs.size() >= 3 else (ti * 3 + 2)
+		var n0: Vector3 = norms[i0] if norms.size() == verts.size() else Vector3.UP
+		var n1: Vector3 = norms[i1] if norms.size() == verts.size() else Vector3.UP
+		var n2: Vector3 = norms[i2] if norms.size() == verts.size() else Vector3.UP
+		var avg_ny: float = (n0.y + n1.y + n2.y) / 3.0
+		var avg_py: float = (verts[i0].y + verts[i1].y + verts[i2].y) / 3.0
+		var is_snow: bool = avg_ny > 0.32 and avg_py > 2.2
+		var target_st: SurfaceTool = st_snow if is_snow else st_spruce
+		if is_snow:
+			snow_tris += 1
+		for vi: int in [i0, i1, i2]:
+			target_st.set_normal(norms[vi] if norms.size() == verts.size() else Vector3.UP)
+			if has_uvs:
+				target_st.set_uv(uvs[vi])
+			target_st.add_vertex(verts[vi])
+	var out_mesh := ArrayMesh.new()
+	st_spruce.commit(out_mesh)
+	var spruce_mat := ShaderMaterial.new()
+	spruce_mat.shader = _cel_shader
+	spruce_mat.next_pass = null
+	spruce_mat.set_shader_parameter("use_texture", false)
+	spruce_mat.set_shader_parameter("base_color", Color(0.18, 0.42, 0.44, 1.0))
+	spruce_mat.set_shader_parameter("albedo_saturation", 0.92)
+	spruce_mat.set_shader_parameter("edge_strength", 0.30)
+	spruce_mat.set_shader_parameter("under_fade", 0.42)
+	spruce_mat.set_shader_parameter("rim_color", Color(0.80, 0.94, 1.0, 1.0))
+	spruce_mat.set_shader_parameter("rim_intensity", 0.22)
+	spruce_mat.set_shader_parameter("self_glow", 0.16)
+	spruce_mat.set_shader_parameter("light_gain", 0.46)
+	out_mesh.surface_set_material(0, spruce_mat)
+	if snow_tris > 0:
+		st_snow.commit(out_mesh)
+		var snow_mat := ShaderMaterial.new()
+		snow_mat.shader = _cel_shader
+		snow_mat.next_pass = null
+		snow_mat.set_shader_parameter("use_texture", false)
+		snow_mat.set_shader_parameter("base_color", Color(0.88, 0.94, 0.99, 1.0))
+		snow_mat.set_shader_parameter("albedo_saturation", 0.45)
+		snow_mat.set_shader_parameter("edge_strength", 0.14)
+		snow_mat.set_shader_parameter("under_fade", 0.18)
+		snow_mat.set_shader_parameter("rim_color", Color(0.94, 0.99, 1.0, 1.0))
+		snow_mat.set_shader_parameter("rim_intensity", 0.20)
+		snow_mat.set_shader_parameter("self_glow", 0.24)
+		snow_mat.set_shader_parameter("light_gain", 0.46)
+		out_mesh.surface_set_material(1, snow_mat)
+	return out_mesh
+
+
 func _load_foliage_mesh(mesh_id: String) -> Mesh:
 	if _foliage_mesh_cache.has(mesh_id):
 		return _foliage_mesh_cache[mesh_id] as Mesh
-	var path: String = FOLIAGE_MODEL_DIR + mesh_id + ".glb"
-	var root: Node = _instantiate_glb(path)
-	var mesh: Mesh = _first_mesh(root) if root != null else null
-	if root != null:
-		root.free()
+	var mesh: Mesh = null
+	if mesh_id == "loose_twigs":
+		mesh = _ensure_twig_bundle_mesh()
+	elif mesh_id == "loose_flint":
+		var froot: Node = _instantiate_glb(ORE_CHUNK_GLB)
+		mesh = _first_mesh(froot) if froot != null else null
+		if froot != null:
+			froot.free()
+	elif mesh_id == "loose_stone":
+		var sroot: Node = _instantiate_glb(CLIFF_ROCK_S_GLB)
+		mesh = _first_mesh(sroot) if sroot != null else null
+		if sroot != null:
+			sroot.free()
+	else:
+		var path: String = FOLIAGE_MODEL_DIR + mesh_id + ".glb"
+		var root: Node = _instantiate_glb(path)
+		mesh = _first_mesh(root) if root != null else null
+		if root != null:
+			root.free()
 	if mesh == null:
-		push_warning("FoliageGenerator: missing foliage GLB %s" % path)
+		push_warning("FoliageGenerator: missing foliage GLB %s" % mesh_id)
 	_foliage_mesh_cache[mesh_id] = mesh
 	return mesh
+
+
+static func _ensure_twig_bundle_mesh() -> ArrayMesh:
+	if _twig_bundle_mesh != null:
+		return _twig_bundle_mesh
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var specs: Array = [
+		[Vector3(-0.36, 0.04, -0.06), Vector3(0.38, 0.08, 0.07), 0.032],
+		[Vector3(-0.30, 0.06, 0.14), Vector3(0.32, 0.11, -0.14), 0.028],
+		[Vector3(-0.18, 0.09, -0.22), Vector3(0.24, 0.05, 0.22), 0.026],
+		[Vector3(-0.28, 0.11, 0.02), Vector3(0.28, 0.15, 0.10), 0.022],
+		[Vector3(0.02, 0.07, -0.02), Vector3(0.26, 0.19, -0.16), 0.018],
+	]
+	const SIDES: int = 5
+	for sp: Array in specs:
+		var a: Vector3 = sp[0]
+		var b: Vector3 = sp[1]
+		var r: float = float(sp[2])
+		var axis: Vector3 = (b - a).normalized()
+		var up_ref: Vector3 = Vector3.UP if absf(axis.y) < 0.9 else Vector3.RIGHT
+		var t1: Vector3 = axis.cross(up_ref).normalized()
+		var t2: Vector3 = axis.cross(t1).normalized()
+		var ring_a: Array[Vector3] = []
+		var ring_b: Array[Vector3] = []
+		for si: int in range(SIDES):
+			var ang: float = TAU * float(si) / float(SIDES)
+			var off: Vector3 = (t1 * cos(ang) + t2 * sin(ang)) * r
+			ring_a.append(a + off)
+			ring_b.append(b + off * 0.72)
+		for si: int in range(SIDES):
+			var nsi: int = (si + 1) % SIDES
+			st.add_vertex(ring_a[si]); st.add_vertex(ring_b[si]); st.add_vertex(ring_b[nsi])
+			st.add_vertex(ring_a[si]); st.add_vertex(ring_b[nsi]); st.add_vertex(ring_a[nsi])
+	st.generate_normals()
+	_twig_bundle_mesh = st.commit()
+	return _twig_bundle_mesh
 
 
 func _instantiate_glb(path: String) -> Node:
@@ -1817,6 +2066,33 @@ func _get_bark_material(species: String) -> ShaderMaterial:
 	return mat
 
 
+func _get_pine_bark_material() -> ShaderMaterial:
+	if _bark_material_cache.has("pine_snow_bark"):
+		return _bark_material_cache["pine_snow_bark"] as ShaderMaterial
+	if _cel_shader == null:
+		_cel_shader = ResourceLoader.load(SHADER_CEL_PATH) as Shader
+	var mat: ShaderMaterial = ShaderMaterial.new()
+	mat.shader = _cel_shader
+	mat.next_pass = null
+	var tex: Texture2D = _load_tex(TREE_TEX_DIR + "bark_acacia.png")
+	mat.set_shader_parameter("base_color", Color(0.84, 0.89, 0.96, 1.0) if tex != null else Color(0.42, 0.38, 0.36, 1.0))
+	mat.set_shader_parameter("use_texture", tex != null)
+	if tex != null:
+		mat.set_shader_parameter("albedo_tex", tex)
+	mat.set_shader_parameter("map_mode", 2)
+	mat.set_shader_parameter("map_tile", 0.42)
+	mat.set_shader_parameter("albedo_saturation", 0.52)
+	mat.set_shader_parameter("gloss", 0.0)
+	mat.set_shader_parameter("matte_shine", 0.0)
+	mat.set_shader_parameter("self_glow", 0.16)
+	mat.set_shader_parameter("edge_strength", 0.36)
+	mat.set_shader_parameter("under_fade", 0.28)
+	mat.set_shader_parameter("rim_color", Color(0.84, 0.94, 1.0, 1.0))
+	mat.set_shader_parameter("rim_intensity", 0.18)
+	_bark_material_cache["pine_snow_bark"] = mat
+	return mat
+
+
 func _get_tree_leaf_material(biome_id: int) -> ShaderMaterial:
 	match biome_id:
 		Contracts.BiomeId.MYCELIAL:
@@ -1830,6 +2106,42 @@ func _get_tree_leaf_material(biome_id: int) -> ShaderMaterial:
 func _get_foliage_material(mat_key: String) -> ShaderMaterial:
 	if _material_cache.has(mat_key):
 		return _material_cache[mat_key] as ShaderMaterial
+	if mat_key in ["P_twigs", "P_flint", "P_stone"]:
+		if _cel_shader == null:
+			_cel_shader = ResourceLoader.load(SHADER_CEL_PATH) as Shader
+		var pmat := ShaderMaterial.new()
+		pmat.shader = _cel_shader
+		pmat.next_pass = null
+		pmat.set_shader_parameter("map_mode", 2)
+		pmat.set_shader_parameter("rim_color", Color(0.76, 0.97, 1.0, 1.0))
+		pmat.set_shader_parameter("rim_intensity", 0.26)
+		pmat.set_shader_parameter("self_glow", 0.22)
+		if mat_key == "P_twigs":
+			var btex: Texture2D = _load_tex(TREE_TEX_DIR + "bark_woodland.png")
+			pmat.set_shader_parameter("use_texture", btex != null)
+			if btex != null:
+				pmat.set_shader_parameter("albedo_tex", btex)
+			pmat.set_shader_parameter("map_tile", 1.8)
+			pmat.set_shader_parameter("base_color", Color(0.86, 0.72, 0.56, 1.0))
+			pmat.set_shader_parameter("albedo_saturation", 0.78)
+			pmat.set_shader_parameter("edge_strength", 0.36)
+		elif mat_key == "P_flint":
+			pmat.set_shader_parameter("use_texture", false)
+			pmat.set_shader_parameter("base_color", Color(0.32, 0.39, 0.50, 1.0))
+			pmat.set_shader_parameter("matte_shine", 0.50)
+			pmat.set_shader_parameter("gloss", 0.25)
+			pmat.set_shader_parameter("edge_strength", 0.34)
+		else:
+			var rtex: Texture2D = _load_tex(ARENA_TEX_DIR + "rock_cliff_albedo.png")
+			pmat.set_shader_parameter("use_texture", rtex != null)
+			if rtex != null:
+				pmat.set_shader_parameter("albedo_tex", rtex)
+			pmat.set_shader_parameter("map_tile", 0.9)
+			pmat.set_shader_parameter("base_color", Color(0.82, 0.84, 0.78, 1.0))
+			pmat.set_shader_parameter("albedo_saturation", 0.45)
+			pmat.set_shader_parameter("edge_strength", 0.28)
+		_material_cache[mat_key] = pmat
+		return pmat
 	var cfg: Dictionary = MAT_CONFIGS.get(mat_key, MAT_CONFIGS["H_plant"])
 	var is_leaf: bool = String(cfg.get("shader", "plant")) == "leaf"
 	var mat: ShaderMaterial = ShaderMaterial.new()

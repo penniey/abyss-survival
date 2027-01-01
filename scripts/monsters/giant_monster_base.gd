@@ -23,6 +23,7 @@ signal telegraph_emitted(pos: Vector3, radius: float, duration_s: float, color: 
 
 const VALID_STATES: Array[String] = [
 	"patrol",
+	"flee",
 	"chase",
 	"windup",
 	"active",
@@ -34,6 +35,9 @@ const VALID_STATES: Array[String] = [
 
 const DEFAULT_KNEEL_DURATION_S: float = 3.8
 const DEFAULT_PARRY_STUN_S: float = 2.0
+const FLEE_PANIC_DURATION_S: float = 6.0
+const FLEE_SPEED_MULT: float = 1.25
+const FLEE_HYSTERESIS_MULT: float = 1.45
 const WEAKPOINT_DAMAGE_MULT: float = 2.0
 const PARRY_COUNTER_MULT: float = 2.0
 const COOP_HP_PER_PLAYER: float = 0.40
@@ -79,6 +83,8 @@ static var _telegraph_script: Script = null
 @export var kneel_duration_s: float = DEFAULT_KNEEL_DURATION_S
 @export var is_boss: bool = false
 @export var is_passive_until_hit: bool = false
+@export var is_skittish_prey: bool = false
+@export var flee_radius_m: float = 14.0
 @export var is_flying: bool = false
 @export var flight_hover_min_m: float = 6.0
 @export var flight_hover_max_m: float = 16.0
@@ -126,6 +132,8 @@ var _active_kneel_duration_s: float = DEFAULT_KNEEL_DURATION_S
 var _attack_cooldown_timer: float = 0.0
 var _patrol_target: Vector3 = Vector3.ZERO
 var _patrol_wait_s: float = 0.0
+var _flee_panic_timer: float = 0.0
+var _flee_from_pos: Vector3 = Vector3.ZERO
 var _home_captured: bool = false
 var _scaling_captured: bool = false
 var _base_stats_explicit: bool = false
@@ -260,6 +268,10 @@ func is_parry_stunned() -> bool:
 
 func is_staggered() -> bool:
 	return state == "kneel" or state == "parry_stun"
+
+
+func get_is_fleeing() -> bool:
+	return state == "flee"
 
 
 func get_weakpoint_local_y() -> float:
@@ -525,6 +537,17 @@ func apply_damage(packet: Dictionary) -> Dictionary:
 		provoked = true
 		if source_id > 0:
 			add_threat(source_id, maxf(final_dmg, 1.0))
+		if is_skittish_prey:
+			_flee_panic_timer = FLEE_PANIC_DURATION_S
+			var knock_var: Variant = packet.get("knock_dir", null)
+			var src_pos: Vector3 = _get_target_pos_by_peer(source_id)
+			if src_pos.is_finite():
+				_flee_from_pos = src_pos
+			elif knock_var is Vector3 and (knock_var as Vector3).length_squared() > 0.001:
+				var kd: Vector3 = (knock_var as Vector3).normalized()
+				_flee_from_pos = get_world_pos() - kd * 8.0
+			else:
+				_flee_from_pos = get_world_pos() + Vector3(sin(rotation.y), 0.0, cos(rotation.y)) * -8.0
 
 	_trigger_hit_flash()
 
@@ -547,6 +570,8 @@ func apply_damage(packet: Dictionary) -> Dictionary:
 			if max_poise > 0.0 and current_poise >= max_poise:
 				force_kneel()
 				did_kneel = true
+		if is_skittish_prey and not did_kneel and state != "kneel" and state != "parry_stun":
+			set_state("flee")
 
 		_on_phase_check(current_hp / maxf(1.0, max_hp))
 		damaged.emit(final_dmg, is_wp, current_hp)
@@ -666,6 +691,8 @@ func step_ai(delta: float) -> void:
 	match state:
 		"patrol":
 			_step_patrol(dt)
+		"flee":
+			_step_flee(dt)
 		"chase":
 			_step_chase(dt)
 		"windup":
@@ -696,10 +723,23 @@ func step_ai(delta: float) -> void:
 
 
 func _step_patrol(dt: float) -> void:
-	var target: Node3D = get_current_target_node()
-	if target != null:
-		set_state("chase")
-		return
+	if is_skittish_prey:
+		var threat: Node3D = _find_nearest_living_target_in_radius(flee_radius_m)
+		if threat != null:
+			_flee_from_pos = threat.global_position if threat.is_inside_tree() else threat.position
+			_flee_panic_timer = maxf(_flee_panic_timer, 2.2)
+			set_state("flee")
+			_step_flee(dt)
+			return
+		if _flee_panic_timer > 0.0:
+			set_state("flee")
+			_step_flee(dt)
+			return
+	else:
+		var target: Node3D = get_current_target_node()
+		if target != null:
+			set_state("chase")
+			return
 
 	var anchor: Vector3 = home_pos if _home_captured else get_world_pos()
 	var my_pos: Vector3 = get_world_pos()
@@ -727,7 +767,50 @@ func _step_patrol(dt: float) -> void:
 	_update_flight_height(my_pos, dt)
 
 
+func _step_flee(dt: float) -> void:
+	var my_pos: Vector3 = get_world_pos()
+	var nearest: Node3D = _find_nearest_living_target_in_radius(flee_radius_m * FLEE_HYSTERESIS_MULT)
+	if nearest != null:
+		_flee_from_pos = nearest.global_position if nearest.is_inside_tree() else nearest.position
+		_flee_panic_timer = maxf(_flee_panic_timer, 1.5)
+	elif _flee_panic_timer <= 0.0:
+		clear_threat()
+		provoked = false
+		_patrol_target = my_pos
+		_patrol_wait_s = _rng.randf_range(1.2, 2.4)
+		set_state("patrol")
+		return
+
+	var away := Vector3(my_pos.x - _flee_from_pos.x, 0.0, my_pos.z - _flee_from_pos.z)
+	if away.length_squared() < 0.01:
+		away = Vector3(-sin(rotation.y), 0.0, -cos(rotation.y))
+	else:
+		away = away.normalized()
+
+	# Gently curve back if approaching world edge or far outside home leash.
+	var anchor: Vector3 = home_pos if _home_captured else my_pos
+	var edge_limit: float = Contracts.WORLD_HALF_M - 45.0
+	if absf(my_pos.x) > edge_limit or absf(my_pos.z) > edge_limit:
+		var inward := Vector3(-my_pos.x, 0.0, -my_pos.z).normalized()
+		away = away.lerp(inward, 0.65).normalized()
+	elif _dist_xz_sq(my_pos, anchor) > leash_radius * leash_radius * 1.44:
+		var tangent := Vector3(-away.z, 0.0, away.x)
+		var to_home := Vector3(anchor.x - my_pos.x, 0.0, anchor.z - my_pos.z).normalized()
+		if tangent.dot(to_home) < 0.0:
+			tangent = -tangent
+		away = (away * 0.45 + tangent * 0.55).normalized()
+
+	var flee_spd: float = move_speed * FLEE_SPEED_MULT
+	velocity.x = away.x * flee_spd
+	velocity.z = away.z * flee_spd
+	_face_direction(away, dt * 1.5)
+	_update_flight_height(my_pos, dt)
+
+
 func _step_chase(dt: float) -> void:
+	if is_skittish_prey:
+		set_state("flee")
+		return
 	var target: Node3D = get_current_target_node()
 	var my_pos: Vector3 = get_world_pos()
 	var anchor: Vector3 = home_pos if _home_captured else my_pos
@@ -792,7 +875,9 @@ func _step_recovery(dt: float) -> void:
 	velocity.x = lerpf(velocity.x, 0.0, minf(1.0, dt * 10.0))
 	velocity.z = lerpf(velocity.z, 0.0, minf(1.0, dt * 10.0))
 	if state_time >= attack_recovery_s:
-		if get_current_target_node() != null:
+		if is_skittish_prey:
+			set_state("flee" if (_flee_panic_timer > 0.0 or _find_nearest_living_target_in_radius(flee_radius_m) != null) else "patrol")
+		elif get_current_target_node() != null:
 			set_state("chase")
 		else:
 			set_state("patrol")
@@ -803,7 +888,9 @@ func _step_kneel(dt: float) -> void:
 	velocity.z = lerpf(velocity.z, 0.0, minf(1.0, dt * 12.0))
 	if state_time >= _active_kneel_duration_s:
 		current_poise = 0.0
-		if get_current_target_node() != null:
+		if is_skittish_prey:
+			set_state("flee" if (_flee_panic_timer > 0.0 or _find_nearest_living_target_in_radius(flee_radius_m) != null) else "patrol")
+		elif get_current_target_node() != null:
 			set_state("chase")
 		else:
 			set_state("patrol")
@@ -813,7 +900,10 @@ func _step_parry_stun(dt: float) -> void:
 	velocity.x = lerpf(velocity.x, 0.0, minf(1.0, dt * 12.0))
 	velocity.z = lerpf(velocity.z, 0.0, minf(1.0, dt * 12.0))
 	if state_time >= _stun_duration_s:
-		set_state("recovery")
+		if is_skittish_prey:
+			set_state("flee" if (_flee_panic_timer > 0.0 or _find_nearest_living_target_in_radius(flee_radius_m) != null) else "patrol")
+		else:
+			set_state("recovery")
 
 
 # ---------------------------------------------------------------------------
@@ -1083,6 +1173,8 @@ func _tick_visual_feedback(dt: float) -> void:
 func _tick_timers(dt: float) -> void:
 	if _attack_cooldown_timer > 0.0:
 		_attack_cooldown_timer = maxf(0.0, _attack_cooldown_timer - dt)
+	if _flee_panic_timer > 0.0:
+		_flee_panic_timer = maxf(0.0, _flee_panic_timer - dt)
 	if state != "kneel" and state != "dead" and current_poise > 0.0:
 		if _poise_decay_delay > 0.0:
 			_poise_decay_delay = maxf(0.0, _poise_decay_delay - dt)
@@ -1164,6 +1256,39 @@ func _collect_target_nodes() -> Dictionary:
 					if not out.has(pid):
 						out[pid] = n3
 	return out
+
+
+func _find_nearest_living_target_in_radius(radius_m: float) -> Node3D:
+	if radius_m <= 0.0:
+		return null
+	var targets: Dictionary = _collect_target_nodes()
+	if targets.is_empty():
+		return null
+	var my_pos: Vector3 = get_world_pos()
+	var max_sq: float = radius_m * radius_m
+	var best_node: Node3D = null
+	var best_sq: float = INF
+	for node_var in targets.values():
+		var node: Node3D = node_var as Node3D
+		if node == null or not _is_target_alive(node):
+			continue
+		var tpos: Vector3 = node.global_position if node.is_inside_tree() else node.position
+		var d_sq: float = _dist_xz_sq(tpos, my_pos)
+		if d_sq <= max_sq and d_sq < best_sq:
+			best_sq = d_sq
+			best_node = node
+	return best_node
+
+
+func _get_target_pos_by_peer(peer_id: int) -> Vector3:
+	if peer_id <= 0:
+		return Vector3(INF, INF, INF)
+	var targets: Dictionary = _collect_target_nodes()
+	if targets.has(peer_id):
+		var node: Node3D = targets[peer_id] as Node3D
+		if node != null and is_instance_valid(node):
+			return node.global_position if node.is_inside_tree() else node.position
+	return Vector3(INF, INF, INF)
 
 
 func _extract_peer_id(node: Node3D) -> int:

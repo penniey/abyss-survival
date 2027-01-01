@@ -231,7 +231,7 @@
         "sovereign_resin_core"
       ],
       "craft_time_s": 2.0,
-      "desc": "Tightly layered linen reinforced with spore silk against desert chill."
+      "desc": "Tightly layered linen reinforced with spore silk against alpine frost."
     },
     {
       "id": "craft_build_hammer",
@@ -537,7 +537,7 @@
         "colossus_heartstone"
       ],
       "craft_time_s": 1.0,
-      "desc": "Keened silver head that cleaves gnarlwood and dense drywood acacia.",
+      "desc": "Keened silver head that cleaves gnarlwood and dense frost-hardened acacia.",
       "max_quality": 4,
       "upgrade_ingredients": [
         {
@@ -607,7 +607,7 @@
         "sovereign_resin_core"
       ],
       "craft_time_s": 1.0,
-      "desc": "Heavy gilded hatchet that brings down the oldest canyon trunks in moments.",
+      "desc": "Heavy gilded hatchet that brings down the oldest frostbound trunks in moments.",
       "max_quality": 4,
       "upgrade_ingredients": [
         {
@@ -725,6 +725,45 @@
       "upgrade_ingredients": [
         {
           "id": "flint",
+          "count": 3
+        },
+        {
+          "id": "boar_hide",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "craft_copper_knife",
+      "name": "Copper Knife",
+      "category": "weapon",
+      "output": "copper_knife",
+      "output_count": 1,
+      "station": "workbench",
+      "station_level": 1,
+      "ingredients": [
+        {
+          "id": "wood",
+          "count": 2
+        },
+        {
+          "id": "copper_ingot",
+          "count": 5
+        },
+        {
+          "id": "boar_hide",
+          "count": 2
+        }
+      ],
+      "boss_keys_required": [
+        "colossus_heartstone"
+      ],
+      "craft_time_s": 1.0,
+      "desc": "Forged copper hunting blade built for swift close strikes and clean field harvests.",
+      "max_quality": 4,
+      "upgrade_ingredients": [
+        {
+          "id": "copper_ingot",
           "count": 3
         },
         {
@@ -872,6 +911,123 @@
         {
           "id": "copper_ingot",
           "count": 5
+        }
+      ]
+    },
+    {
+      "id": "craft_aether_knife",
+      "name": "Aether-Silver Knife",
+      "category": "weapon",
+      "output": "aether_knife",
+      "output_count": 1,
+      "station": "forge",
+      "station_level": 2,
+      "ingredients": [
+        {
+          "id": "gnarlwood",
+          "count": 2
+        },
+        {
+          "id": "aether_silver_ingot",
+          "count": 7
+        },
+        {
+          "id": "fine_leather",
+          "count": 2
+        }
+      ],
+      "boss_keys_required": [
+        "colossus_heartstone"
+      ],
+      "craft_time_s": 1.0,
+      "desc": "Razor-keen silver hunting knife that slips past chitin plates and dresses prey cleanly.",
+      "max_quality": 4,
+      "upgrade_ingredients": [
+        {
+          "id": "aether_silver_ingot",
+          "count": 4
+        },
+        {
+          "id": "fine_leather",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "craft_aether_spear",
+      "name": "Aether-Silver Spear",
+      "category": "weapon",
+      "output": "aether_spear",
+      "output_count": 1,
+      "station": "forge",
+      "station_level": 2,
+      "ingredients": [
+        {
+          "id": "gnarlwood",
+          "count": 6
+        },
+        {
+          "id": "aether_silver_ingot",
+          "count": 9
+        },
+        {
+          "id": "fine_leather",
+          "count": 2
+        }
+      ],
+      "boss_keys_required": [
+        "colossus_heartstone"
+      ],
+      "craft_time_s": 1.0,
+      "desc": "Long cold-forged silver spear balanced for swift thrusts across spore-lit hollows.",
+      "max_quality": 4,
+      "upgrade_ingredients": [
+        {
+          "id": "aether_silver_ingot",
+          "count": 4
+        },
+        {
+          "id": "gnarlwood",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "craft_aether_waraxe",
+      "name": "Aether-Silver Waraxe",
+      "category": "weapon",
+      "output": "aether_waraxe",
+      "output_count": 1,
+      "station": "forge",
+      "station_level": 2,
+      "ingredients": [
+        {
+          "id": "gnarlwood",
+          "count": 5
+        },
+        {
+          "id": "aether_silver_ingot",
+          "count": 14
+        },
+        {
+          "id": "fine_leather",
+          "count": 2
+        }
+      ],
+      "boss_keys_required": [
+        "colossus_heartstone"
+      ],
+      "craft_time_s": 1.0,
+      "desc": "Heavy bearded silver axe built to crack armored shells and cleave dense gnarlwood.",
+      "max_quality": 4,
+      "upgrade_ingredients": [
+        {
+          "id": "aether_silver_ingot",
+          "count": 6
+        },
+        {
+          "id": "gnarlwood",
+          "count": 2
         }
       ]
     },
@@ -1063,6 +1219,84 @@
       ]
     },
     {
+      "id": "craft_sunsteel_knife",
+      "name": "Sunsteel Knife",
+      "category": "weapon",
+      "output": "sunsteel_knife",
+      "output_count": 1,
+      "station": "forge",
+      "station_level": 3,
+      "ingredients": [
+        {
+          "id": "acacia_wood",
+          "count": 2
+        },
+        {
+          "id": "sunsteel_ingot",
+          "count": 9
+        },
+        {
+          "id": "fine_cloth",
+          "count": 2
+        }
+      ],
+      "boss_keys_required": [
+        "sovereign_resin_core"
+      ],
+      "craft_time_s": 1.0,
+      "desc": "Frost-tempered sunsteel hunting blade forged for blistering flurries and clean alpine harvests.",
+      "max_quality": 4,
+      "upgrade_ingredients": [
+        {
+          "id": "sunsteel_ingot",
+          "count": 4
+        },
+        {
+          "id": "fine_cloth",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "craft_sunsteel_spear",
+      "name": "Sunsteel Spear",
+      "category": "weapon",
+      "output": "sunsteel_spear",
+      "output_count": 1,
+      "station": "forge",
+      "station_level": 3,
+      "ingredients": [
+        {
+          "id": "acacia_wood",
+          "count": 6
+        },
+        {
+          "id": "sunsteel_ingot",
+          "count": 12
+        },
+        {
+          "id": "fine_cloth",
+          "count": 2
+        }
+      ],
+      "boss_keys_required": [
+        "sovereign_resin_core"
+      ],
+      "craft_time_s": 1.0,
+      "desc": "Gleaming frost-forged spear tipped in radiant sunsteel for piercing peak guardians at reach.",
+      "max_quality": 4,
+      "upgrade_ingredients": [
+        {
+          "id": "sunsteel_ingot",
+          "count": 5
+        },
+        {
+          "id": "acacia_wood",
+          "count": 2
+        }
+      ]
+    },
+    {
       "id": "craft_sunsteel_blade",
       "name": "Sunsteel Blade",
       "category": "weapon",
@@ -1205,7 +1439,7 @@
         "crown_of_khafre"
       ],
       "craft_time_s": 1.0,
-      "desc": "Peerless blade forged from the Sunless Colossus crown and gilded alloy. Pure steel perfection.",
+      "desc": "Peerless blade forged from the Frostbound Colossus crown and frost-gilded alloy. Pure steel perfection.",
       "max_quality": 4,
       "upgrade_ingredients": [
         {
@@ -1249,7 +1483,8 @@
           "id": "fiber",
           "count": 3
         }
-      ]
+      ],
+      "melee_only_hidden": true
     },
     {
       "id": "craft_gnarl_recurve_bow",
@@ -1288,7 +1523,8 @@
           "id": "spore_silk",
           "count": 3
         }
-      ]
+      ],
+      "melee_only_hidden": true
     },
     {
       "id": "craft_gale_sun_bow",
@@ -1320,7 +1556,7 @@
         "sovereign_resin_core"
       ],
       "craft_time_s": 1.0,
-      "desc": "Sunsteel-inlaid acacia recurve that launches arrows across wide desert chasms.",
+      "desc": "Sunsteel-inlaid acacia recurve that launches arrows across wide glacial chasms.",
       "max_quality": 4,
       "upgrade_ingredients": [
         {
@@ -1331,7 +1567,8 @@
           "id": "fine_cloth",
           "count": 2
         }
-      ]
+      ],
+      "melee_only_hidden": true
     },
     {
       "id": "craft_wood_arrow",
@@ -1353,7 +1590,8 @@
       ],
       "boss_keys_required": [],
       "craft_time_s": 1.0,
-      "desc": "Fire-hardened twig shaft. Light, cheap, and better than throwing stones."
+      "desc": "Fire-hardened twig shaft. Light, cheap, and better than throwing stones.",
+      "melee_only_hidden": true
     },
     {
       "id": "craft_flint_arrow",
@@ -1379,7 +1617,8 @@
       ],
       "boss_keys_required": [],
       "craft_time_s": 1.0,
-      "desc": "Balanced shaft tipped with sharp river flint for hunting hollow game."
+      "desc": "Balanced shaft tipped with sharp river flint for hunting hollow game.",
+      "melee_only_hidden": true
     },
     {
       "id": "craft_chitin_arrow",
@@ -1407,7 +1646,8 @@
         "colossus_heartstone"
       ],
       "craft_time_s": 1.0,
-      "desc": "Serrated razor chitin tip that jars armored fungal beasts."
+      "desc": "Serrated razor chitin tip that jars armored fungal beasts.",
+      "melee_only_hidden": true
     },
     {
       "id": "craft_aether_arrow",
@@ -1435,7 +1675,8 @@
         "colossus_heartstone"
       ],
       "craft_time_s": 1.0,
-      "desc": "Sleek silver-headed shaft that holds true through subterranean updrafts."
+      "desc": "Sleek silver-headed shaft that holds true through subterranean updrafts.",
+      "melee_only_hidden": true
     },
     {
       "id": "craft_sunsteel_arrow",
@@ -1463,7 +1704,8 @@
         "sovereign_resin_core"
       ],
       "craft_time_s": 1.0,
-      "desc": "Weighted golden broadhead capable of piercing thick sandstone plates."
+      "desc": "Weighted golden broadhead capable of piercing thick frost-forged plates.",
+      "melee_only_hidden": true
     },
     {
       "id": "craft_obsidian_arrow",
@@ -1491,7 +1733,8 @@
         "sovereign_resin_core"
       ],
       "craft_time_s": 1.0,
-      "desc": "Razor-flaked obsidian gold head built for felling colossi at range."
+      "desc": "Razor-flaked obsidian gold head built for felling colossi at range.",
+      "melee_only_hidden": true
     },
     {
       "id": "craft_wood_buckler",
@@ -1507,11 +1750,11 @@
           "count": 6
         },
         {
-          "id": "boar_hide",
-          "count": 2
+          "id": "fiber",
+          "count": 4
         },
         {
-          "id": "resin",
+          "id": "flint",
           "count": 2
         }
       ],
@@ -1525,7 +1768,7 @@
           "count": 3
         },
         {
-          "id": "boar_hide",
+          "id": "fiber",
           "count": 2
         }
       ]
@@ -2122,7 +2365,7 @@
         "sovereign_resin_core"
       ],
       "craft_time_s": 1.0,
-      "desc": "Layered sandstone-dyed hood shielding against searing dry vents.",
+      "desc": "Layered frost-dyed hood shielding against biting glacial gales.",
       "max_quality": 4,
       "upgrade_ingredients": [
         {
@@ -2161,7 +2404,7 @@
         "sovereign_resin_core"
       ],
       "craft_time_s": 1.0,
-      "desc": "Tight gilded wraps reinforcing agility through deep ruins.",
+      "desc": "Tight frost-gilded wraps reinforcing agility through frozen ancient ruins.",
       "max_quality": 4,
       "upgrade_ingredients": [
         {
@@ -2200,7 +2443,7 @@
         "sovereign_resin_core"
       ],
       "craft_time_s": 1.0,
-      "desc": "Light reinforced trousers braided with saffron-dusted silk.",
+      "desc": "Light reinforced trousers braided with frost-gold dusted silk.",
       "max_quality": 4,
       "upgrade_ingredients": [
         {
@@ -2239,7 +2482,7 @@
         "sovereign_resin_core"
       ],
       "craft_time_s": 1.0,
-      "desc": "Radiant gilded helm forged to stare down the Sunless Colossus.",
+      "desc": "Radiant frost-forged helm crafted to stare down the Frostbound Colossus.",
       "max_quality": 4,
       "upgrade_ingredients": [
         {
@@ -2309,7 +2552,7 @@
         "sovereign_resin_core"
       ],
       "craft_time_s": 1.0,
-      "desc": "Balanced golden legplates allowing firm footing on shifting stone.",
+      "desc": "Balanced gilded legplates allowing firm footing on windswept ice and stone.",
       "max_quality": 4,
       "upgrade_ingredients": [
         {
@@ -2436,7 +2679,7 @@
         "sovereign_resin_core"
       ],
       "craft_time_s": 1.0,
-      "desc": "Feather-light gilded cloth framed in sunsteel. Crosses entire canyons with minimal sink.",
+      "desc": "Feather-light gilded cloth framed in sunsteel. Crosses wide glacial peaks with minimal sink.",
       "max_quality": 4,
       "upgrade_ingredients": [
         {
@@ -2563,7 +2806,7 @@
         "sovereign_resin_core"
       ],
       "craft_time_s": 1.0,
-      "desc": "Brilliant sunsteel prism illuminating distant mesas and crypt arches like noon under earth.",
+      "desc": "Brilliant sunsteel prism illuminating snowy peaks and frozen ruin arches like high noon.",
       "max_quality": 4,
       "upgrade_ingredients": [
         {
@@ -2818,7 +3061,7 @@
         "sovereign_resin_core"
       ],
       "craft_time_s": 5.5,
-      "desc": "Dense spiced flatbread baked from heirloom tomb grain."
+      "desc": "Dense spiced flatbread baked from preserved ancient ruin grain."
     },
     {
       "id": "craft_roasted_lotus",
@@ -3038,7 +3281,7 @@
         "sovereign_resin_core"
       ],
       "craft_time_s": 1.0,
-      "desc": "Lotus-steeped tonic protecting against scorching dry vents for five minutes."
+      "desc": "Lotus-steeped warming tonic protecting against biting glacial winds for five minutes."
     },
     {
       "id": "craft_greater_poultice",

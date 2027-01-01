@@ -1,17 +1,34 @@
 class_name MobsHollows
 extends RefCounted
 
-## Biome 0 (HOLLOWS — The Sunken Hollows) monster factories for Abyssal Vale.
+## Biome 0 (HOLLOWS — Forest Dungeon Ruins) monster & wildlife factories for Abyssal Vale.
 ## All models use the exact Abyss Venture Slime Style (SlimeMat cel shaders,
 ## clean painted colour, shadows in each object's deeper hue, zero black outlines).
 ##
-## Monsters (forward = -Z to match GiantMonsterBase._face_direction):
-## 1. Cave Boar (1.6 m) — passive-until-hit agile wildlife, charge telegraph.
-## 2. Stone-Back Brute (6.0 m) — moss-crusted beveled stone+flesh brute, stomp AoE.
-## 3. Hollow Warlord (9.0 m) — scaled goblin_warlord_v3 GLB + club/shield/horn sockets.
-## 4. Cliff Stalker (12.0 m) — sculpted chitin/bone multi-limbed predator, scythe lunge & leap.
+## Fauna & Monsters (forward = -Z to match GiantMonsterBase._face_direction, grounded y = 0):
+## 1. Cave Boar (1.6 m) — forest_boar.glb, passive-until-hit agile wildlife, charge telegraph.
+## 2. Forest Stag (2.15 m) — forest_stag.glb, skittish grazing prey (flees approaching players).
+## 3. Stone-Back Brute (6.0 m) — stone_brute.glb, moss-armored stone golem + glowing cyan rune core.
+## 4. Hollow Warlord (9.0 m) — goblin_warlord_v3.glb + club/vertical forearm shield/horn sockets.
+## 5. Cliff Stalker (12.0 m) — cliff_stalker.glb, scaled apex predator, scythe lunge & leap.
 
 const _GiantMonsterBase := preload("res://scripts/monsters/giant_monster_base.gd")
+
+const BOAR_GLB_PATH: String = "res://assets/models/fauna/forest_boar.glb"
+const BOAR_NATIVE_HEIGHT_M: float = 1.404
+const BOAR_TARGET_HEIGHT_M: float = 1.60
+
+const STAG_GLB_PATH: String = "res://assets/models/fauna/forest_stag.glb"
+const STAG_NATIVE_HEIGHT_M: float = 2.15
+const STAG_TARGET_HEIGHT_M: float = 2.15
+
+const BRUTE_GLB_PATH: String = "res://assets/models/fauna/stone_brute.glb"
+const BRUTE_NATIVE_HEIGHT_M: float = 6.00
+const BRUTE_TARGET_HEIGHT_M: float = 6.00
+
+const STALKER_GLB_PATH: String = "res://assets/models/fauna/cliff_stalker.glb"
+const STALKER_NATIVE_HEIGHT_M: float = 4.50
+const STALKER_TARGET_HEIGHT_M: float = 12.0
 
 const WARLORD_GLB_PATH: String = "res://assets/models/v3/goblin_warlord/goblin_warlord_v3.glb"
 const WARLORD_CLUB_GLB_PATH: String = "res://assets/models/v3/goblin_warlord/SM_GoblinWarlordClub_v3.glb"
@@ -24,7 +41,7 @@ const WARLORD_TARGET_HEIGHT_M: float = 9.0
 # local offsets/scales in meters must be multiplied by 100.0 to match world meters.
 const WARLORD_BONE_UNIT_SCALE: float = 100.0
 
-static var _mesh_cache: Dictionary = {}
+static var _scene_cache: Dictionary = {}
 static var _warlord_sockets_cache: Dictionary = {}
 static var _warlord_sockets_loaded: bool = false
 
@@ -41,6 +58,13 @@ static func get_spawn_table() -> Array[Dictionary]:
 			"weight": 4.2,
 			"min_count": 2,
 			"max_count": 4,
+		},
+		{
+			"monster_id": "forest_stag",
+			"factory": create_forest_stag,
+			"weight": 3.4,
+			"min_count": 2,
+			"max_count": 3,
 		},
 		{
 			"monster_id": "stone_back_brute",
@@ -72,7 +96,7 @@ static func create_cave_boar(pos: Vector3) -> _GiantMonsterBase:
 	m.monster_id = "cave_boar"
 	m.display_name = "Cave Boar"
 	m.biome_id = Contracts.BiomeId.HOLLOWS
-	m.approx_height_m = 1.6
+	m.approx_height_m = BOAR_TARGET_HEIGHT_M
 	m.body_radius_m = 0.72
 	m.move_speed = 5.4
 	m.turn_speed = 6.2
@@ -102,9 +126,52 @@ static func create_cave_boar(pos: Vector3) -> _GiantMonsterBase:
 	m.set_base_stats(55.0, 38.0)
 	m.position = pos
 	m.set_home_pos(pos)
-	m.setup_collision(0.72, 1.6, true)
+	m.setup_collision(0.72, BOAR_TARGET_HEIGHT_M, true)
 	_build_cave_boar_visuals(m)
-	m.ensure_contact_shadow(1.15, 0.44)
+	m.ensure_contact_shadow(1.25, 0.44)
+	return m
+
+
+static func create_forest_stag(pos: Vector3) -> _GiantMonsterBase:
+	var m := ForestStagMonster.new()
+	m.name = "ForestStag"
+	m.monster_id = "forest_stag"
+	m.display_name = "Forest Stag"
+	m.biome_id = Contracts.BiomeId.HOLLOWS
+	m.approx_height_m = STAG_TARGET_HEIGHT_M
+	m.body_radius_m = 0.68
+	m.move_speed = 6.8
+	m.turn_speed = 6.8
+	m.aggro_radius = 12.0
+	m.leash_radius = 56.0
+	m.attack_damage = 8.0
+	m.attack_poise_damage = 8.0
+	m.attack_range_m = 2.6
+	m.attack_radius_m = 1.6
+	m.attack_windup_s = 0.65
+	m.attack_active_s = 0.22
+	m.attack_recovery_s = 0.70
+	m.attack_cooldown_s = 1.50
+	m.attack_parryable = true
+	m.kneel_duration_s = 2.6
+	m.is_boss = false
+	m.is_passive_until_hit = true
+	m.is_skittish_prey = true
+	m.flee_radius_m = 16.0
+	m.weakpoint_height_ratio = 0.74
+	m.weakpoint_kneel_height_m = 0.92
+	m.weakpoint_radius_m = 0.60
+	m.loot_table = [
+		{"item_id": "stag_hide", "min": 1, "max": 2, "chance": 1.0},
+		{"item_id": "stag_meat", "min": 1, "max": 2, "chance": 1.0},
+		{"item_id": "ancient_bone", "min": 1, "max": 1, "chance": 0.45},
+	]
+	m.set_base_stats(48.0, 28.0)
+	m.position = pos
+	m.set_home_pos(pos)
+	m.setup_collision(0.68, STAG_TARGET_HEIGHT_M, true)
+	_build_forest_stag_visuals(m)
+	m.ensure_contact_shadow(1.20, 0.42)
 	return m
 
 
@@ -114,7 +181,7 @@ static func create_stone_back_brute(pos: Vector3) -> _GiantMonsterBase:
 	m.monster_id = "stone_back_brute"
 	m.display_name = "Stone-Back Brute"
 	m.biome_id = Contracts.BiomeId.HOLLOWS
-	m.approx_height_m = 6.0
+	m.approx_height_m = BRUTE_TARGET_HEIGHT_M
 	m.body_radius_m = 1.85
 	m.move_speed = 3.4
 	m.turn_speed = 3.6
@@ -144,9 +211,9 @@ static func create_stone_back_brute(pos: Vector3) -> _GiantMonsterBase:
 	m.set_base_stats(280.0, 110.0)
 	m.position = pos
 	m.set_home_pos(pos)
-	m.setup_collision(1.85, 6.0, true)
+	m.setup_collision(1.85, BRUTE_TARGET_HEIGHT_M, true)
 	_build_stone_back_brute_visuals(m)
-	m.ensure_contact_shadow(2.75, 0.50)
+	m.ensure_contact_shadow(2.95, 0.50)
 	return m
 
 
@@ -198,7 +265,7 @@ static func create_cliff_stalker(pos: Vector3) -> _GiantMonsterBase:
 	m.monster_id = "cliff_stalker"
 	m.display_name = "Cliff Stalker"
 	m.biome_id = Contracts.BiomeId.HOLLOWS
-	m.approx_height_m = 12.0
+	m.approx_height_m = STALKER_TARGET_HEIGHT_M
 	m.body_radius_m = 2.65
 	m.move_speed = 5.2
 	m.turn_speed = 4.6
@@ -227,14 +294,14 @@ static func create_cliff_stalker(pos: Vector3) -> _GiantMonsterBase:
 	m.set_base_stats(520.0, 160.0)
 	m.position = pos
 	m.set_home_pos(pos)
-	m.setup_collision(2.65, 12.0, true)
+	m.setup_collision(2.65, STALKER_TARGET_HEIGHT_M, true)
 	_build_cliff_stalker_visuals(m)
-	m.ensure_contact_shadow(4.20, 0.54)
+	m.ensure_contact_shadow(4.75, 0.54)
 	return m
 
 
 # ===========================================================================
-# Visual Builders (Exact Slime Style, Outward CW Normals, Forward = -Z)
+# Visual Builders (Sculpted Baku GLBs + Exact Slime Style, Forward = -Z)
 # ===========================================================================
 
 static func _build_cave_boar_visuals(m: CaveBoarMonster) -> void:
@@ -243,105 +310,42 @@ static func _build_cave_boar_visuals(m: CaveBoarMonster) -> void:
 	m.add_child(vroot)
 	m.set_visual_root(vroot)
 
-	var pivot := Node3D.new()
-	pivot.name = "BodyPivot"
-	vroot.add_child(pivot)
+	var body_pivot := Node3D.new()
+	body_pivot.name = "BodyPivot"
+	vroot.add_child(body_pivot)
 
-	var coat_mat: ShaderMaterial = SlimeMat.make_cel({"preset": "organic", "base_color": Color(0.47, 0.31, 0.22, 1.0), "albedo_saturation": 0.96, "rim_intensity": 0.14})
-	var slate_mat: ShaderMaterial = SlimeMat.make_cel({"preset": "organic", "base_color": Color(0.28, 0.33, 0.43, 1.0), "albedo_saturation": 1.02, "rim_intensity": 0.16})
-	var hoof_mat: ShaderMaterial = SlimeMat.make_cel({"preset": "organic", "base_color": Color(0.24, 0.22, 0.28, 1.0), "albedo_saturation": 0.88})
-	var tusk_mat: ShaderMaterial = SlimeMat.make_cel({"preset": "organic", "base_color": Color(0.86, 0.80, 0.68, 1.0), "albedo_saturation": 0.85, "edge_strength": 0.40})
-	var eye_mat: ShaderMaterial = SlimeMat.make_cel({"preset": "organic", "base_color": Color(0.14, 0.12, 0.17, 1.0), "edge_strength": 0.25, "under_fade": 0.15})
+	var model: Node3D = _instantiate_glb(BOAR_GLB_PATH, "ForestBoarModel")
+	if model != null:
+		var s: float = BOAR_TARGET_HEIGHT_M / BOAR_NATIVE_HEIGHT_M
+		model.scale = Vector3.ONE * s
+		# forest_boar.glb faces Godot -Z with hooves grounded flush at y = 0.
+		body_pivot.add_child(model)
+		SlimeMat.apply_to_glb(model, _make_boar_cel_opts())
 
-	var torso := SphereMesh.new()
-	torso.radius = 0.56
-	torso.height = 1.62
-	torso.radial_segments = 16
-	torso.rings = 10
-	pivot.add_child(_make_cel_mesh(torso, coat_mat, "Torso", Vector3(0.0, 0.86, 0.04), Vector3(90.0, 0.0, 0.0), Vector3(1.04, 1.0, 0.94)))
+	m.set_rig(body_pivot)
+	_attach_weakpoint_marker(m, Vector3(0.0, m.get_weakpoint_local_y(), -0.65), "WeakpointMarker")
 
-	var hump := SphereMesh.new()
-	hump.radius = 0.46
-	hump.height = 0.98
-	pivot.add_child(_make_cel_mesh(hump, slate_mat, "ShoulderHump", Vector3(0.0, 1.04, -0.28), Vector3(72.0, 0.0, 0.0), Vector3(1.0, 1.0, 0.95)))
 
-	var crest_box: ArrayMesh = _get_beveled_box(Vector3(0.22, 0.34, 1.08), 0.07)
-	pivot.add_child(_make_cel_mesh(crest_box, slate_mat, "SpineCrest", Vector3(0.0, 1.38, -0.08), Vector3(-12.0, 0.0, 0.0)))
+static func _build_forest_stag_visuals(m: ForestStagMonster) -> void:
+	var vroot := Node3D.new()
+	vroot.name = "VisualRoot"
+	m.add_child(vroot)
+	m.set_visual_root(vroot)
 
-	var head := Node3D.new()
-	head.name = "HeadPivot"
-	head.position = Vector3(0.0, 0.94, -0.70)
-	pivot.add_child(head)
+	var body_pivot := Node3D.new()
+	body_pivot.name = "BodyPivot"
+	vroot.add_child(body_pivot)
 
-	var skull := SphereMesh.new()
-	skull.radius = 0.38
-	skull.height = 0.84
-	head.add_child(_make_cel_mesh(skull, coat_mat, "Skull", Vector3(0.0, 0.02, -0.14), Vector3(90.0, 0.0, 0.0), Vector3(0.95, 1.0, 0.92)))
+	var model: Node3D = _instantiate_glb(STAG_GLB_PATH, "ForestStagModel")
+	if model != null:
+		var s: float = STAG_TARGET_HEIGHT_M / STAG_NATIVE_HEIGHT_M
+		model.scale = Vector3.ONE * s
+		# forest_stag.glb faces Godot -Z with hooves grounded flush at y = 0.
+		body_pivot.add_child(model)
+		SlimeMat.apply_to_glb(model, _make_stag_cel_opts())
 
-	var snout := CylinderMesh.new()
-	snout.top_radius = 0.17
-	snout.bottom_radius = 0.28
-	snout.height = 0.48
-	snout.radial_segments = 12
-	head.add_child(_make_cel_mesh(snout, slate_mat, "Snout", Vector3(0.0, -0.08, -0.50), Vector3(-84.0, 0.0, 0.0)))
-
-	var nose_pad := CylinderMesh.new()
-	nose_pad.top_radius = 0.16
-	nose_pad.bottom_radius = 0.16
-	nose_pad.height = 0.07
-	nose_pad.radial_segments = 12
-	head.add_child(_make_cel_mesh(nose_pad, hoof_mat, "NosePad", Vector3(0.0, -0.10, -0.75), Vector3(90.0, 0.0, 0.0)))
-
-	var tusk_mesh := CylinderMesh.new()
-	tusk_mesh.top_radius = 0.015
-	tusk_mesh.bottom_radius = 0.055
-	tusk_mesh.height = 0.46
-	tusk_mesh.radial_segments = 8
-	var ear_mesh: ArrayMesh = _get_beveled_box(Vector3(0.16, 0.26, 0.10), 0.03)
-	var eye_mesh := SphereMesh.new()
-	eye_mesh.radius = 0.058
-	eye_mesh.height = 0.116
-
-	for side in [-1.0, 1.0]:
-		var tag: String = "L" if side < 0.0 else "R"
-		head.add_child(_make_cel_mesh(tusk_mesh, tusk_mat, "Tusk_%s" % tag, Vector3(side * 0.20, -0.12, -0.60), Vector3(-36.0, side * 18.0, -side * 24.0)))
-		head.add_child(_make_cel_mesh(ear_mesh, slate_mat, "Ear_%s" % tag, Vector3(side * 0.28, 0.30, 0.05), Vector3(-16.0, side * 12.0, -side * 28.0)))
-		head.add_child(_make_cel_mesh(eye_mesh, eye_mat, "Eye_%s" % tag, Vector3(side * 0.24, 0.13, -0.34)))
-
-	var tail_mesh := TorusMesh.new()
-	tail_mesh.inner_radius = 0.06
-	tail_mesh.outer_radius = 0.12
-	pivot.add_child(_make_cel_mesh(tail_mesh, slate_mat, "Tail", Vector3(0.0, 1.02, 0.80), Vector3(0.0, 90.0, 20.0)))
-
-	var leg_mesh := CylinderMesh.new()
-	leg_mesh.top_radius = 0.14
-	leg_mesh.bottom_radius = 0.10
-	leg_mesh.height = 0.62
-	leg_mesh.radial_segments = 10
-	var hoof_mesh := CylinderMesh.new()
-	hoof_mesh.top_radius = 0.105
-	hoof_mesh.bottom_radius = 0.12
-	hoof_mesh.height = 0.14
-	hoof_mesh.radial_segments = 10
-
-	var leg_coords: Array[Array] = [
-		["Leg_FL", Vector3(-0.32, 0.64, -0.44)],
-		["Leg_FR", Vector3(0.32, 0.64, -0.44)],
-		["Leg_BL", Vector3(-0.34, 0.64, 0.46)],
-		["Leg_BR", Vector3(0.34, 0.64, 0.46)],
-	]
-	var legs: Array[Node3D] = []
-	for entry in leg_coords:
-		var leg_p := Node3D.new()
-		leg_p.name = str(entry[0])
-		leg_p.position = entry[1] as Vector3
-		leg_p.add_child(_make_cel_mesh(leg_mesh, coat_mat, "Shaft", Vector3(0.0, -0.28, 0.0)))
-		leg_p.add_child(_make_cel_mesh(hoof_mesh, hoof_mat, "Hoof", Vector3(0.0, -0.57, 0.0)))
-		pivot.add_child(leg_p)
-		legs.append(leg_p)
-
-	m.set_rig(pivot, head, legs)
-	_attach_weakpoint_marker(m, Vector3(0.0, m.get_weakpoint_local_y(), -0.55), "WeakpointMarker")
+	m.set_rig(body_pivot)
+	_attach_weakpoint_marker(m, Vector3(0.0, m.get_weakpoint_local_y(), -0.45), "WeakpointMarker")
 
 
 static func _build_stone_back_brute_visuals(m: StoneBackBruteMonster) -> void:
@@ -350,98 +354,20 @@ static func _build_stone_back_brute_visuals(m: StoneBackBruteMonster) -> void:
 	m.add_child(vroot)
 	m.set_visual_root(vroot)
 
-	var torso_p := Node3D.new()
-	torso_p.name = "TorsoPivot"
-	torso_p.position = Vector3(0.0, 2.55, 0.0)
-	vroot.add_child(torso_p)
+	var body_pivot := Node3D.new()
+	body_pivot.name = "BodyPivot"
+	vroot.add_child(body_pivot)
 
-	var flesh_mat: ShaderMaterial = SlimeMat.make_cel({"preset": "organic", "base_color": Color(0.37, 0.40, 0.46, 1.0), "albedo_saturation": 0.92, "rim_intensity": 0.14})
-	var stone_mat: ShaderMaterial = SlimeMat.make_cel({"preset": "stone_prop", "base_color": Color(0.51, 0.55, 0.59, 1.0), "albedo_saturation": 0.80, "edge_strength": 0.36})
-	var moss_mat: ShaderMaterial = SlimeMat.make_cel({"preset": "organic", "base_color": Color(0.31, 0.54, 0.36, 1.0), "albedo_saturation": 0.94, "edge_strength": 0.40})
-	var crystal_mat: ShaderMaterial = SlimeMat.make_cel({"preset": "crystal", "base_color": Color(0.38, 0.84, 0.92, 1.0), "self_glow": 0.68, "matte_shine": 0.90, "rim_color": Color(0.62, 0.96, 1.0, 1.0), "rim_intensity": 0.28})
-	var eye_mat: ShaderMaterial = SlimeMat.make_cel({"preset": "crystal", "base_color": Color(0.96, 0.72, 0.28, 1.0), "self_glow": 0.78, "matte_shine": 0.60, "edge_strength": 0.25})
+	var model: Node3D = _instantiate_glb(BRUTE_GLB_PATH, "StoneBruteModel")
+	if model != null:
+		var s: float = BRUTE_TARGET_HEIGHT_M / BRUTE_NATIVE_HEIGHT_M
+		model.scale = Vector3.ONE * s
+		# stone_brute.glb faces Godot -Z, height 6.0 m, feet flush at y = 0.
+		body_pivot.add_child(model)
+		SlimeMat.apply_to_glb(model, _make_brute_cel_opts())
 
-	var pelvis_mesh: ArrayMesh = _get_beveled_box(Vector3(2.35, 1.15, 1.70), 0.24)
-	torso_p.add_child(_make_cel_mesh(pelvis_mesh, flesh_mat, "Pelvis", Vector3(0.0, -0.35, 0.05)))
-
-	var chest_mesh: ArrayMesh = _get_beveled_box(Vector3(3.15, 2.30, 2.35), 0.38)
-	torso_p.add_child(_make_cel_mesh(chest_mesh, flesh_mat, "ChestCore", Vector3(0.0, 1.05, -0.10), Vector3(10.0, 0.0, 0.0)))
-
-	var back_slab: ArrayMesh = _get_beveled_box(Vector3(3.35, 1.75, 1.85), 0.32)
-	torso_p.add_child(_make_cel_mesh(back_slab, stone_mat, "BackStoneSlab", Vector3(0.0, 1.98, 0.56), Vector3(-16.0, 0.0, 0.0)))
-
-	var upper_slab: ArrayMesh = _get_beveled_box(Vector3(2.45, 1.05, 1.45), 0.24)
-	torso_p.add_child(_make_cel_mesh(upper_slab, stone_mat, "CrownRidgeSlab", Vector3(0.0, 2.86, 0.32), Vector3(-8.0, 0.0, 0.0)))
-
-	var moss_cap: ArrayMesh = _get_beveled_box(Vector3(2.65, 0.42, 1.55), 0.16)
-	torso_p.add_child(_make_cel_mesh(moss_cap, moss_mat, "BackMoss", Vector3(0.0, 3.24, 0.28), Vector3(-6.0, 0.0, 0.0)))
-
-	# Embedded Aether Shard weakpoint crystal cluster (visual cue for kneeling weakpoint & drop)
-	var shard_mesh := CylinderMesh.new()
-	shard_mesh.top_radius = 0.05
-	shard_mesh.bottom_radius = 0.26
-	shard_mesh.height = 1.15
-	shard_mesh.radial_segments = 6
-	torso_p.add_child(_make_cel_mesh(shard_mesh, crystal_mat, "AetherCoreShard_L", Vector3(-0.62, 2.52, -0.78), Vector3(-22.0, 0.0, 16.0)))
-	torso_p.add_child(_make_cel_mesh(shard_mesh, crystal_mat, "AetherCoreShard_R", Vector3(0.68, 2.42, -0.72), Vector3(-18.0, 0.0, -20.0), Vector3(0.85, 0.85, 0.85)))
-	var core_gem := SphereMesh.new()
-	core_gem.radius = 0.42
-	core_gem.height = 0.84
-	torso_p.add_child(_make_cel_mesh(core_gem, crystal_mat, "ChestCoreGem", Vector3(0.0, 1.40, -1.20)))
-
-	var head_mesh: ArrayMesh = _get_beveled_box(Vector3(1.55, 1.25, 1.40), 0.26)
-	torso_p.add_child(_make_cel_mesh(head_mesh, stone_mat, "Head", Vector3(0.0, 2.08, -1.18), Vector3(8.0, 0.0, 0.0)))
-	var jaw_mesh: ArrayMesh = _get_beveled_box(Vector3(1.22, 0.48, 0.92), 0.14)
-	torso_p.add_child(_make_cel_mesh(jaw_mesh, flesh_mat, "Jaw", Vector3(0.0, 1.38, -1.32)))
-	var eye_mesh := SphereMesh.new()
-	eye_mesh.radius = 0.14
-	eye_mesh.height = 0.28
-	torso_p.add_child(_make_cel_mesh(eye_mesh, eye_mat, "Eye_L", Vector3(-0.36, 2.12, -1.84)))
-	torso_p.add_child(_make_cel_mesh(eye_mesh, eye_mat, "Eye_R", Vector3(0.36, 2.12, -1.84)))
-
-	var pauldron_mesh: ArrayMesh = _get_beveled_box(Vector3(1.48, 1.05, 1.50), 0.24)
-	var pauldron_moss: ArrayMesh = _get_beveled_box(Vector3(1.36, 0.32, 1.38), 0.12)
-	var upper_arm_mesh: ArrayMesh = _get_beveled_box(Vector3(0.95, 1.65, 0.95), 0.22)
-	var forearm_mesh: ArrayMesh = _get_beveled_box(Vector3(1.32, 2.05, 1.36), 0.28)
-	var fist_mesh: ArrayMesh = _get_beveled_box(Vector3(1.48, 1.02, 1.48), 0.24)
-
-	var left_arm: Node3D = null
-	var right_arm: Node3D = null
-	for side in [-1.0, 1.0]:
-		var arm_p := Node3D.new()
-		arm_p.name = "Arm_L" if side < 0.0 else "Arm_R"
-		arm_p.position = Vector3(side * 2.18, 1.88, -0.08)
-		arm_p.add_child(_make_cel_mesh(pauldron_mesh, stone_mat, "Pauldron", Vector3(side * 0.08, 0.26, 0.0)))
-		arm_p.add_child(_make_cel_mesh(pauldron_moss, moss_mat, "PauldronMoss", Vector3(side * 0.08, 0.84, 0.02)))
-		arm_p.add_child(_make_cel_mesh(upper_arm_mesh, flesh_mat, "UpperArm", Vector3(side * 0.18, -0.82, 0.0)))
-		arm_p.add_child(_make_cel_mesh(forearm_mesh, stone_mat, "ForeArm", Vector3(side * 0.22, -2.28, -0.26), Vector3(-16.0, 0.0, 0.0)))
-		arm_p.add_child(_make_cel_mesh(fist_mesh, stone_mat, "Fist", Vector3(side * 0.22, -3.44, -0.52)))
-		torso_p.add_child(arm_p)
-		if side < 0.0:
-			left_arm = arm_p
-		else:
-			right_arm = arm_p
-
-	var thigh_mesh: ArrayMesh = _get_beveled_box(Vector3(1.08, 1.38, 1.12), 0.22)
-	var shin_mesh: ArrayMesh = _get_beveled_box(Vector3(1.24, 1.32, 1.28), 0.24)
-	var foot_mesh: ArrayMesh = _get_beveled_box(Vector3(1.36, 0.48, 1.72), 0.14)
-	var left_leg: Node3D = null
-	var right_leg: Node3D = null
-	for side in [-1.0, 1.0]:
-		var leg_p := Node3D.new()
-		leg_p.name = "Leg_L" if side < 0.0 else "Leg_R"
-		leg_p.position = Vector3(side * 0.88, 2.24, 0.0)
-		leg_p.add_child(_make_cel_mesh(thigh_mesh, flesh_mat, "Thigh", Vector3(0.0, -0.52, 0.0)))
-		leg_p.add_child(_make_cel_mesh(shin_mesh, stone_mat, "Shin", Vector3(0.0, -1.48, 0.06)))
-		leg_p.add_child(_make_cel_mesh(foot_mesh, stone_mat, "Foot", Vector3(0.0, -2.00, -0.22)))
-		vroot.add_child(leg_p)
-		if side < 0.0:
-			left_leg = leg_p
-		else:
-			right_leg = leg_p
-
-	m.set_rig(torso_p, left_arm, right_arm, left_leg, right_leg)
-	_attach_weakpoint_marker(m, Vector3(0.0, m.get_weakpoint_local_y(), -1.15), "WeakpointMarker")
+	m.set_rig(body_pivot)
+	_attach_weakpoint_marker(m, Vector3(0.0, m.get_weakpoint_local_y(), -1.10), "WeakpointMarker")
 
 
 static func _build_hollow_warlord_visuals(m: HollowWarlordMonster) -> void:
@@ -519,111 +445,55 @@ static func _build_cliff_stalker_visuals(m: CliffStalkerMonster) -> void:
 	m.add_child(vroot)
 	m.set_visual_root(vroot)
 
-	var body := Node3D.new()
-	body.name = "BodyPivot"
-	body.position = Vector3(0.0, 5.4, 0.0)
-	vroot.add_child(body)
+	var body_pivot := Node3D.new()
+	body_pivot.name = "BodyPivot"
+	vroot.add_child(body_pivot)
 
-	# Deep indigo-blue chitin (never black per Slime Style Rule 9) + warm ivory bone + coral core
-	var chitin_mat: ShaderMaterial = SlimeMat.make_cel({"preset": "organic", "base_color": Color(0.24, 0.27, 0.38, 1.0), "albedo_saturation": 1.06, "matte_shine": 0.22, "rim_intensity": 0.18})
-	var bone_mat: ShaderMaterial = SlimeMat.make_cel({"preset": "organic", "base_color": Color(0.84, 0.78, 0.66, 1.0), "albedo_saturation": 0.88, "edge_strength": 0.44})
-	var joint_mat: ShaderMaterial = SlimeMat.make_cel({"preset": "organic", "base_color": Color(0.66, 0.28, 0.32, 1.0), "albedo_saturation": 1.04, "edge_strength": 0.45})
-	var core_mat: ShaderMaterial = SlimeMat.make_cel({"preset": "crystal", "base_color": Color(0.96, 0.40, 0.34, 1.0), "self_glow": 0.74, "matte_shine": 0.86, "rim_color": Color(1.0, 0.62, 0.50, 1.0), "rim_intensity": 0.28})
+	var model: Node3D = _instantiate_glb(STALKER_GLB_PATH, "CliffStalkerModel")
+	if model != null:
+		# Scale 4.5 m sculpted predator up to towering 12.0 m apex predator; faces -Z, grounded y = 0.
+		var s: float = STALKER_TARGET_HEIGHT_M / STALKER_NATIVE_HEIGHT_M
+		model.scale = Vector3.ONE * s
+		body_pivot.add_child(model)
+		SlimeMat.apply_to_glb(model, _make_stalker_cel_opts())
 
-	var thorax_mesh: ArrayMesh = _get_beveled_box(Vector3(3.1, 2.7, 4.4), 0.52)
-	body.add_child(_make_cel_mesh(thorax_mesh, chitin_mat, "Thorax", Vector3(0.0, 0.8, -0.6), Vector3(-16.0, 0.0, 0.0)))
-
-	var abdomen_mesh: ArrayMesh = _get_beveled_box(Vector3(2.8, 3.2, 5.2), 0.58)
-	body.add_child(_make_cel_mesh(abdomen_mesh, chitin_mat, "Abdomen", Vector3(0.0, 2.35, 3.35), Vector3(26.0, 0.0, 0.0)))
-
-	var crest_plate: ArrayMesh = _get_beveled_box(Vector3(1.15, 2.6, 1.45), 0.26)
-	body.add_child(_make_cel_mesh(crest_plate, bone_mat, "AbdomenCrest", Vector3(0.0, 4.95, 4.15), Vector3(22.0, 0.0, 0.0)))
-
-	var neck_mesh: ArrayMesh = _get_beveled_box(Vector3(1.7, 3.2, 1.8), 0.34)
-	body.add_child(_make_cel_mesh(neck_mesh, joint_mat, "Neck", Vector3(0.0, 2.35, -2.55), Vector3(22.0, 0.0, 0.0)))
-
-	var skull_mesh: ArrayMesh = _get_beveled_box(Vector3(2.2, 1.7, 3.2), 0.38)
-	body.add_child(_make_cel_mesh(skull_mesh, bone_mat, "Skull", Vector3(0.0, 3.95, -3.95), Vector3(12.0, 0.0, 0.0)))
-
-	var crown_horn := CylinderMesh.new()
-	crown_horn.top_radius = 0.06
-	crown_horn.bottom_radius = 0.28
-	crown_horn.height = 2.8
-	crown_horn.radial_segments = 8
-	body.add_child(_make_cel_mesh(crown_horn, bone_mat, "CrownHorn_L", Vector3(-0.78, 5.45, -3.05), Vector3(-28.0, 0.0, 14.0)))
-	body.add_child(_make_cel_mesh(crown_horn, bone_mat, "CrownHorn_R", Vector3(0.78, 5.45, -3.05), Vector3(-28.0, 0.0, -14.0)))
-
-	var eye_mesh := SphereMesh.new()
-	eye_mesh.radius = 0.26
-	eye_mesh.height = 0.52
-	body.add_child(_make_cel_mesh(eye_mesh, core_mat, "Eye_L", Vector3(-0.74, 4.18, -5.25)))
-	body.add_child(_make_cel_mesh(eye_mesh, core_mat, "Eye_R", Vector3(0.74, 4.18, -5.25)))
-
-	var mandible_mesh := CylinderMesh.new()
-	mandible_mesh.top_radius = 0.05
-	mandible_mesh.bottom_radius = 0.22
-	mandible_mesh.height = 1.65
-	mandible_mesh.radial_segments = 6
-	body.add_child(_make_cel_mesh(mandible_mesh, bone_mat, "Mandible_L", Vector3(-0.62, 3.15, -5.25), Vector3(-68.0, 14.0, 0.0)))
-	body.add_child(_make_cel_mesh(mandible_mesh, bone_mat, "Mandible_R", Vector3(0.62, 3.15, -5.25), Vector3(-68.0, -14.0, 0.0)))
-
-	var core_orb := SphereMesh.new()
-	core_orb.radius = 0.85
-	core_orb.height = 1.70
-	body.add_child(_make_cel_mesh(core_orb, core_mat, "ThoraxWeakpointCore", Vector3(0.0, 0.72, -2.55)))
-
-	var upper_arm: ArrayMesh = _get_beveled_box(Vector3(0.95, 3.2, 0.95), 0.22)
-	var blade_mesh: ArrayMesh = _get_curved_blade_mesh(4.8, 1.25, 0.40, 0.0)
-	var scythe_l: Node3D = null
-	var scythe_r: Node3D = null
-	for side in [-1.0, 1.0]:
-		var sc_p := Node3D.new()
-		sc_p.name = "ScytheArm_L" if side < 0.0 else "ScytheArm_R"
-		sc_p.position = Vector3(side * 2.05, 2.15, -2.05)
-		sc_p.add_child(_make_cel_mesh(upper_arm, chitin_mat, "UpperArm", Vector3(side * 0.45, -0.35, -1.05), Vector3(-68.0, 0.0, side * 14.0)))
-		sc_p.add_child(_make_cel_mesh(blade_mesh, bone_mat, "ScytheBlade", Vector3(side * 0.72, -0.85, -2.35), Vector3(-52.0, side * 12.0, 0.0)))
-		body.add_child(sc_p)
-		if side < 0.0:
-			scythe_l = sc_p
-		else:
-			scythe_r = sc_p
-
-	var femur_mesh: ArrayMesh = _get_beveled_box(Vector3(0.88, 4.6, 0.92), 0.20)
-	var tibia_mesh: ArrayMesh = _get_beveled_box(Vector3(0.68, 5.8, 0.74), 0.16)
-	var claw_mesh := CylinderMesh.new()
-	claw_mesh.top_radius = 0.08
-	claw_mesh.bottom_radius = 0.34
-	claw_mesh.height = 1.35
-	claw_mesh.radial_segments = 6
-
-	var leg_specs: Array[Array] = [
-		["Leg_FL", -1.0, -0.45, -26.0],
-		["Leg_FR", 1.0, -0.45, -26.0],
-		["Leg_BL", -1.0, 2.55, 22.0],
-		["Leg_BR", 1.0, 2.55, 22.0],
-	]
-	var legs: Array[Node3D] = []
-	for spec in leg_specs:
-		var side_f: float = float(spec[1])
-		var z_pos: float = float(spec[2])
-		var yaw_deg: float = -float(spec[3]) * side_f
-		var leg_p := Node3D.new()
-		leg_p.name = str(spec[0])
-		leg_p.position = Vector3(side_f * 1.55, 0.35, z_pos)
-		leg_p.rotation_degrees = Vector3(0.0, yaw_deg, 0.0)
-		leg_p.add_child(_make_cel_mesh(femur_mesh, chitin_mat, "Femur", Vector3(side_f * 1.65, 1.45, 0.0), Vector3(0.0, 0.0, side_f * -46.0)))
-		leg_p.add_child(_make_cel_mesh(tibia_mesh, bone_mat, "Tibia", Vector3(side_f * 3.55, -1.95, 0.0), Vector3(0.0, 0.0, side_f * 18.0)))
-		leg_p.add_child(_make_cel_mesh(claw_mesh, joint_mat, "Claw", Vector3(side_f * 4.25, -5.05, -0.15), Vector3(180.0, 0.0, 0.0)))
-		body.add_child(leg_p)
-		legs.append(leg_p)
-
-	m.set_rig(body, scythe_l, scythe_r, legs)
+	m.set_rig(body_pivot)
 	_attach_weakpoint_marker(m, Vector3(0.0, m.get_weakpoint_local_y(), -2.4), "WeakpointMarker")
 
 
 # ===========================================================================
-# Shared Procedural Sculpting & Material Helpers (Outward CW Normals!)
+# Shared Asset Loading & Slime Style Material Presets
 # ===========================================================================
+
+static func clear_caches() -> void:
+	_scene_cache.clear()
+
+
+static func _instantiate_glb(path: String, node_name: String) -> Node3D:
+	var packed: PackedScene = _load_scene(path)
+	if packed == null:
+		push_warning("MobsHollows: missing GLB at %s" % path)
+		return null
+	var inst: Node = packed.instantiate()
+	if not (inst is Node3D):
+		inst.free()
+		return null
+	var root3d := inst as Node3D
+	root3d.name = node_name
+	return root3d
+
+
+static func _load_scene(path: String) -> PackedScene:
+	if _scene_cache.has(path):
+		return _scene_cache[path] as PackedScene
+	if not ResourceLoader.exists(path):
+		return null
+	var loaded: Resource = load(path)
+	if loaded is PackedScene:
+		_scene_cache[path] = loaded
+		return loaded as PackedScene
+	return null
+
 
 static func _attach_weakpoint_marker(monster: _GiantMonsterBase, pos_local: Vector3, marker_name: String = "WeakpointMarker") -> Node3D:
 	var wp := Node3D.new()
@@ -636,170 +506,99 @@ static func _attach_weakpoint_marker(monster: _GiantMonsterBase, pos_local: Vect
 	return wp
 
 
-static func _make_cel_mesh(
-	mesh: Mesh,
-	mat: ShaderMaterial,
-	node_name: String,
-	pos: Vector3 = Vector3.ZERO,
-	rot_deg: Vector3 = Vector3.ZERO,
-	scl: Vector3 = Vector3.ONE,
-	cast_shadow_mode: GeometryInstance3D.ShadowCastingSetting = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-) -> MeshInstance3D:
-	var mi := MeshInstance3D.new()
-	mi.name = node_name
-	mi.mesh = mesh
-	mi.position = pos
-	mi.rotation_degrees = rot_deg
-	mi.scale = scl
-	mi.material_override = mat
-	mi.cast_shadow = cast_shadow_mode
-	return mi
+static func _make_boar_cel_opts() -> Dictionary:
+	return {
+		"preset": "organic",
+		"albedo_saturation": 1.02,
+		"rim_intensity": 0.16,
+		"self_glow": 0.14,
+		"surfaces": {
+			"BoarCoat": {"preset": "organic", "albedo_saturation": 1.00, "rim_intensity": 0.14},
+			"BoarBristle": {"preset": "organic", "albedo_saturation": 0.94, "edge_strength": 0.44},
+			"BoarBelly": {"preset": "organic", "albedo_saturation": 0.96, "under_fade": 0.24},
+			"BoarSnout": {"preset": "organic", "albedo_saturation": 1.02, "matte_shine": 0.16},
+			"BoarTusk": {"preset": "organic", "albedo_saturation": 0.85, "edge_strength": 0.34, "matte_shine": 0.22},
+			"BoarHoof": {"preset": "organic", "albedo_saturation": 0.90, "edge_strength": 0.40},
+			"BoarEye": {"preset": "crystal", "self_glow": 0.72, "matte_shine": 0.80, "edge_strength": 0.20, "rim_intensity": 0.22},
+		},
+	}
 
 
-## Builds a convex chamfered box ArrayMesh whose triangles are strictly wound CW
-## (Godot 4 outward front face) with per-face normals pointing outward.
-static func _get_beveled_box(size: Vector3, bevel: float) -> ArrayMesh:
-	var key: String = "bbox_%.2f_%.2f_%.2f_%.2f" % [size.x, size.y, size.z, bevel]
-	if _mesh_cache.has(key):
-		return _mesh_cache[key] as ArrayMesh
-	var hx: float = maxf(0.05, size.x * 0.5)
-	var hy: float = maxf(0.05, size.y * 0.5)
-	var hz: float = maxf(0.05, size.z * 0.5)
-	var b: float = clampf(bevel, 0.01, minf(hx, minf(hy, hz)) * 0.42)
-	var ix: float = hx - b
-	var iy: float = hy - b
-	var iz: float = hz - b
-
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-
-	# 6 main outer faces
-	_add_outward_quad(st, Vector3(-ix, iy, hz), Vector3(ix, iy, hz), Vector3(ix, -iy, hz), Vector3(-ix, -iy, hz))
-	_add_outward_quad(st, Vector3(ix, iy, -hz), Vector3(-ix, iy, -hz), Vector3(-ix, -iy, -hz), Vector3(ix, -iy, -hz))
-	_add_outward_quad(st, Vector3(hx, iy, iz), Vector3(hx, iy, -iz), Vector3(hx, -iy, -iz), Vector3(hx, -iy, iz))
-	_add_outward_quad(st, Vector3(-hx, iy, -iz), Vector3(-hx, iy, iz), Vector3(-hx, -iy, iz), Vector3(-hx, -iy, -iz))
-	_add_outward_quad(st, Vector3(-ix, hy, -iz), Vector3(ix, hy, -iz), Vector3(ix, hy, iz), Vector3(-ix, hy, iz))
-	_add_outward_quad(st, Vector3(-ix, -hy, iz), Vector3(ix, -hy, iz), Vector3(ix, -hy, -iz), Vector3(-ix, -hy, -iz))
-
-	# 12 chamfered edge bevel quads
-	_add_outward_quad(st, Vector3(-ix, hy, iz), Vector3(ix, hy, iz), Vector3(ix, iy, hz), Vector3(-ix, iy, hz))
-	_add_outward_quad(st, Vector3(ix, hy, -iz), Vector3(-ix, hy, -iz), Vector3(-ix, iy, -hz), Vector3(ix, iy, -hz))
-	_add_outward_quad(st, Vector3(ix, hy, iz), Vector3(ix, hy, -iz), Vector3(hx, iy, -iz), Vector3(hx, iy, iz))
-	_add_outward_quad(st, Vector3(-ix, hy, -iz), Vector3(-ix, hy, iz), Vector3(-hx, iy, iz), Vector3(-hx, iy, -iz))
-	_add_outward_quad(st, Vector3(-ix, -iy, hz), Vector3(ix, -iy, hz), Vector3(ix, -hy, iz), Vector3(-ix, -hy, iz))
-	_add_outward_quad(st, Vector3(ix, -iy, -hz), Vector3(-ix, -iy, -hz), Vector3(-ix, -hy, -iz), Vector3(ix, -hy, -iz))
-	_add_outward_quad(st, Vector3(hx, -iy, iz), Vector3(hx, -iy, -iz), Vector3(ix, -hy, -iz), Vector3(ix, -hy, iz))
-	_add_outward_quad(st, Vector3(-hx, -iy, -iz), Vector3(-hx, -iy, iz), Vector3(-ix, -hy, iz), Vector3(-ix, -hy, -iz))
-	_add_outward_quad(st, Vector3(ix, iy, hz), Vector3(hx, iy, iz), Vector3(hx, -iy, iz), Vector3(ix, -iy, hz))
-	_add_outward_quad(st, Vector3(-hx, iy, iz), Vector3(-ix, iy, hz), Vector3(-ix, -iy, hz), Vector3(-hx, -iy, iz))
-	_add_outward_quad(st, Vector3(hx, iy, -iz), Vector3(ix, iy, -hz), Vector3(ix, -iy, -hz), Vector3(hx, -iy, -iz))
-	_add_outward_quad(st, Vector3(-ix, iy, -hz), Vector3(-hx, iy, -iz), Vector3(-hx, -iy, -iz), Vector3(-ix, -iy, -hz))
-
-	# 8 corner bevel triangles
-	for sx in [-1.0, 1.0]:
-		for sy in [-1.0, 1.0]:
-			for sz in [-1.0, 1.0]:
-				var px := Vector3(sx * hx, sy * iy, sz * iz)
-				var py := Vector3(sx * ix, sy * hy, sz * iz)
-				var pz := Vector3(sx * ix, sy * iy, sz * hz)
-				_add_outward_tri(st, px, py, pz, Vector3.ZERO)
-
-	st.index()
-	var am: ArrayMesh = st.commit()
-	_mesh_cache[key] = am
-	return am
+static func _make_stag_cel_opts() -> Dictionary:
+	return {
+		"preset": "organic",
+		"albedo_saturation": 1.04,
+		"rim_intensity": 0.18,
+		"self_glow": 0.14,
+		"surfaces": {
+			"StagCoat": {"preset": "organic", "albedo_saturation": 1.04, "rim_intensity": 0.18},
+			"StagDark": {"preset": "organic", "albedo_saturation": 0.96, "edge_strength": 0.44},
+			"StagCream": {"preset": "organic", "albedo_saturation": 0.86, "edge_strength": 0.34, "under_fade": 0.20},
+			"StagAntler": {"preset": "organic", "albedo_saturation": 0.84, "edge_strength": 0.36, "matte_shine": 0.12},
+			"StagBurr": {"preset": "wood", "albedo_saturation": 0.86, "edge_strength": 0.42},
+			"StagHoof": {"preset": "organic", "albedo_saturation": 0.90, "edge_strength": 0.38},
+			"StagEye": {"preset": "organic", "matte_shine": 0.85, "edge_strength": 0.20, "under_fade": 0.12},
+		},
+	}
 
 
-## Builds a smooth curved scythe blade loft with strictly outward CW triangles.
-static func _get_curved_blade_mesh(length: float, base_width: float, thickness: float, curve_x: float) -> ArrayMesh:
-	var key: String = "blade_%.2f_%.2f_%.2f_%.2f" % [length, base_width, thickness, curve_x]
-	if _mesh_cache.has(key):
-		return _mesh_cache[key] as ArrayMesh
-	const SEGS: int = 8
-	var rings: Array[Array] = []
-	for i in range(SEGS + 1):
-		var t: float = float(i) / float(SEGS)
-		var y: float = -t * length
-		var z_off: float = -sin(t * PI * 0.65) * length * 0.42
-		var x_off: float = curve_x * t * t
-		var w: float = maxf(0.06, base_width * (1.0 - t * 0.88) * (1.0 + 0.25 * sin(t * PI)))
-		var th: float = maxf(0.04, thickness * (1.0 - t * 0.84))
-		var c := Vector3(x_off, y, z_off)
-		rings.append([
-			c + Vector3(0.0, 0.0, -w * 0.58),
-			c + Vector3(th * 0.5, 0.0, 0.0),
-			c + Vector3(0.0, 0.0, w * 0.42),
-			c + Vector3(-th * 0.5, 0.0, 0.0),
-		])
-
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i in range(SEGS):
-		var r0: Array = rings[i]
-		var r1: Array = rings[i + 1]
-		var mid := Vector3.ZERO
-		for p in r0:
-			mid += p as Vector3
-		for p in r1:
-			mid += p as Vector3
-		mid *= 0.125
-		for j in range(4):
-			var jn: int = (j + 1) % 4
-			var a: Vector3 = r0[j] as Vector3
-			var b: Vector3 = r0[jn] as Vector3
-			var c_pt: Vector3 = r1[jn] as Vector3
-			var d: Vector3 = r1[j] as Vector3
-			_add_outward_tri(st, a, b, c_pt, mid)
-			_add_outward_tri(st, a, c_pt, d, mid)
-
-	var top_r: Array = rings[0]
-	var top_c: Vector3 = ((top_r[0] as Vector3) + (top_r[1] as Vector3) + (top_r[2] as Vector3) + (top_r[3] as Vector3)) * 0.25
-	for j in range(4):
-		var jn: int = (j + 1) % 4
-		_add_outward_tri(st, top_r[j] as Vector3, top_r[jn] as Vector3, top_c, top_c + Vector3(0.0, -0.5, 0.0))
-
-	var tip_r: Array = rings[SEGS]
-	var tip_c: Vector3 = ((tip_r[0] as Vector3) + (tip_r[1] as Vector3) + (tip_r[2] as Vector3) + (tip_r[3] as Vector3)) * 0.25 + Vector3(0.0, -0.45, -0.35)
-	for j in range(4):
-		var jn: int = (j + 1) % 4
-		_add_outward_tri(st, tip_r[j] as Vector3, tip_r[jn] as Vector3, tip_c, tip_c + Vector3(0.0, 0.5, 0.35))
-
-	st.index()
-	var am: ArrayMesh = st.commit()
-	_mesh_cache[key] = am
-	return am
+static func _make_brute_cel_opts() -> Dictionary:
+	return {
+		"preset": "stone_prop",
+		"albedo_saturation": 0.92,
+		"edge_strength": 0.36,
+		"rim_intensity": 0.18,
+		"self_glow": 0.14,
+		"surfaces": {
+			"BruteBasalt": {"preset": "stone_prop", "albedo_saturation": 0.92, "edge_strength": 0.42},
+			"BruteStone": {"preset": "stone_prop", "albedo_saturation": 0.88, "edge_strength": 0.36},
+			"BruteTrim": {"preset": "stone_prop", "albedo_saturation": 0.84, "edge_strength": 0.32},
+			"BruteMoss": {"preset": "organic", "albedo_saturation": 1.00, "edge_strength": 0.40, "rim_intensity": 0.16},
+			"BruteRune": {
+				"preset": "crystal",
+				"base_color": Color(0.28, 0.92, 1.0, 1.0),
+				"self_glow": 0.92,
+				"matte_shine": 0.92,
+				"rim_color": Color(0.56, 0.98, 1.0, 1.0),
+				"rim_intensity": 0.38,
+				"emissive_tint": Color(0.28, 0.92, 1.0, 1.0),
+				"emissive_strength": 1.35,
+			},
+			"BruteEye": {
+				"preset": "crystal",
+				"self_glow": 0.88,
+				"matte_shine": 0.72,
+				"edge_strength": 0.22,
+				"rim_color": Color(1.0, 0.78, 0.32, 1.0),
+				"rim_intensity": 0.32,
+			},
+		},
+	}
 
 
-static func _add_outward_quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3) -> void:
-	_add_outward_tri(st, a, b, c, Vector3.ZERO)
-	_add_outward_tri(st, a, c, d, Vector3.ZERO)
-
-
-## Adds a triangle oriented CW when viewed from outside (Godot 4 front face),
-## computing an explicit outward normal relative to ref_inside.
-static func _add_outward_tri(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, ref_inside: Vector3) -> void:
-	var tri_center: Vector3 = (a + b + c) / 3.0
-	var out_dir: Vector3 = tri_center - ref_inside
-	if out_dir.length_squared() < 1e-8:
-		out_dir = Vector3.UP
-	var raw_n: Vector3 = (c - a).cross(b - a)
-	var v1: Vector3 = a
-	var v2: Vector3 = b
-	var v3: Vector3 = c
-	if raw_n.dot(out_dir) < 0.0:
-		v2 = c
-		v3 = b
-		raw_n = (v3 - v1).cross(v2 - v1)
-	var n: Vector3 = raw_n.normalized() if raw_n.length_squared() > 1e-8 else out_dir.normalized()
-	st.set_normal(n)
-	st.set_uv(Vector2(0.0, 0.0))
-	st.add_vertex(v1)
-	st.set_normal(n)
-	st.set_uv(Vector2(1.0, 0.0))
-	st.add_vertex(v2)
-	st.set_normal(n)
-	st.set_uv(Vector2(1.0, 1.0))
-	st.add_vertex(v3)
+static func _make_stalker_cel_opts() -> Dictionary:
+	return {
+		"preset": "boss",
+		"albedo_saturation": 1.08,
+		"rim_intensity": 0.24,
+		"self_glow": 0.16,
+		"surfaces": {
+			"StalkerChitin": {"preset": "boss", "albedo_saturation": 1.08, "matte_shine": 0.28, "rim_intensity": 0.24},
+			"StalkerPlate": {"preset": "boss", "albedo_saturation": 1.10, "matte_shine": 0.32, "rim_color": Color(0.56, 0.78, 1.0, 1.0), "rim_intensity": 0.30},
+			"StalkerBone": {"preset": "organic", "albedo_saturation": 0.88, "edge_strength": 0.38, "matte_shine": 0.14},
+			"StalkerSinew": {"preset": "organic", "albedo_saturation": 1.06, "edge_strength": 0.44},
+			"StalkerCore": {
+				"preset": "crystal",
+				"base_color": Color(1.0, 0.36, 0.28, 1.0),
+				"self_glow": 0.90,
+				"matte_shine": 0.90,
+				"rim_color": Color(1.0, 0.56, 0.44, 1.0),
+				"rim_intensity": 0.38,
+				"emissive_tint": Color(1.0, 0.38, 0.28, 1.0),
+				"emissive_strength": 1.40,
+			},
+		},
+	}
 
 
 static func _make_warlord_cel_opts() -> Dictionary:
@@ -860,21 +659,18 @@ static func _apply_socket_transform(node: Node3D, socket_cfg: Dictionary) -> voi
 
 
 # ===========================================================================
-# Monster Subclasses (Behavior & Procedural/Skeletal Animation)
+# Monster Subclasses (Behavior & Smooth Grounded Motion)
 # ===========================================================================
 
 class CaveBoarMonster extends _GiantMonsterBase:
 	var _body_pivot: Node3D = null
-	var _head_pivot: Node3D = null
-	var _legs: Array[Node3D] = []
 	var _gait_phase: float = 0.0
+	var _idle_phase: float = 0.0
 	var _charge_dir: Vector3 = Vector3(0.0, 0.0, -1.0)
 	var _charge_speed: float = 13.5
 
-	func set_rig(body_pivot: Node3D, head_pivot: Node3D, legs: Array[Node3D]) -> void:
+	func set_rig(body_pivot: Node3D) -> void:
 		_body_pivot = body_pivot
-		_head_pivot = head_pivot
-		_legs = legs
 
 	func _on_choose_attack(target_pos: Vector3, _dist: float) -> void:
 		var my_pos: Vector3 = get_world_pos()
@@ -909,42 +705,73 @@ class CaveBoarMonster extends _GiantMonsterBase:
 			return
 		var speed_xz: float = Vector2(velocity.x, velocity.z).length()
 		var blend: float = minf(1.0, dt * 10.0)
-		if speed_xz > 0.45 and (state == "patrol" or state == "chase" or state == "active"):
-			_gait_phase += dt * clampf(speed_xz * 2.1, 4.0, 14.0)
-			for i in range(_legs.size()):
-				var phase_off: float = 0.0 if (i == 0 or i == 3) else PI
-				_legs[i].rotation.x = sin(_gait_phase + phase_off) * 0.48
-			_body_pivot.position.y = absf(sin(_gait_phase)) * 0.06
+		var target_y: float = 0.0
+		var target_pitch: float = 0.0
+		var target_roll: float = 0.0
+		if state == "windup":
+			target_y = -0.05
+			target_pitch = -0.14
+		elif state == "active":
+			_gait_phase += dt * 15.0
+			target_y = absf(sin(_gait_phase)) * 0.10
+			target_pitch = 0.12 + cos(_gait_phase) * 0.06
+		elif speed_xz > 0.45 and (state == "patrol" or state == "chase"):
+			_gait_phase += dt * clampf(speed_xz * 2.2, 4.5, 13.5)
+			target_y = absf(sin(_gait_phase)) * 0.075
+			target_pitch = cos(_gait_phase) * 0.055
+			target_roll = sin(_gait_phase * 0.5) * 0.035
 		else:
-			for leg in _legs:
-				leg.rotation.x = lerpf(leg.rotation.x, 0.0, blend)
-			_body_pivot.position.y = lerpf(_body_pivot.position.y, 0.0, blend)
-		if _head_pivot != null:
-			var target_pitch: float = -0.34 if state == "windup" else (0.18 if state == "active" else 0.0)
-			_head_pivot.rotation.x = lerpf(_head_pivot.rotation.x, target_pitch, blend)
+			_idle_phase += dt * 2.3
+			target_y = sin(_idle_phase) * 0.018
+			target_pitch = cos(_idle_phase * 0.8) * 0.016
+		_body_pivot.position.y = lerpf(_body_pivot.position.y, target_y, blend)
+		_body_pivot.rotation.x = lerpf(_body_pivot.rotation.x, target_pitch, blend)
+		_body_pivot.rotation.z = lerpf(_body_pivot.rotation.z, target_roll, blend)
+
+
+class ForestStagMonster extends _GiantMonsterBase:
+	var _body_pivot: Node3D = null
+	var _gait_phase: float = 0.0
+	var _graze_phase: float = 0.0
+
+	func set_rig(body_pivot: Node3D) -> void:
+		_body_pivot = body_pivot
+
+	func _on_tick_custom(dt: float) -> void:
+		if _body_pivot == null:
+			return
+		var speed_xz: float = Vector2(velocity.x, velocity.z).length()
+		var blend: float = minf(1.0, dt * 9.0)
+		var target_y: float = 0.0
+		var target_pitch: float = 0.0
+		var target_roll: float = 0.0
+		if state == "flee" or (speed_xz > 0.55 and state == "chase"):
+			_gait_phase += dt * clampf(speed_xz * 1.9, 6.0, 14.0)
+			target_y = absf(sin(_gait_phase)) * 0.22
+			target_pitch = -0.06 + cos(_gait_phase) * 0.085
+			target_roll = sin(_gait_phase * 0.5) * 0.04
+		elif speed_xz > 0.35 and state == "patrol":
+			_gait_phase += dt * clampf(speed_xz * 1.6, 3.0, 6.5)
+			target_y = absf(sin(_gait_phase)) * 0.06
+			target_pitch = cos(_gait_phase) * 0.025
+		elif state == "patrol":
+			_graze_phase += dt * 1.6
+			var dip: float = clampf(sin(_graze_phase * 0.55) * 0.5 + 0.5, 0.0, 1.0)
+			target_y = -0.04 * dip
+			target_pitch = 0.09 * dip + sin(_graze_phase * 2.1) * 0.015
+		_body_pivot.position.y = lerpf(_body_pivot.position.y, target_y, blend)
+		_body_pivot.rotation.x = lerpf(_body_pivot.rotation.x, target_pitch, blend)
+		_body_pivot.rotation.z = lerpf(_body_pivot.rotation.z, target_roll, blend)
 
 
 class StoneBackBruteMonster extends _GiantMonsterBase:
-	var _torso_pivot: Node3D = null
-	var _left_arm: Node3D = null
-	var _right_arm: Node3D = null
-	var _left_leg: Node3D = null
-	var _right_leg: Node3D = null
+	var _body_pivot: Node3D = null
 	var _gait_phase: float = 0.0
+	var _idle_phase: float = 0.0
 	var _attack_counter: int = 0
 
-	func set_rig(
-		torso_pivot: Node3D,
-		left_arm: Node3D,
-		right_arm: Node3D,
-		left_leg: Node3D,
-		right_leg: Node3D
-	) -> void:
-		_torso_pivot = torso_pivot
-		_left_arm = left_arm
-		_right_arm = right_arm
-		_left_leg = left_leg
-		_right_leg = right_leg
+	func set_rig(body_pivot: Node3D) -> void:
+		_body_pivot = body_pivot
 
 	func _on_choose_attack(target_pos: Vector3, _dist: float) -> void:
 		_attack_counter += 1
@@ -976,38 +803,30 @@ class StoneBackBruteMonster extends _GiantMonsterBase:
 			)
 
 	func _on_tick_custom(dt: float) -> void:
-		if _torso_pivot == null:
+		if _body_pivot == null:
 			return
-		var blend: float = minf(1.0, dt * 7.5)
+		var blend: float = minf(1.0, dt * 7.0)
 		var speed_xz: float = Vector2(velocity.x, velocity.z).length()
-		var arm_l_target: float = 0.0
-		var arm_r_target: float = 0.0
+		var target_y: float = 0.0
+		var target_pitch: float = 0.0
+		var target_roll: float = 0.0
 		if state == "windup":
-			arm_l_target = -1.65
-			arm_r_target = -1.65 if active_attack_name == "ground_stomp" else 0.35
+			target_y = 0.18
+			target_pitch = -0.14
 		elif state == "active":
-			arm_l_target = 0.65
-			arm_r_target = 0.65
+			target_y = -0.14
+			target_pitch = 0.18
 		elif speed_xz > 0.35 and (state == "patrol" or state == "chase"):
 			_gait_phase += dt * clampf(speed_xz * 1.05, 2.2, 5.2)
-			if _left_leg != null:
-				_left_leg.rotation.x = sin(_gait_phase) * 0.32
-			if _right_leg != null:
-				_right_leg.rotation.x = -sin(_gait_phase) * 0.32
-			arm_l_target = -sin(_gait_phase) * 0.25
-			arm_r_target = sin(_gait_phase) * 0.25
-			_torso_pivot.position.y = 2.55 + absf(sin(_gait_phase)) * 0.14
+			target_y = absf(sin(_gait_phase)) * 0.16
+			target_roll = sin(_gait_phase) * 0.055
+			target_pitch = 0.03
 		else:
-			if _left_leg != null:
-				_left_leg.rotation.x = lerpf(_left_leg.rotation.x, 0.0, blend)
-			if _right_leg != null:
-				_right_leg.rotation.x = lerpf(_right_leg.rotation.x, 0.0, blend)
-			_torso_pivot.position.y = lerpf(_torso_pivot.position.y, 2.55, blend)
-
-		if _left_arm != null:
-			_left_arm.rotation.x = lerpf(_left_arm.rotation.x, arm_l_target, blend)
-		if _right_arm != null:
-			_right_arm.rotation.x = lerpf(_right_arm.rotation.x, arm_r_target, blend)
+			_idle_phase += dt * 1.5
+			target_y = sin(_idle_phase) * 0.045
+		_body_pivot.position.y = lerpf(_body_pivot.position.y, target_y, blend)
+		_body_pivot.rotation.x = lerpf(_body_pivot.rotation.x, target_pitch, blend)
+		_body_pivot.rotation.z = lerpf(_body_pivot.rotation.z, target_roll, blend)
 
 
 class HollowWarlordMonster extends _GiantMonsterBase:
@@ -1091,19 +910,14 @@ class HollowWarlordMonster extends _GiantMonsterBase:
 
 class CliffStalkerMonster extends _GiantMonsterBase:
 	var _body_pivot: Node3D = null
-	var _scythe_l: Node3D = null
-	var _scythe_r: Node3D = null
-	var _legs: Array[Node3D] = []
 	var _gait_phase: float = 0.0
+	var _idle_phase: float = 0.0
 	var _attack_counter: int = 0
 	var _lunge_dir: Vector3 = Vector3(0.0, 0.0, -1.0)
 	var _leap_speed: float = 16.0
 
-	func set_rig(body_pivot: Node3D, scythe_l: Node3D, scythe_r: Node3D, legs: Array[Node3D]) -> void:
+	func set_rig(body_pivot: Node3D) -> void:
 		_body_pivot = body_pivot
-		_scythe_l = scythe_l
-		_scythe_r = scythe_r
-		_legs = legs
 
 	func _on_choose_attack(target_pos: Vector3, dist: float) -> void:
 		_attack_counter += 1
@@ -1157,26 +971,23 @@ class CliffStalkerMonster extends _GiantMonsterBase:
 			return
 		var blend: float = minf(1.0, dt * 8.5)
 		var speed_xz: float = Vector2(velocity.x, velocity.z).length()
-		var sc_l_pitch: float = 0.0
-		var sc_r_pitch: float = 0.0
+		var target_y: float = 0.0
+		var target_pitch: float = 0.0
+		var target_roll: float = 0.0
 		if state == "windup":
-			sc_l_pitch = -1.15
-			sc_r_pitch = -1.15
+			target_y = -0.25
+			target_pitch = -0.18
 		elif state == "active":
-			sc_l_pitch = 0.85
-			sc_r_pitch = 0.85
+			target_y = 0.35 if active_attack_name == "predator_leap" else 0.0
+			target_pitch = 0.22
 		elif speed_xz > 0.45 and (state == "patrol" or state == "chase"):
 			_gait_phase += dt * clampf(speed_xz * 1.15, 2.8, 7.2)
-			for i in range(_legs.size()):
-				var p_off: float = 0.0 if (i == 0 or i == 3) else PI
-				_legs[i].rotation.x = sin(_gait_phase + p_off) * 0.24
-			_body_pivot.position.y = 5.4 + absf(sin(_gait_phase)) * 0.24
+			target_y = absf(sin(_gait_phase)) * 0.26
+			target_roll = sin(_gait_phase) * 0.045
+			target_pitch = cos(_gait_phase) * 0.04
 		else:
-			for leg in _legs:
-				leg.rotation.x = lerpf(leg.rotation.x, 0.0, blend)
-			_body_pivot.position.y = lerpf(_body_pivot.position.y, 5.4, blend)
-
-		if _scythe_l != null:
-			_scythe_l.rotation.x = lerpf(_scythe_l.rotation.x, sc_l_pitch, blend)
-		if _scythe_r != null:
-			_scythe_r.rotation.x = lerpf(_scythe_r.rotation.x, sc_r_pitch, blend)
+			_idle_phase += dt * 1.8
+			target_y = sin(_idle_phase) * 0.08
+		_body_pivot.position.y = lerpf(_body_pivot.position.y, target_y, blend)
+		_body_pivot.rotation.x = lerpf(_body_pivot.rotation.x, target_pitch, blend)
+		_body_pivot.rotation.z = lerpf(_body_pivot.rotation.z, target_roll, blend)

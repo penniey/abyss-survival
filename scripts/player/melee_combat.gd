@@ -97,6 +97,129 @@ const ATTACKS: Dictionary = {
 	},
 }
 
+# Distinct melee weapon archetype profiles (zero active abilities / zero mana).
+const WEAPON_PROFILES: Dictionary = {
+	"unarmed": {
+		"label": "BARE FISTS",
+		"damage": 8.0,
+		"reach": 1.45,
+		"poise": 8.0,
+		"speed_mult": 1.25,
+		"stamina_mult": 0.50,
+		"tool_tier": Contracts.ToolTier.HAND,
+		"step_impulse_mult": 0.85,
+		"poise_mult": 1.0,
+		"weakpoint_mult": 1.0,
+		"backstab_mult": 1.0,
+		"parry_counter_mult": 2.0,
+		"rally_reclaim_mult": 1.0,
+		"armor_pierce_poise_mult": 1.0,
+		"hunting_yield_mult": 1.0,
+	},
+	"knife": {
+		"label": "KNIFE",
+		"damage": 12.0,
+		"reach": 1.65,
+		"poise": 10.0,
+		"speed_mult": 1.42,
+		"stamina_mult": 0.62,
+		"tool_tier": Contracts.ToolTier.HAND,
+		"step_impulse_mult": 1.08,
+		"poise_mult": 0.78,
+		"weakpoint_mult": 1.15,
+		"backstab_mult": 2.40,
+		"parry_counter_mult": 2.40,
+		"rally_reclaim_mult": 1.0,
+		"armor_pierce_poise_mult": 1.0,
+		"hunting_yield_mult": 1.50,
+	},
+	"spear": {
+		"label": "SPEAR",
+		"damage": 22.0,
+		"reach": 2.85,
+		"poise": 20.0,
+		"speed_mult": 1.04,
+		"stamina_mult": 1.00,
+		"tool_tier": Contracts.ToolTier.HAND,
+		"step_impulse_mult": 1.35,
+		"poise_mult": 1.0,
+		"weakpoint_mult": 1.35,
+		"backstab_mult": 1.0,
+		"parry_counter_mult": 2.0,
+		"rally_reclaim_mult": 1.0,
+		"armor_pierce_poise_mult": 1.10,
+		"hunting_yield_mult": 1.0,
+	},
+	"sword": {
+		"label": "SWORD",
+		"damage": 26.0,
+		"reach": 2.15,
+		"poise": 24.0,
+		"speed_mult": 1.00,
+		"stamina_mult": 1.00,
+		"tool_tier": Contracts.ToolTier.HAND,
+		"step_impulse_mult": 1.00,
+		"poise_mult": 1.0,
+		"weakpoint_mult": 1.0,
+		"backstab_mult": 1.0,
+		"parry_counter_mult": 2.0,
+		"rally_reclaim_mult": 1.20,
+		"armor_pierce_poise_mult": 1.0,
+		"hunting_yield_mult": 1.0,
+	},
+	"axe": {
+		"label": "AXE",
+		"damage": 28.0,
+		"reach": 2.15,
+		"poise": 30.0,
+		"speed_mult": 0.94,
+		"stamina_mult": 1.15,
+		"tool_tier": Contracts.ToolTier.HAND,
+		"step_impulse_mult": 1.00,
+		"poise_mult": 1.35,
+		"weakpoint_mult": 1.0,
+		"backstab_mult": 1.0,
+		"parry_counter_mult": 2.0,
+		"rally_reclaim_mult": 1.0,
+		"armor_pierce_poise_mult": 1.0,
+		"hunting_yield_mult": 1.0,
+	},
+	"pickaxe": {
+		"label": "PICKAXE",
+		"damage": 20.0,
+		"reach": 2.00,
+		"poise": 24.0,
+		"speed_mult": 0.95,
+		"stamina_mult": 1.12,
+		"tool_tier": Contracts.ToolTier.HAND,
+		"step_impulse_mult": 1.00,
+		"poise_mult": 1.20,
+		"weakpoint_mult": 1.10,
+		"backstab_mult": 1.0,
+		"parry_counter_mult": 2.0,
+		"rally_reclaim_mult": 1.0,
+		"armor_pierce_poise_mult": 1.45,
+		"hunting_yield_mult": 1.0,
+	},
+	"mace": {
+		"label": "HEAVY MACE",
+		"damage": 30.0,
+		"reach": 2.05,
+		"poise": 34.0,
+		"speed_mult": 0.92,
+		"stamina_mult": 1.18,
+		"tool_tier": Contracts.ToolTier.HAND,
+		"step_impulse_mult": 1.05,
+		"poise_mult": 1.40,
+		"weakpoint_mult": 1.0,
+		"backstab_mult": 1.0,
+		"parry_counter_mult": 2.0,
+		"rally_reclaim_mult": 1.0,
+		"armor_pierce_poise_mult": 1.25,
+		"hunting_yield_mult": 1.0,
+	},
+}
+
 # Buffering & combo chain constants
 const ATTACK_BUFFER_LIFETIME: float = 0.55
 const DODGE_BUFFER_WINDOW: float = 0.35
@@ -208,6 +331,7 @@ var weapon_harvest_kind: int = -1
 var weapon_chop_power: float = 0.0
 var weapon_mining_power: float = 0.0
 var weapon_attack_kind: String = "sword"
+var weapon_hunting_yield_mult: float = 1.0
 
 # Equipped shield stats
 var shield_block_armor: float = 0.0
@@ -275,44 +399,85 @@ func reset_combat_state() -> void:
 
 func set_equipped_weapon(stats: Dictionary) -> void:
 	if stats.is_empty():
-		weapon_damage = BASE_WEAPON_DAMAGE
-		weapon_reach = BASE_WEAPON_REACH
-		weapon_poise = BASE_WEAPON_POISE
-		weapon_speed = 1.0
-		weapon_stamina_mult = 1.0
-		weapon_tool_tier = Contracts.ToolTier.HAND
+		var unarmed: Dictionary = WEAPON_PROFILES["unarmed"] as Dictionary
+		weapon_damage = float(unarmed["damage"])
+		weapon_reach = float(unarmed["reach"])
+		weapon_poise = float(unarmed["poise"])
+		weapon_speed = float(unarmed["speed_mult"])
+		weapon_stamina_mult = float(unarmed["stamina_mult"])
+		weapon_tool_tier = int(unarmed["tool_tier"])
 		weapon_harvest_kind = -1
 		weapon_chop_power = 0.0
 		weapon_mining_power = 0.0
 		weapon_attack_kind = "unarmed"
+		weapon_hunting_yield_mult = float(unarmed["hunting_yield_mult"])
 		return
 
-	weapon_damage = maxf(1.0, float(stats.get("damage", BASE_WEAPON_DAMAGE)))
-	weapon_reach = maxf(0.8, float(stats.get("reach", BASE_WEAPON_REACH)))
-	weapon_poise = maxf(1.0, float(stats.get("poise", BASE_WEAPON_POISE)))
-	weapon_speed = clampf(float(stats.get("speed", 1.0)), 0.5, 2.5)
+	var raw_kind: String = str(stats.get("attack_kind", stats.get("tool_kind", "sword")))
+	weapon_attack_kind = _normalize_attack_kind(raw_kind)
+	var profile: Dictionary = WEAPON_PROFILES.get(weapon_attack_kind, WEAPON_PROFILES["sword"]) as Dictionary
+
+	weapon_damage = maxf(1.0, float(stats.get("damage", profile["damage"])))
+	weapon_reach = maxf(0.8, float(stats.get("reach", profile["reach"])))
+	weapon_poise = maxf(1.0, float(stats.get("poise", profile["poise"])))
+	weapon_speed = clampf(float(stats.get("speed", profile["speed_mult"])), 0.5, 2.5)
 	if stats.has("stamina_mult"):
 		weapon_stamina_mult = clampf(float(stats["stamina_mult"]), 0.4, 2.5)
 	elif stats.has("stamina_cost") and float(stats["stamina_cost"]) > 0.0:
 		weapon_stamina_mult = clampf(float(stats["stamina_cost"]) / 16.0, 0.5, 2.2)
 	else:
-		weapon_stamina_mult = 1.0
+		weapon_stamina_mult = clampf(float(profile["stamina_mult"]), 0.4, 2.5)
 
-	weapon_tool_tier = int(stats.get("tool_tier", Contracts.ToolTier.HAND))
+	weapon_tool_tier = int(stats.get("tool_tier", profile["tool_tier"]))
 	weapon_chop_power = maxf(0.0, float(stats.get("chop_power", 0.0)))
 	weapon_mining_power = maxf(0.0, float(stats.get("mining_power", 0.0)))
-	weapon_attack_kind = str(stats.get("attack_kind", stats.get("tool_kind", "sword")))
+	weapon_hunting_yield_mult = maxf(1.0, float(stats.get("hunting_yield_mult", profile["hunting_yield_mult"])))
 
 	if stats.has("harvest_kind"):
 		weapon_harvest_kind = int(stats["harvest_kind"])
 	else:
-		var t_kind := str(stats.get("tool_kind", "")).to_lower()
+		var t_kind: String = str(stats.get("tool_kind", "")).to_lower()
 		if t_kind == "axe":
 			weapon_harvest_kind = Contracts.HarvestKind.WOOD
 		elif t_kind == "pickaxe":
 			weapon_harvest_kind = Contracts.HarvestKind.ORE
 		else:
 			weapon_harvest_kind = -1
+
+
+static func _normalize_attack_kind(raw: String) -> String:
+	var k: String = raw.strip_edges().to_lower()
+	match k:
+		"unarmed", "fist", "fists", "hand", "bare":
+			return "unarmed"
+		"knife", "dagger", "dirk", "stiletto":
+			return "knife"
+		"spear", "halberd", "pike", "lance", "partisan":
+			return "spear"
+		"axe", "waraxe", "hatchet", "cleaver":
+			return "axe"
+		"pickaxe", "pick":
+			return "pickaxe"
+		"mace", "club", "hammer", "maul":
+			return "mace"
+		"sword", "greatsword", "blade", "longsword":
+			return "sword"
+		_:
+			return "sword"
+
+
+func get_weapon_profile() -> Dictionary:
+	return (WEAPON_PROFILES.get(weapon_attack_kind, WEAPON_PROFILES["sword"]) as Dictionary).duplicate()
+
+
+func get_attack_kind() -> String:
+	return weapon_attack_kind
+
+
+func get_hunting_yield_mult() -> float:
+	if weapon_attack_kind == "knife":
+		return maxf(1.5, weapon_hunting_yield_mult)
+	return maxf(1.0, weapon_hunting_yield_mult)
 
 
 func set_equipped_shield(stats: Dictionary) -> void:
@@ -406,15 +571,19 @@ func build_attack_data(attack_key: String) -> Dictionary:
 	var base: Dictionary = ATTACKS[key]
 	var data: Dictionary = base.duplicate()
 	var is_prop: bool = bool(data.get("is_prop_break", false))
+	var profile: Dictionary = WEAPON_PROFILES.get(weapon_attack_kind, WEAPON_PROFILES["sword"]) as Dictionary
 
 	var reach_scale: float = weapon_reach / BASE_WEAPON_REACH
-	var poise_scale: float = weapon_poise / BASE_WEAPON_POISE
+	var poise_scale: float = (weapon_poise / BASE_WEAPON_POISE) * float(profile.get("poise_mult", 1.0))
 	var speed_scale: float = weapon_speed
+	var impulse_mult: float = float(profile.get("step_impulse_mult", 1.0))
 
 	if is_prop:
 		var tool_dmg: float = maxf(weapon_chop_power, weapon_mining_power)
 		if tool_dmg > 0.0:
 			data["damage"] = tool_dmg
+		elif weapon_attack_kind == "unarmed":
+			data["damage"] = weapon_damage
 		else:
 			data["damage"] = weapon_damage * float(data["damage_mult"])
 		data["stamina"] = float(base["stamina"])
@@ -422,6 +591,8 @@ func build_attack_data(attack_key: String) -> Dictionary:
 		data["damage"] = weapon_damage * float(data["damage_mult"])
 		data["poise"] = float(base["poise"]) * poise_scale
 		data["stamina"] = float(base["stamina"]) * weapon_stamina_mult
+		data["step_impulse"] = float(base.get("step_impulse", 0.0)) * impulse_mult
+		data["lunge"] = float(base.get("lunge", 0.0)) * impulse_mult
 
 	data["radius"] = float(base["radius"]) * reach_scale
 	if absf(speed_scale - 1.0) > 0.005:
@@ -429,6 +600,8 @@ func build_attack_data(attack_key: String) -> Dictionary:
 		data["active"] = maxf(0.05, float(base["active"]) / speed_scale)
 		data["recovery"] = maxf(0.06, float(base["recovery"]) / speed_scale)
 	data["key"] = key
+	data["attack_kind"] = weapon_attack_kind
+	data["weakpoint_mult"] = float(profile.get("weakpoint_mult", 1.0))
 	data["tool_tier"] = weapon_tool_tier
 	data["harvest_kind"] = weapon_harvest_kind
 	return data
@@ -829,7 +1002,7 @@ func receive_incoming_hit(
 
 
 ## Applies a resolved melee hit to a specific target (used by active sweep & headless tests).
-func try_hit_target(target: Node, hit_pos: Vector3 = Vector3.INF) -> Dictionary:
+func try_hit_target(target: Node, hit_pos: Vector3 = Vector3.INF, is_weakpoint: bool = false) -> Dictionary:
 	if target == null or not is_instance_valid(target):
 		return {}
 	var tid: int = target.get_instance_id()
@@ -843,8 +1016,10 @@ func try_hit_target(target: Node, hit_pos: Vector3 = Vector3.INF) -> Dictionary:
 	var base_poise: float = float(atk.get("poise", weapon_poise))
 	var is_prop: bool = bool(atk.get("is_prop_break", false))
 	var is_heavy: bool = bool(atk.get("heavy", false)) or bool(atk.get("is_finisher", false))
+	var profile: Dictionary = WEAPON_PROFILES.get(weapon_attack_kind, WEAPON_PROFILES["sword"]) as Dictionary
 
 	var is_counter_target: bool = false
+	var is_backstab: bool = false
 	if not is_prop:
 		if counter_window_timer > 0.0:
 			is_counter_target = true
@@ -852,9 +1027,26 @@ func try_hit_target(target: Node, hit_pos: Vector3 = Vector3.INF) -> Dictionary:
 			is_counter_target = true
 		elif target.has_method("is_staggered") and bool(target.call("is_staggered")):
 			is_counter_target = true
+		if float(profile.get("backstab_mult", 1.0)) > 1.0 and _is_flank_or_backstab(target):
+			is_backstab = true
 
-	var final_dmg: float = base_dmg * (COUNTER_DAMAGE_MULT if is_counter_target else 1.0)
+	var counter_mult: float = float(profile.get("parry_counter_mult", COUNTER_DAMAGE_MULT))
+	var backstab_mult: float = float(profile.get("backstab_mult", 1.0))
+	var dmg_mult: float = 1.0
+	if is_counter_target:
+		dmg_mult = maxf(dmg_mult, counter_mult)
+	if is_backstab:
+		dmg_mult = maxf(dmg_mult, backstab_mult)
+	var wp_mult: float = float(profile.get("weakpoint_mult", 1.0))
+	if is_weakpoint and not is_prop:
+		dmg_mult *= wp_mult
+
+	var final_dmg: float = base_dmg * dmg_mult
 	var final_poise: float = base_poise * (1.25 if is_counter_target else 1.0)
+	var armor_pierce_mult: float = float(profile.get("armor_pierce_poise_mult", 1.0))
+	if not is_prop and armor_pierce_mult > 1.0 and _is_armored_giant(target):
+		final_poise *= armor_pierce_mult
+
 	var resolved_pos: Vector3 = hit_pos
 	if not resolved_pos.is_finite():
 		if target is Node3D:
@@ -871,11 +1063,15 @@ func try_hit_target(target: Node, hit_pos: Vector3 = Vector3.INF) -> Dictionary:
 		source_id,
 		weapon_tool_tier,
 		weapon_harvest_kind,
-		false,
+		is_weakpoint,
 		is_counter_target
 	)
-	if is_counter_target:
+	packet["attack_kind"] = weapon_attack_kind
+	packet["weakpoint_mult"] = wp_mult
+	if is_counter_target or is_backstab:
 		packet["pre_multiplied"] = true
+	if is_backstab:
+		packet["backstab"] = true
 
 	var result: Dictionary = {}
 	if target.has_method("apply_hit"):
@@ -887,9 +1083,10 @@ func try_hit_target(target: Node, hit_pos: Vector3 = Vector3.INF) -> Dictionary:
 		if raw_res2 is Dictionary:
 			result = raw_res2
 
-	# Reclaim Rally HP on hitting live foes (not props)
+	# Reclaim Rally HP on hitting live foes (not props); swords reclaim +20% more.
 	if not is_prop and final_dmg > 0.0 and rally_pool > 0.001:
 		var mult: float = RALLY_HEAVY_RECLAIM_MULT if (is_heavy or atk_key == "heavy" or atk_key == "light_3") else RALLY_LIGHT_RECLAIM_MULT
+		mult *= float(profile.get("rally_reclaim_mult", 1.0))
 		reclaim_rally(maxf(RALLY_MIN_RECLAIM, final_dmg * mult), false)
 
 	if not _swing_hitstop_emitted:
@@ -898,7 +1095,52 @@ func try_hit_target(target: Node, hit_pos: Vector3 = Vector3.INF) -> Dictionary:
 		_request_hitstop(hs)
 
 	hit_landed.emit(target, packet, result)
-	return {"packet": packet, "result": result, "is_parry_counter": is_counter_target}
+	return {
+		"packet": packet,
+		"result": result,
+		"is_parry_counter": is_counter_target,
+		"is_backstab": is_backstab,
+		"attack_kind": weapon_attack_kind,
+		"weakpoint_mult": wp_mult,
+	}
+
+
+func _is_flank_or_backstab(target: Node) -> bool:
+	if not (target is Node3D) or not is_instance_valid(target):
+		return false
+	var t3 := target as Node3D
+	var t_fwd: Vector3 = -(t3.global_transform.basis.z if t3.is_inside_tree() else t3.transform.basis.z)
+	t_fwd.y = 0.0
+	if t_fwd.length_squared() < 0.0001:
+		return false
+	t_fwd = t_fwd.normalized()
+	# Attacking from behind or flank: our strike direction aligns with target facing, or attacker stands outside front cone.
+	if t_fwd.dot(facing_dir) >= 0.25:
+		return true
+	if owner_body != null and is_instance_valid(owner_body):
+		var my_p: Vector3 = owner_body.global_position if owner_body.is_inside_tree() else owner_body.position
+		var t_p: Vector3 = t3.global_position if t3.is_inside_tree() else t3.position
+		var to_attacker: Vector3 = my_p - t_p
+		to_attacker.y = 0.0
+		if to_attacker.length_squared() > 0.04 and t_fwd.dot(to_attacker.normalized()) <= 0.18:
+			return true
+	return false
+
+
+func _is_armored_giant(target: Node) -> bool:
+	if target == null or not is_instance_valid(target):
+		return false
+	if target.has_method("is_armored") and bool(target.call("is_armored")):
+		return true
+	var hints: String = str(target.name).to_lower()
+	for prop_name: String in ["monster_id", "display_name"]:
+		var val: Variant = target.get(prop_name)
+		if val != null:
+			hints += " " + str(val).to_lower()
+	for kw: String in ["stone", "rock", "golem", "brute", "colossus", "chitin", "scarab", "stalker", "sentinel", "ushabti", "khafre"]:
+		if hints.contains(kw):
+			return true
+	return false
 
 
 func _tick_timers(delta: float) -> void:

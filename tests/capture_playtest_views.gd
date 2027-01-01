@@ -1,9 +1,9 @@
 extends SceneTree
 
-## Fresh-eyes Slime-Style Final Visual Capturer (Shots 1–4) for Abyssal Vale.
-## Owned by `qa-visual-1`.
-## Renders 1600x900 PNGs via Vulkan Forward+ (Lavapipe llvmpipe), zero sunlight,
-## real Volumetric Fog, ACES tonemapper + glow.
+## Fresh-eyes Slime-Style Final Visual Capturer (Shots 1–4 + 9) for Abyssal Vale.
+## Owned by `qa-vis-a`.
+## Renders 1600x900 PNGs via Vulkan Forward+ (Lavapipe llvmpipe), real sunlit sky,
+## Volumetric Fog, ACES tonemapper + glow.
 ##
 ## Usage:
 ##   xvfb-run -a -s "-screen 0 1600x900x24" /home/antigravity/.local/bin/godot \
@@ -32,11 +32,14 @@ const SurfaceTelegraphScript := preload("res://scripts/vfx/surface_telegraph.gd"
 const MobsHollowsScript := preload("res://scripts/monsters/mobs_hollows.gd")
 const WorldStateScript := preload("res://scripts/core/world_state.gd")
 const ItemDBScript := preload("res://scripts/data/item_db.gd")
+const RecipeDBScript := preload("res://scripts/data/recipe_db.gd")
 const InventoryScript := preload("res://scripts/systems/inventory.gd")
 const FoodSystemScript := preload("res://scripts/systems/food_system.gd")
 const RestedComfortScript := preload("res://scripts/systems/rested_comfort.gd")
 const GameHudScript := preload("res://scripts/ui/game_hud.gd")
 const BossBarUiScript := preload("res://scripts/ui/boss_bar_ui.gd")
+const InventoryUiScript := preload("res://scripts/ui/inventory_ui.gd")
+const CraftingUiScript := preload("res://scripts/ui/crafting_ui.gd")
 const SlimeMatScript := preload("res://scripts/art/slime_mat.gd")
 
 
@@ -86,6 +89,7 @@ var _light_budget: Node = null
 var _world_gen: RefCounted = null
 var _biome_mats: RefCounted = null
 var _item_db: Node = null
+var _recipe_db: Node = null
 var _captured_count: int = 0
 var _failed_count: int = 0
 var _deferred_vfx_cb: Callable = Callable()
@@ -100,9 +104,9 @@ func _initialize() -> void:
 	root.size = TARGET_SIZE
 	if DisplayServer.get_name() != "headless":
 		DisplayServer.window_set_size(TARGET_SIZE)
-		DisplayServer.window_set_title("Abyssal Vale Final Visual QA (1-4)")
+		DisplayServer.window_set_title("Abyssal Vale Wave A+B Visual QA")
 
-	print("[qa-visual-1] Starting driver=%s display=%s size=%s" % [
+	print("[qa-vis-a] Starting driver=%s display=%s size=%s" % [
 		RenderingServer.get_video_adapter_name(),
 		DisplayServer.get_name(),
 		str(root.size),
@@ -112,21 +116,31 @@ func _initialize() -> void:
 	_biome_mats = BiomeMaterialsScript.new()
 	_item_db = ItemDBScript.new()
 	_item_db.call("ensure_loaded")
+	_recipe_db = RecipeDBScript.new()
+	_recipe_db.call("ensure_loaded")
 
 	var all_shots: Array[Dictionary] = [
 		{"id": "final_01_hollows_lush", "builder": "_build_shot_01_hollows"},
 		{"id": "final_02_base_camp_fire", "builder": "_build_shot_02_base_camp"},
 		{"id": "final_03_melee_parry_giant", "builder": "_build_shot_03_melee_parry"},
 		{"id": "final_04_glider_vista", "builder": "_build_shot_04_glider_vista"},
+		{"id": "final_09_inventory_crafting_ui", "builder": "_build_shot_09_inventory_crafting_ui"},
 	]
-	var only_idx: int = -1
+	var selected: Array[Dictionary] = []
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--only="):
-			only_idx = int(arg.substr(7)) - 1
-	if only_idx >= 0 and only_idx < all_shots.size():
-		_shots = [all_shots[only_idx]]
-	else:
-		_shots = all_shots
+			var raw: String = arg.substr(7).strip_edges()
+			for tok: String in raw.split(",", false):
+				var t: String = tok.strip_edges()
+				if t.is_valid_int():
+					var idx: int = int(t) - 1
+					if idx >= 0 and idx < all_shots.size():
+						selected.append(all_shots[idx])
+				else:
+					for s: Dictionary in all_shots:
+						if String(s["id"]) == t or String(s["id"]).contains(t):
+							selected.append(s)
+	_shots = selected if not selected.is_empty() else all_shots
 
 	_advance_shot()
 
@@ -176,14 +190,17 @@ func _advance_shot() -> void:
 		if _item_db != null and is_instance_valid(_item_db):
 			_item_db.free()
 		_item_db = null
-		print("[qa-visual-1] DONE captured=%d failed=%d" % [_captured_count, _failed_count])
+		if _recipe_db != null and is_instance_valid(_recipe_db):
+			_recipe_db.free()
+		_recipe_db = null
+		print("[qa-vis-a] DONE captured=%d failed=%d" % [_captured_count, _failed_count])
 		quit(0 if _failed_count == 0 else 1)
 		return
 
 	var spec: Dictionary = _shots[_shot_idx]
 	var shot_id: String = String(spec["id"])
 	var builder_name: String = String(spec["builder"])
-	print("[qa-visual-1] Building shot %d/%d: %s" % [_shot_idx + 1, _shots.size(), shot_id])
+	print("[qa-vis-a] Building shot %d/%d: %s" % [_shot_idx + 1, _shots.size(), shot_id])
 
 	_active_root = Node3D.new()
 	_active_root.name = "ShotRoot_" + shot_id
@@ -209,12 +226,12 @@ func _capture_current_shot() -> void:
 
 	var tex: Texture2D = root.get_texture()
 	if tex == null:
-		printerr("[qa-visual-1] ERROR: viewport texture null for %s" % shot_id)
+		printerr("[qa-vis-a] ERROR: viewport texture null for %s" % shot_id)
 		_failed_count += 1
 		return
 	var img: Image = tex.get_image()
 	if img == null or img.is_empty():
-		printerr("[qa-visual-1] ERROR: viewport image empty for %s" % shot_id)
+		printerr("[qa-vis-a] ERROR: viewport image empty for %s" % shot_id)
 		_failed_count += 1
 		return
 
@@ -226,14 +243,14 @@ func _capture_current_shot() -> void:
 	var stats: Dictionary = _measure_image(img)
 	var err: Error = img.save_png(out_path)
 	if err != OK:
-		printerr("[qa-visual-1] ERROR: save_png failed (%d) for %s" % [err, out_path])
+		printerr("[qa-vis-a] ERROR: save_png failed (%d) for %s" % [err, out_path])
 		_failed_count += 1
 		return
 
 	var sun_e: float = float(_env_ctrl.call("get_sun_energy"))
 	var dir_cnt: int = _count_directional_lights(_active_root)
 	_captured_count += 1
-	print("[qa-visual-1] SAVED %s (%dx%d raw=%dx%d mean_luma=%.3f std=%.3f p10=%.3f p90=%.3f dark_pct=%.1f%% bright_pct=%.1f%% sun_e=%.2f dir_lights=%d path=%s)" % [
+	print("[qa-vis-a] SAVED %s (%dx%d raw=%dx%d mean_luma=%.3f std=%.3f p10=%.3f p90=%.3f dark_pct=%.1f%% bright_pct=%.1f%% sun_e=%.2f dir_lights=%d path=%s)" % [
 		shot_id,
 		img.get_width(),
 		img.get_height(),
@@ -256,9 +273,9 @@ func _verify_single_sun(node: Node, shot_id: String) -> void:
 	var env_count: int = _count_directional_lights(_env_ctrl)
 	var sun_e: float = float(_env_ctrl.call("get_sun_energy"))
 	if count != 1 or env_count != 1 or sun_e <= 0.0:
-		printerr("[qa-visual-1] SUN VIOLATION in %s (total_dir=%d env_dir=%d sun_energy=%.3f)" % [shot_id, count, env_count, sun_e])
+		printerr("[qa-vis-a] SUN VIOLATION in %s (total_dir=%d env_dir=%d sun_energy=%.3f)" % [shot_id, count, env_count, sun_e])
 	else:
-		print("[qa-visual-1] Single-sun verified for %s (dir_lights=1 owner=SubterraneanEnv sun_energy=%.2f)" % [shot_id, sun_e])
+		print("[qa-vis-a] Single-sun verified for %s (dir_lights=1 owner=SubterraneanEnv sun_energy=%.2f)" % [shot_id, sun_e])
 
 
 func _count_directional_lights(node: Node) -> int:
@@ -270,6 +287,7 @@ func _count_directional_lights(node: Node) -> int:
 
 func _audit_materials(root_node: Node, shot_id: String) -> void:
 	var std_count: int = 0
+	var outline_count: int = 0
 	var samples: Array[String] = []
 	var seen: Dictionary = {}
 	var stack: Array[Node] = [root_node]
@@ -282,28 +300,52 @@ func _audit_materials(root_node: Node, shot_id: String) -> void:
 				if mi.material_override is StandardMaterial3D:
 					std_count += 1
 					hit = true
+				elif mi.material_override.next_pass != null:
+					outline_count += 1
 			elif mi.mesh != null:
 				for s in range(mi.mesh.get_surface_count()):
 					var ov: Material = mi.get_surface_override_material(s)
-					if ov != null:
-						if ov is StandardMaterial3D:
-							std_count += 1
-							hit = true
-					elif mi.mesh.surface_get_material(s) is StandardMaterial3D:
+					var m: Material = ov if ov != null else mi.mesh.surface_get_material(s)
+					if m is StandardMaterial3D:
 						std_count += 1
 						hit = true
+					elif m != null and m.next_pass != null:
+						outline_count += 1
 			if hit and samples.size() < 8:
 				var p_nm: String = mi.get_parent().name if mi.get_parent() != null else ""
 				var tag: String = "%s/%s" % [p_nm, mi.name]
 				if not seen.has(tag):
 					seen[tag] = true
 					samples.append(tag)
+		elif cur is MultiMeshInstance3D:
+			var mmi := cur as MultiMeshInstance3D
+			var mm_hit: bool = false
+			if mmi.material_override != null:
+				if mmi.material_override is StandardMaterial3D:
+					std_count += 1
+					mm_hit = true
+				elif mmi.material_override.next_pass != null:
+					outline_count += 1
+			elif mmi.multimesh != null and mmi.multimesh.mesh != null:
+				var mm_mesh: Mesh = mmi.multimesh.mesh
+				for s in range(mm_mesh.get_surface_count()):
+					var m: Material = mm_mesh.surface_get_material(s)
+					if m is StandardMaterial3D:
+						std_count += 1
+						mm_hit = true
+					elif m != null and m.next_pass != null:
+						outline_count += 1
+			if mm_hit and samples.size() < 8:
+				var tag_mm: String = "MM/%s" % mmi.name
+				if not seen.has(tag_mm):
+					seen[tag_mm] = true
+					samples.append(tag_mm)
 		for c in cur.get_children():
 			stack.append(c)
-	if std_count > 0:
-		print("[qa-visual-1] WARN material audit %s: %d active StandardMaterial3D surface(s) samples=%s" % [shot_id, std_count, str(samples)])
+	if std_count > 0 or outline_count > 0:
+		print("[qa-vis-a] WARN material audit %s: std=%d outlines=%d samples=%s" % [shot_id, std_count, outline_count, str(samples)])
 	else:
-		print("[qa-visual-1] Material audit %s: 0 active StandardMaterial3D" % shot_id)
+		print("[qa-vis-a] Material audit %s: std=0 outlines=0 (MeshInstance3D + MultiMeshInstance3D)" % shot_id)
 
 
 func _measure_image(img: Image) -> Dictionary:
@@ -451,7 +493,20 @@ func _spawn_showcase_vein(stage: Node3D, id: String, kind: String, biome_id: int
 	return vein
 
 
-func _spawn_hero(stage: Node3D, pos: Vector3, yaw_rad: float, glider_tier: int, deployed: bool, weapon_id: String, shield_id: String, lantern_tier: int, dye_idx: int = 0) -> Node3D:
+func _spawn_hero(
+	stage: Node3D,
+	pos: Vector3,
+	yaw_rad: float,
+	glider_tier: int,
+	deployed: bool,
+	weapon_id: String,
+	shield_id: String,
+	lantern_tier: int,
+	dye_idx: int = 0,
+	armor_head: String = "",
+	armor_chest: String = "",
+	armor_legs: String = ""
+) -> Node3D:
 	var rig: Node3D = PlayerRigScript.new()
 	rig.name = "ShowcaseHero"
 	rig.position = pos
@@ -460,6 +515,8 @@ func _spawn_hero(stage: Node3D, pos: Vector3, yaw_rad: float, glider_tier: int, 
 	rig.call("ensure_built")
 	if rig.has_method("set_dye_palette"):
 		rig.call("set_dye_palette", dye_idx)
+	if (not armor_head.is_empty() or not armor_chest.is_empty() or not armor_legs.is_empty()) and rig.has_method("set_equipped_armor"):
+		rig.call("set_equipped_armor", armor_head, armor_chest, armor_legs)
 	rig.call("set_equipped_weapon_visual", weapon_id)
 	rig.call("set_equipped_shield_visual", shield_id)
 	rig.call("set_glider_visual", glider_tier, deployed)
@@ -474,8 +531,17 @@ func _spawn_hero(stage: Node3D, pos: Vector3, yaw_rad: float, glider_tier: int, 
 	return rig
 
 
-func _make_inventory(hotbar_items: Array[Dictionary], active_idx: int = 0) -> RefCounted:
-	var inv: RefCounted = InventoryScript.new(_item_db)
+func _make_inventory(hotbar_items: Array[Dictionary], active_idx: int = 0, equip_items: Array[Dictionary] = []) -> RefCounted:
+	var inv: RefCounted = InventoryScript.new(_item_db, _recipe_db)
+	for eq_entry: Dictionary in equip_items:
+		var eq_id: String = String(eq_entry["id"])
+		var leftover: int = int(inv.call("add_item", eq_id, 1, int(eq_entry.get("quality", 1)), float(eq_entry.get("dur", 100.0))))
+		if leftover == 0:
+			var ok: bool = bool(inv.call("equip_slot", 0))
+			if not ok:
+				printerr("[qa-vis-a] WARN: equip_slot(0) returned false for %s" % eq_id)
+		else:
+			printerr("[qa-vis-a] WARN: add_item leftover=%d for %s" % [leftover, eq_id])
 	for entry: Dictionary in hotbar_items:
 		inv.call("add_item", String(entry["id"]), int(entry.get("count", 1)), int(entry.get("quality", 1)), float(entry.get("dur", 100.0)))
 	inv.set("active_hotbar_idx", active_idx)
@@ -527,7 +593,7 @@ func _place_build_piece(parent: Node3D, uid: String, piece_id: String, pos: Vect
 # ==============================================================================
 func _build_shot_01_hollows(stage: Node3D) -> void:
 	var poi_script: Script = load("res://scripts/world/poi_hollows.gd") as Script
-	var hero_xz := Vector2(1.5, 11.5)
+	var hero_xz := Vector2(0.0, 9.8)
 	var hero_y: float = _sample_h(hero_xz.x, hero_xz.y)
 	var hero_pos := Vector3(hero_xz.x, hero_y, hero_xz.y)
 	var focus := Vector3(0.0, hero_y, -10.0)
@@ -540,14 +606,27 @@ func _build_shot_01_hollows(stage: Node3D) -> void:
 		stage.add_child(poi)
 		poi.call("build", _world_gen, _light_budget, _env_ctrl)
 
-	_spawn_hero(stage, hero_pos, 0.25, 2, false, "copper_sword", "aether_kite_shield", 1, 0)
+	_spawn_hero(
+		stage,
+		hero_pos,
+		2.35,
+		2,
+		false,
+		"copper_sword",
+		"copper_roundshield",
+		1,
+		0,
+		"copper_helm",
+		"copper_cuirass",
+		"copper_greaves"
+	)
 
-	# Elevated 3/4 wide shot inside the r=34m tree-free clearing looking slightly upward
-	# across hero + overgrown Standing Stones Sanctuary + arches + sunlit forest + open sky!
-	var cam_pos := Vector3(6.8, hero_y + 4.4, 21.8)
-	cam_pos.y = maxf(cam_pos.y, _sample_h(cam_pos.x, cam_pos.z) + 2.4)
-	var target := Vector3(-1.0, hero_y + 8.6, -24.0)
-	_make_camera(stage, cam_pos, target, 66.0)
+	# Elevated 3/4 wide shot inside the sanctuary clearing (left of foreground broken column at 1.18 rad)
+	# across sculpted copper hero + overgrown Standing Stones + flanking & hilltop T_Colonnade3Arch arches!
+	var cam_pos := Vector3(-3.8, hero_y + 3.1, 17.6)
+	cam_pos.y = maxf(cam_pos.y, _sample_h(cam_pos.x, cam_pos.z) + 2.2)
+	var target := Vector3(0.6, hero_y + 5.8, -18.0)
+	_make_camera(stage, cam_pos, target, 65.0)
 
 	var p := ShotPlayerProxy.new()
 	p.position = hero_pos
@@ -562,14 +641,18 @@ func _build_shot_01_hollows(stage: Node3D) -> void:
 
 	var inv: RefCounted = _make_inventory([
 		{"id": "copper_sword", "count": 1, "quality": 2, "dur": 92.0},
-		{"id": "aether_kite_shield", "count": 1, "quality": 1, "dur": 98.0},
-		{"id": "crude_bow", "count": 1, "quality": 1, "dur": 88.0},
-		{"id": "flint_arrow", "count": 48},
-		{"id": "copper_pickaxe", "count": 1, "quality": 2, "dur": 76.0},
-		{"id": "copper_axe", "count": 1, "quality": 1, "dur": 84.0},
+		{"id": "copper_roundshield", "count": 1, "quality": 1, "dur": 98.0},
+		{"id": "copper_axe", "count": 1, "quality": 2, "dur": 84.0},
+		{"id": "copper_knife", "count": 1, "quality": 1, "dur": 90.0},
+		{"id": "copper_spear", "count": 1, "quality": 1, "dur": 88.0},
+		{"id": "antler_pickaxe", "count": 1, "quality": 2, "dur": 76.0},
 		{"id": "build_hammer", "count": 1, "quality": 1, "dur": 100.0},
 		{"id": "roasted_meat", "count": 7},
-	], 0)
+	], 0, [
+		{"id": "copper_helm", "quality": 1},
+		{"id": "copper_cuirass", "quality": 1},
+		{"id": "copper_greaves", "quality": 1},
+	])
 	var foods: RefCounted = _make_foods(["roasted_meat", "boar_jerky", "wild_berries"], true)
 	var rested: RefCounted = RestedComfortScript.new()
 	_attach_hud(stage, p, m, inv, foods, rested, Contracts.BiomeId.HOLLOWS, false, false)
@@ -577,7 +660,7 @@ func _build_shot_01_hollows(stage: Node3D) -> void:
 
 # ==============================================================================
 # SHOT 2 — Sunlit Forest Base Camp: timber/stone shelter + Baku stations +
-#          roaring F1Fire + swirling blue Waystone Portal + Rested/Comfort HUD
+#          forge + roaring F1Fire + swirling blue Waystone Portal + Rested HUD
 # ==============================================================================
 func _build_shot_02_base_camp(stage: Node3D) -> void:
 	# Flat sunlit basin clearing (18.0 m) surrounded by lush emerald forest + open azure sky above.
@@ -618,19 +701,20 @@ func _build_shot_02_base_camp(stage: Node3D) -> void:
 		_place_build_piece(camp, "rf_a_%d" % int(ix), "wood_roof_26", Vector3(cx + ix, wall_y + 1.92, cz - 2.0), 0.0)
 		_place_build_piece(camp, "rf_b_%d" % int(ix), "wood_roof_26", Vector3(cx + ix, wall_y + 1.92, cz + 0.0), 180.0)
 
-	# Interior & hearth Baku props (all resting flush on floor_y + 0.15).
+	# Interior & hearth Baku props — spaced cleanly so EVERY station reads individually with zero overlap!
 	var prop_y: float = floor_y + 0.15
-	_place_build_piece(camp, "prop_workbench", "workbench", Vector3(cx - 2.55, prop_y, cz - 1.95), 22.0)
-	_place_build_piece(camp, "prop_smelter", "smelter", Vector3(cx + 2.55, prop_y, cz - 1.75), -28.0)
-	_place_build_piece(camp, "prop_bed", "bed", Vector3(cx - 2.65, prop_y, cz + 0.55), 88.0)
-	_place_build_piece(camp, "prop_chair", "camp_chair", Vector3(cx - 0.65, prop_y, cz - 0.25), 145.0)
-	_place_build_piece(camp, "prop_chest", "storage_chest", Vector3(cx - 0.95, prop_y, cz - 2.15), 8.0)
-	_place_build_piece(camp, "prop_spit", "cooking_spit", Vector3(cx + 0.95, prop_y, cz + 0.95), -18.0)
+	_place_build_piece(camp, "prop_workbench", "workbench", Vector3(cx - 2.35, prop_y, cz - 1.95), 14.0)
+	_place_build_piece(camp, "prop_chest", "storage_chest", Vector3(cx - 0.55, prop_y, cz - 2.15), 4.0)
+	_place_build_piece(camp, "prop_smelter", "smelter", Vector3(cx + 0.95, prop_y, cz - 1.95), -14.0)
+	_place_build_piece(camp, "prop_forge", "forge", Vector3(cx + 2.45, prop_y, cz - 0.65), -38.0)
+	_place_build_piece(camp, "prop_bed", "bed", Vector3(cx - 2.75, prop_y, cz + 0.55), 88.0)
+	_place_build_piece(camp, "prop_chair", "camp_chair", Vector3(cx - 0.55, prop_y, cz + 0.20), 140.0)
+	_place_build_piece(camp, "prop_spit", "cooking_spit", Vector3(cx + 0.90, prop_y, cz + 1.15), -18.0)
 	_place_build_piece(camp, "prop_brazier_l", "standing_brazier", Vector3(cx - 3.05, prop_y, cz + 2.25), 0.0)
 	_place_build_piece(camp, "prop_torch_r", "wall_torch", Vector3(cx + 3.65, wall_y + 1.25, cz + 0.72), 0.0)
 
 	# Real BuildPiece campfire (procedural F1Fire 3D flames + glowing coal bed + stone ring!).
-	var fire_pos := Vector3(cx + 0.95, prop_y, cz + 0.95)
+	var fire_pos := Vector3(cx + 0.90, prop_y, cz + 1.15)
 	_place_build_piece(camp, "prop_campfire", "campfire", fire_pos, 0.0, {"lit": true})
 	_add_pool_light(camp, fire_pos + Vector3(0.0, 1.35, 0.0), Color(1.0, 0.62, 0.26), 4.8, 20.0, 1.1, false, 2.0)
 
@@ -656,15 +740,28 @@ func _build_shot_02_base_camp(stage: Node3D) -> void:
 	portal_b.call("refresh_link", ws)
 	_add_pool_light(camp, portal_a.position + Vector3(0.0, 1.9, 0.6), Color(0.30, 0.88, 1.0), 3.6, 16.0, 1.1, false, 2.0)
 
-	_spawn_hero(stage, Vector3(cx - 0.15, prop_y, cz + 1.55), 0.72, 1, false, "copper_sword", "copper_roundshield", 1, 0)
+	_spawn_hero(
+		stage,
+		Vector3(cx - 1.15, prop_y, cz + 1.85),
+		2.38,
+		1,
+		false,
+		"copper_axe",
+		"copper_roundshield",
+		1,
+		0,
+		"hide_hood",
+		"hide_tunic",
+		"hide_leggings"
+	)
 
-	var cam_pos := Vector3(cx + 2.8, floor_y + 2.9, cz + 11.4)
-	cam_pos.y = maxf(cam_pos.y, _sample_h(cam_pos.x, cam_pos.z) + 2.0)
-	var look_tgt := Vector3(cx + 1.1, floor_y + 2.45, cz - 0.4)
+	var cam_pos := Vector3(cx + 1.8, floor_y + 2.75, cz + 10.6)
+	cam_pos.y = maxf(cam_pos.y, _sample_h(cam_pos.x, cam_pos.z) + 1.9)
+	var look_tgt := Vector3(cx + 1.0, floor_y + 2.05, cz - 0.3)
 	_make_camera(stage, cam_pos, look_tgt, 62.0)
 
 	var p := ShotPlayerProxy.new()
-	p.position = Vector3(cx - 0.15, prop_y, cz + 1.55)
+	p.position = Vector3(cx - 1.15, prop_y, cz + 1.85)
 	p.current_hp = 165.0
 	p.max_hp = 165.0
 	p.current_stamina = 135.0
@@ -676,15 +773,19 @@ func _build_shot_02_base_camp(stage: Node3D) -> void:
 	stage.add_child(m)
 
 	var inv: RefCounted = _make_inventory([
-		{"id": "build_hammer", "count": 1, "quality": 1, "dur": 96.0},
 		{"id": "copper_axe", "count": 1, "quality": 2, "dur": 88.0},
-		{"id": "copper_pickaxe", "count": 1, "quality": 1, "dur": 79.0},
+		{"id": "build_hammer", "count": 1, "quality": 1, "dur": 96.0},
+		{"id": "antler_pickaxe", "count": 1, "quality": 1, "dur": 79.0},
 		{"id": "copper_sword", "count": 1, "quality": 2, "dur": 95.0},
-		{"id": "copper_ore", "count": 18},
+		{"id": "flint_knife", "count": 1, "quality": 1, "dur": 92.0},
+		{"id": "copper_spear", "count": 1, "quality": 1, "dur": 90.0},
 		{"id": "roasted_meat", "count": 9},
 		{"id": "boar_jerky", "count": 6},
-		{"id": "aether_shard", "count": 5},
-	], 0)
+	], 0, [
+		{"id": "hide_hood", "quality": 1},
+		{"id": "hide_tunic", "quality": 1},
+		{"id": "hide_leggings", "quality": 1},
+	])
 	var foods: RefCounted = _make_foods(["roasted_meat", "boar_jerky", "charred_shroom"], false)
 	var rested: RefCounted = RestedComfortScript.new()
 	var camp_comfort: Array[String] = ["bed", "camp_chair", "banner", "trophy_shrine"]
@@ -721,11 +822,24 @@ func _build_shot_03_melee_parry(stage: Node3D) -> void:
 	var to_warlord: Vector3 = (warlord_pos - hero_pos)
 	to_warlord.y = 0.0
 	var hero_yaw: float = atan2(-to_warlord.x, -to_warlord.z)
-	var rig: Node3D = _spawn_hero(stage, hero_pos, hero_yaw, 2, false, "aether_longsword", "aether_kite_shield", 2, 0)
+	var rig: Node3D = _spawn_hero(
+		stage,
+		hero_pos,
+		hero_yaw,
+		2,
+		false,
+		"aether_longsword",
+		"aether_kite_shield",
+		2,
+		0,
+		"aether_helm",
+		"aether_cuirass",
+		"aether_greaves"
+	)
 	rig.call("update_pose", 0.0, 0.0, "ground", 0.0, 0.0, "block", "light_1", true, false)
 
-	_spawn_showcase_vein(stage, "f3_c1", "luminous_crystal", 0, warlord_xz.x - 10.5, warlord_xz.y - 6.0, 801, 3.6)
-	_spawn_showcase_vein(stage, "f3_c2", "luminous_crystal", 0, hero_xz.x + 8.5, warlord_xz.y - 10.5, 802, 3.6)
+	_spawn_showcase_vein(stage, "f3_c1", "luminous_crystal", 0, warlord_xz.x - 13.5, warlord_xz.y - 7.5, 801, 3.6)
+	_spawn_showcase_vein(stage, "f3_c2", "luminous_crystal", 0, hero_xz.x + 9.5, warlord_xz.y - 11.5, 802, 3.6)
 	# Focused clash flash pool right at parry impact point.
 	_add_pool_light(stage, hero_pos.lerp(warlord_pos, 0.35) + Vector3(0.0, 2.0, 0.4), Color(1.0, 0.84, 0.42), 4.6, 18.0, 1.15, false, 1.8)
 
@@ -737,9 +851,9 @@ func _build_shot_03_melee_parry(stage: Node3D) -> void:
 
 	var right: Vector3 = to_warlord.normalized().cross(Vector3.UP).normalized()
 	var back: Vector3 = -to_warlord.normalized()
-	var cam_pos := hero_pos + back * 6.6 + right * 4.8 + Vector3(0.0, 3.0, 0.0)
+	var cam_pos := hero_pos + back * 7.8 + right * 5.2 + Vector3(0.0, 3.2, 0.0)
 	cam_pos.y = maxf(cam_pos.y, _sample_h(cam_pos.x, cam_pos.z) + 2.2)
-	var look_tgt := hero_pos.lerp(warlord_pos, 0.58) + Vector3(0.0, 3.3, 0.0)
+	var look_tgt := hero_pos.lerp(warlord_pos, 0.56) + Vector3(0.0, 4.1, 0.0)
 	_make_camera(stage, cam_pos, look_tgt, 64.0)
 
 	var p := ShotPlayerProxy.new()
@@ -764,13 +878,17 @@ func _build_shot_03_melee_parry(stage: Node3D) -> void:
 	var inv: RefCounted = _make_inventory([
 		{"id": "aether_longsword", "count": 1, "quality": 2, "dur": 88.0},
 		{"id": "aether_kite_shield", "count": 1, "quality": 2, "dur": 82.0},
-		{"id": "gnarl_recurve_bow", "count": 1, "quality": 1, "dur": 95.0},
-		{"id": "aether_arrow", "count": 32},
-		{"id": "copper_pickaxe", "count": 1, "quality": 2, "dur": 68.0},
+		{"id": "aether_axe", "count": 1, "quality": 1, "dur": 90.0},
+		{"id": "aether_knife", "count": 1, "quality": 1, "dur": 94.0},
+		{"id": "aether_spear", "count": 1, "quality": 1, "dur": 86.0},
+		{"id": "aether_pickaxe", "count": 1, "quality": 2, "dur": 68.0},
 		{"id": "roasted_meat", "count": 6},
-		{"id": "boar_jerky", "count": 4},
 		{"id": "build_hammer", "count": 1, "quality": 1, "dur": 100.0},
-	], 0)
+	], 0, [
+		{"id": "aether_helm", "quality": 1},
+		{"id": "aether_cuirass", "quality": 1},
+		{"id": "aether_greaves", "quality": 1},
+	])
 	var foods: RefCounted = _make_foods(["roasted_meat", "boar_jerky", "honey_cap"], false)
 	var rested: RefCounted = RestedComfortScript.new()
 	var combat_comfort: Array[String] = ["bed", "camp_chair"]
@@ -797,12 +915,13 @@ func _build_shot_03_melee_parry(stage: Node3D) -> void:
 		if parry != null:
 			parry.call("_process", 0.09)
 			parry.set_process(false)
-		hud.call("spawn_screen_damage_number", Vector2(TARGET_SIZE.x * 0.59, TARGET_SIZE.y * 0.38), 104.0, true, true, false, "")
+		hud.call("spawn_screen_damage_number", Vector2(TARGET_SIZE.x * 0.59, TARGET_SIZE.y * 0.42), 104.0, true, true, false, "")
 
 
 # ==============================================================================
 # SHOT 4 — Sky-High Glider Vista: sculpted glider_t3.glb soaring over sunlit
-#          emerald forest canopy, drifting clouds, karst spires & floating islands
+#          emerald forest canopy, Baku drifting cloud banks, karst spires &
+#          floating citadels
 # ==============================================================================
 func _build_shot_04_glider_vista(stage: Node3D) -> void:
 	var hero_xz := Vector2(-58.0, 12.0)
@@ -815,7 +934,20 @@ func _build_shot_04_glider_vista(stage: Node3D) -> void:
 	_add_world_stage(stage, valley_focus, 1, 3, Vector3(1.0, 0.0, 0.0), Color.WHITE)
 
 	var glider_yaw: float = atan2(-look_dir.x, -look_dir.z)
-	var rig: Node3D = _spawn_hero(stage, hero_pos, glider_yaw, 3, true, "sunsteel_blade", "aether_kite_shield", 3, 0)
+	var rig: Node3D = _spawn_hero(
+		stage,
+		hero_pos,
+		glider_yaw,
+		3,
+		true,
+		"sunsteel_blade",
+		"sunsteel_aegis",
+		3,
+		0,
+		"sunsteel_helm",
+		"sunsteel_cuirass",
+		"sunsteel_greaves"
+	)
 	rig.call("update_pose", 0.0, 21.6, "glide", -0.08, 0.18, "", "", false, false)
 	rig.rotation.z = -0.16
 	rig.rotation.x = -0.06
@@ -848,20 +980,230 @@ func _build_shot_04_glider_vista(stage: Node3D) -> void:
 	stage.add_child(m)
 
 	var inv: RefCounted = _make_inventory([
-		{"id": "glider_t3", "count": 1, "quality": 2, "dur": 265.0},
 		{"id": "sunsteel_blade", "count": 1, "quality": 2, "dur": 94.0},
-		{"id": "aether_kite_shield", "count": 1, "quality": 2, "dur": 96.0},
-		{"id": "gale_sun_bow", "count": 1, "quality": 1, "dur": 90.0},
-		{"id": "sunsteel_arrow", "count": 40},
-		{"id": "roasted_meat", "count": 8},
+		{"id": "sunsteel_aegis", "count": 1, "quality": 2, "dur": 96.0},
+		{"id": "sunsteel_axe", "count": 1, "quality": 2, "dur": 91.0},
+		{"id": "sunsteel_knife", "count": 1, "quality": 2, "dur": 95.0},
+		{"id": "sunsteel_spear", "count": 1, "quality": 2, "dur": 88.0},
+		{"id": "sunsteel_pickaxe", "count": 1, "quality": 2, "dur": 84.0},
 		{"id": "jade_stew", "count": 4},
 		{"id": "build_hammer", "count": 1, "quality": 1, "dur": 100.0},
-	], 0)
+	], 0, [
+		{"id": "glider_t3", "quality": 2, "dur": 265.0},
+		{"id": "sunsteel_helm", "quality": 2},
+		{"id": "sunsteel_cuirass", "quality": 2},
+		{"id": "sunsteel_greaves", "quality": 2},
+	])
 	var foods: RefCounted = _make_foods(["jade_stew", "boar_jerky", "crypt_bread"], false)
 	var rested: RefCounted = RestedComfortScript.new()
 	var glide_comfort: Array[String] = ["bed", "camp_chair", "trophy_shrine"]
 	rested.call("tick", 10.5, true, true, glide_comfort)
 	_attach_hud(stage, p, m, inv, foods, rested, Contracts.BiomeId.HOLLOWS, false, false)
+
+
+# ==============================================================================
+# SHOT 9 — Open Inventory + Equipment + Melee-Only Crafting UI side-by-side
+#          inside 1600x900 over sunlit Forest Dungeon Ruins backdrop
+# ==============================================================================
+func _build_shot_09_inventory_crafting_ui(stage: Node3D) -> void:
+	var poi_script: Script = load("res://scripts/world/poi_hollows.gd") as Script
+	var hero_xz := Vector2(0.0, 9.8)
+	var hero_y: float = _sample_h(hero_xz.x, hero_xz.y)
+	var hero_pos := Vector3(hero_xz.x, hero_y, hero_xz.y)
+	var focus := Vector3(0.0, hero_y, -10.0)
+
+	_add_world_stage(stage, focus, 1, 2, Vector3(1.0, 0.0, 0.0), Color.WHITE)
+	if poi_script != null:
+		var poi: Node3D = poi_script.new() as Node3D
+		poi.name = "PoiHollows"
+		stage.add_child(poi)
+		poi.call("build", _world_gen, _light_budget, _env_ctrl)
+
+	_spawn_hero(
+		stage,
+		hero_pos,
+		2.35,
+		2,
+		false,
+		"aether_longsword",
+		"aether_kite_shield",
+		2,
+		0,
+		"aether_helm",
+		"aether_cuirass",
+		"aether_greaves"
+	)
+
+	var cam_pos := Vector3(-3.8, hero_y + 3.1, 17.6)
+	cam_pos.y = maxf(cam_pos.y, _sample_h(cam_pos.x, cam_pos.z) + 2.2)
+	_make_camera(stage, cam_pos, Vector3(0.6, hero_y + 5.8, -18.0), 65.0)
+
+	var p := ShotPlayerProxy.new()
+	p.position = hero_pos
+	p.max_hp = 175.0
+	p.current_hp = 158.0
+	p.max_stamina = 140.0
+	p.current_stamina = 122.0
+	p.glider_tier = 2
+	p.is_rested = true
+	stage.add_child(p)
+	var m := ShotMeleeProxy.new()
+	stage.add_child(m)
+
+	# Full equipped set (gives strong non-zero Melee Damage, Armor, Cold %, Spore %, Weight)
+	# + 32 populated backpack slots covering every melee archetype, armor, food, hide, ore, ingot & glider_t1.
+	var inv: RefCounted = _make_inventory([
+		# Hotbar row (slots 0..7)
+		{"id": "copper_axe", "count": 1, "quality": 2, "dur": 90.0},
+		{"id": "copper_knife", "count": 1, "quality": 2, "dur": 86.0},
+		{"id": "aether_spear", "count": 1, "quality": 2, "dur": 92.0},
+		{"id": "copper_sword", "count": 1, "quality": 2, "dur": 84.0},
+		{"id": "copper_roundshield", "count": 1, "quality": 1, "dur": 95.0},
+		{"id": "aether_pickaxe", "count": 1, "quality": 2, "dur": 74.0},
+		{"id": "build_hammer", "count": 1, "quality": 1, "dur": 100.0},
+		{"id": "glider_t1", "count": 1, "quality": 1, "dur": 100.0},
+		# Row 1 (slots 8..15): Flint & Sunsteel melee suite + shield
+		{"id": "flint_axe", "count": 1, "quality": 1, "dur": 78.0},
+		{"id": "sunsteel_axe", "count": 1, "quality": 2, "dur": 96.0},
+		{"id": "flint_knife", "count": 1, "quality": 1, "dur": 82.0},
+		{"id": "sunsteel_knife", "count": 1, "quality": 2, "dur": 94.0},
+		{"id": "flint_spear", "count": 1, "quality": 1, "dur": 88.0},
+		{"id": "sunsteel_spear", "count": 1, "quality": 2, "dur": 91.0},
+		{"id": "sunsteel_blade", "count": 1, "quality": 3, "dur": 98.0},
+		{"id": "sunsteel_aegis", "count": 1, "quality": 2, "dur": 95.0},
+		# Row 2 (slots 16..23): Tools, armor pieces, cooked food & raw meat
+		{"id": "wood_buckler", "count": 1, "quality": 1, "dur": 80.0},
+		{"id": "flint_pickaxe", "count": 1, "quality": 1, "dur": 70.0},
+		{"id": "hide_tunic", "count": 1, "quality": 1, "dur": 92.0},
+		{"id": "copper_cuirass", "count": 1, "quality": 2, "dur": 88.0},
+		{"id": "sunsteel_helm", "count": 1, "quality": 2, "dur": 96.0},
+		{"id": "roasted_meat", "count": 8},
+		{"id": "cooked_stag", "count": 5},
+		{"id": "stag_meat", "count": 4},
+		# Row 3 (slots 24..31): Raw hides, wood, ores & smelted ingots
+		{"id": "stag_hide", "count": 6},
+		{"id": "boar_hide", "count": 8},
+		{"id": "wood", "count": 16},
+		{"id": "copper_ore", "count": 14},
+		{"id": "copper_ingot", "count": 12},
+		{"id": "aether_silver_ore", "count": 10},
+		{"id": "aether_silver_ingot", "count": 8},
+		{"id": "sunsteel_ingot", "count": 6},
+	], 0, [
+		{"id": "aether_longsword", "quality": 2, "dur": 92.0},
+		{"id": "aether_kite_shield", "quality": 2, "dur": 94.0},
+		{"id": "aether_helm", "quality": 2, "dur": 96.0},
+		{"id": "aether_cuirass", "quality": 2, "dur": 91.0},
+		{"id": "aether_greaves", "quality": 2, "dur": 93.0},
+		{"id": "glider_t2", "quality": 2, "dur": 100.0},
+		{"id": "hip_lantern_t2", "quality": 1, "dur": 100.0},
+	])
+	var foods: RefCounted = _make_foods(["jade_stew", "roasted_meat", "boar_jerky"], false)
+	var rested: RefCounted = RestedComfortScript.new()
+	var ui_comfort: Array[String] = ["bed", "camp_chair"]
+	rested.call("tick", 10.5, true, true, ui_comfort)
+	var hud: CanvasLayer = _attach_hud(stage, p, m, inv, foods, rested, Contracts.BiomeId.HOLLOWS, false, false)
+
+	var modal_layer := CanvasLayer.new()
+	modal_layer.name = "ModalUiLayer"
+	modal_layer.layer = 10
+	stage.add_child(modal_layer)
+
+	# Single gentle translucent scrim so the bright sunlit Forest Dungeon Ruins read clearly around both panels.
+	var scrim := ColorRect.new()
+	scrim.name = "CombinedBackdrop"
+	scrim.color = Color(0.02, 0.04, 0.06, 0.34)
+	scrim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	scrim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	modal_layer.add_child(scrim)
+
+	var inv_ui: Control = InventoryUiScript.new() as Control
+	inv_ui.name = "InventoryUiShowcase"
+	modal_layer.add_child(inv_ui)
+	inv_ui.call("bind_inventory", inv, foods, null, true, 1)
+	inv_ui.call("open_panel")
+
+	var craft_ui: Control = CraftingUiScript.new() as Control
+	craft_ui.name = "CraftingUiShowcase"
+	modal_layer.add_child(craft_ui)
+	craft_ui.call("bind_context", inv, "forge", 3, ["colossus_heartstone", "sovereign_resin_core", "crown_of_khafre"])
+	craft_ui.call("set_category_filter", "all")
+	craft_ui.call("open_panel")
+	craft_ui.call("select_recipe", "craft_copper_sword")
+
+	# Hide each panel's individual full-screen Backdrop so neither dims the other.
+	var inv_bd: Node = inv_ui.get_node_or_null("Backdrop")
+	if inv_bd is CanvasItem:
+		(inv_bd as CanvasItem).visible = false
+	for child in craft_ui.get_children():
+		if child is ColorRect:
+			(child as ColorRect).visible = false
+
+	# Side-by-side non-overlapping layout inside 1600x900.
+	# Note: CraftingPanel.get_combined_minimum_size().y can report the unclipped RecipeList height (2408px)
+	# before layout, so clamp to each panel's framed visual size (872x678 & 920x600).
+	var inv_panel: Control = inv_ui.find_child("InventoryPanel", true, false) as Control
+	var craft_panel: Control = craft_ui.find_child("CraftingPanel", true, false) as Control
+	var inv_raw_sz: Vector2 = inv_panel.get_combined_minimum_size() if inv_panel != null else Vector2(872, 678)
+	var craft_raw_sz: Vector2 = craft_panel.get_combined_minimum_size() if craft_panel != null else Vector2(920, 600)
+	var inv_sz := Vector2(maxf(inv_raw_sz.x, 830.0), minf(maxf(inv_raw_sz.y, 560.0), 680.0))
+	var craft_sz := Vector2(maxf(craft_raw_sz.x, 920.0), minf(maxf(craft_raw_sz.y, 600.0), 620.0))
+	var gap_px: float = 20.0
+	var max_total_w: float = float(TARGET_SIZE.x) - 44.0
+	var max_h: float = float(TARGET_SIZE.y) - 260.0
+	var scale_w: float = (max_total_w - gap_px) / maxf(1.0, inv_sz.x + craft_sz.x)
+	var scale_h: float = max_h / maxf(1.0, maxf(inv_sz.y, craft_sz.y))
+	var ui_scale: float = minf(1.0, minf(scale_w, scale_h))
+
+	# Disable full-rect anchoring on the two modal wrappers and place each panel cleanly inside left/right halves.
+	var inv_draw_w: float = inv_sz.x * ui_scale
+	var craft_draw_w: float = craft_sz.x * ui_scale
+	var inv_draw_h: float = inv_sz.y * ui_scale
+	var craft_draw_h: float = craft_sz.y * ui_scale
+	var start_x: float = (float(TARGET_SIZE.x) - (inv_draw_w + gap_px + craft_draw_w)) * 0.5
+	var center_y: float = 408.0
+
+	for pair: Array in [
+		[inv_ui, inv_sz, Vector2(start_x, center_y - inv_draw_h * 0.5)],
+		[craft_ui, craft_sz, Vector2(start_x + inv_draw_w + gap_px, center_y - craft_draw_h * 0.5)],
+	]:
+		var ctrl: Control = pair[0] as Control
+		var raw_sz: Vector2 = pair[1] as Vector2
+		var target_pos: Vector2 = pair[2] as Vector2
+		ctrl.anchor_left = 0.0
+		ctrl.anchor_top = 0.0
+		ctrl.anchor_right = 0.0
+		ctrl.anchor_bottom = 0.0
+		ctrl.offset_left = 0.0
+		ctrl.offset_top = 0.0
+		ctrl.offset_right = raw_sz.x
+		ctrl.offset_bottom = raw_sz.y
+		ctrl.size = raw_sz
+		ctrl.pivot_offset = Vector2.ZERO
+		ctrl.scale = Vector2(ui_scale, ui_scale)
+		ctrl.position = target_pos
+
+	# Confirm melee-only filter has zero hidden/bow/arrow recipes leaked.
+	var vis_recs: Array = craft_ui.call("get_visible_recipes") as Array
+	var leak_cnt: int = 0
+	for rec: Variant in vis_recs:
+		if rec is Dictionary:
+			var rd: Dictionary = rec as Dictionary
+			if bool(rd.get("melee_only_hidden", false)) or String(rd.get("output_id", "")).contains("bow") or String(rd.get("output_id", "")).contains("arrow"):
+				leak_cnt += 1
+	print("[qa-vis-a] Shot 9 UI layout: inv_raw=%s craft_raw=%s inv_fit=%s craft_fit=%s scale=%.3f armor=%.1f dmg=%.1f visible_forge_recipes=%d bow_arrow_leaks=%d" % [
+		str(inv_raw_sz),
+		str(craft_raw_sz),
+		str(inv_sz),
+		str(craft_sz),
+		ui_scale,
+		float(inv.call("get_total_armor")),
+		float((inv.call("get_equip_stats", "weapon") as Dictionary).get("damage", 0.0)),
+		vis_recs.size(),
+		leak_cnt,
+	])
+	if hud != null:
+		hud.call("step_ui", 0.016)
 
 
 func _spawn_updraft_wisps(parent: Node3D, base_pos: Vector3, height: float, radius: float, col: Color) -> void:

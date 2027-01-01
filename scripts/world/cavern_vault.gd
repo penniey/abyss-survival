@@ -3,16 +3,16 @@ extends Node3D
 
 ## Distant open-sky anime fantasy horizon vista enclosing the 2400 m world.
 ##
-## Replaces the closed ceiling dome so the bright anime Sky shines overhead while
-## framing the horizon with three Slime-Style MultiMesh layers (zero black outlines,
-## zero StandardMaterial3D):
-##   1. 48 monumental mossy karst rock spires rising out of a cloud sea (r = 760..1320 m).
-##   2. 18 floating citadel / ruin islands hovering in the sky (r = 520..1180 m, y = 115..245 m).
-##   3. Soft sunlit off-white cloud bank puffs ringing the horizon (r = 720..1280 m, y = 65..125 m).
+## Uses the 3 sculpted Baku vista GLBs batched into Slime-Style MultiMeshInstance3D
+## layers (anime_cel.gdshader per surface preserving each GLB material's albedo color,
+## metallic sheen, and glow; zero StandardMaterial3D, zero black outlines, zero sun):
+##   1. 48 towering striated mossy karst limestone spires (r = 760..1320 m).
+##   2. 18 hovering gilded citadel floating islands (r = 520..1180 m, y = 125..255 m).
+##   3. 64 billowed organic cumulus cloud banks ringing the horizon (r = 720..1280 m).
 
 const KARST_SPIRE_COUNT: int = 48
 const FLOATING_ISLAND_COUNT: int = 18
-const CLOUD_PUFF_COUNT: int = 72
+const CLOUD_PUFF_COUNT: int = 64
 
 const KARST_R_MIN: float = 760.0
 const KARST_R_MAX: float = 1320.0
@@ -21,18 +21,22 @@ const ISLAND_R_MAX: float = 1180.0
 const CLOUD_R_MIN: float = 720.0
 const CLOUD_R_MAX: float = 1280.0
 
+const GLB_KARST_SPIRE: String = "res://assets/models/vista/vista_karst_spire.glb"
+const GLB_FLOATING_ISLAND: String = "res://assets/models/vista/vista_floating_island.glb"
+const GLB_CLOUD_BANK: String = "res://assets/models/vista/vista_cloud_bank.glb"
 const SHADER_ANIME_CEL: String = "res://shaders/anime_cel.gdshader"
-const TEX_ROCK_CLIFF: String = "res://assets/textures/arena/rock_cliff_albedo.png"
-const TEX_WALL_ALBEDO: String = "res://assets/textures/stratum_e/e_wall_albedo.png"
+
+# Native mesh vertical extents measured from GLB POSITION bounds.
+const KARST_NATIVE_HEIGHT: float = 40.46
 
 var _built: bool = false
 var _karst_mm: MultiMeshInstance3D = null
 var _islands_mm: MultiMeshInstance3D = null
-var _island_ruins_mm: MultiMeshInstance3D = null
 var _clouds_mm: MultiMeshInstance3D = null
 var _spire_count: int = 0
 var _island_count: int = 0
 var _cloud_count: int = 0
+var _cel_shader: Shader = null
 
 
 func _ready() -> void:
@@ -41,30 +45,24 @@ func _ready() -> void:
 		build_vault()
 
 
-## Builds the open-sky horizon vista: karst spires, floating ruin islands, and sunlit cloud sea.
+## Builds the open-sky horizon vista: sculpted karst spires, gilded floating citadel islands, and cumulus cloud banks.
 func build_vault(seed_value: int = 42069) -> void:
 	if _built:
 		return
 	_built = true
 
+	_cel_shader = load(SHADER_ANIME_CEL) as Shader
+
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(seed_value + 7133)
 
-	var karst_mat: ShaderMaterial = _make_karst_material()
-	var island_rock_mat: ShaderMaterial = _make_island_rock_material()
-	var ruin_mat: ShaderMaterial = _make_ruin_material()
-	var cloud_mat: ShaderMaterial = _make_cloud_material()
-
-	_karst_mm = _build_karst_spires(rng, karst_mat)
+	_karst_mm = _build_karst_spires(rng)
 	add_child(_karst_mm)
 
-	var island_pair: Dictionary = _build_floating_islands(rng, island_rock_mat, ruin_mat)
-	_islands_mm = island_pair["islands"] as MultiMeshInstance3D
-	_island_ruins_mm = island_pair["ruins"] as MultiMeshInstance3D
+	_islands_mm = _build_floating_islands(rng)
 	add_child(_islands_mm)
-	add_child(_island_ruins_mm)
 
-	_clouds_mm = _build_cloud_sea(rng, cloud_mat)
+	_clouds_mm = _build_cloud_sea(rng)
 	add_child(_clouds_mm)
 
 
@@ -109,328 +107,209 @@ func _check_standard_mat_recursive(node: Node) -> bool:
 	return false
 
 
-func _make_karst_material() -> ShaderMaterial:
-	var mat := ShaderMaterial.new()
-	mat.shader = load(SHADER_ANIME_CEL) as Shader
-	var tex := load(TEX_ROCK_CLIFF) as Texture2D
-	mat.set_shader_parameter("use_texture", tex != null)
-	if tex != null:
-		mat.set_shader_parameter("albedo_tex", tex)
-	mat.set_shader_parameter("map_mode", 2)
-	mat.set_shader_parameter("map_tile", 0.045)
-	mat.set_shader_parameter("base_color", Color(0.76, 0.88, 0.78, 1.0))
-	mat.set_shader_parameter("albedo_saturation", 0.78)
-	mat.set_shader_parameter("edge_strength", 0.24)
-	mat.set_shader_parameter("under_fade", 0.30)
-	mat.set_shader_parameter("rim_color", Color(0.84, 0.94, 0.98, 1.0))
-	mat.set_shader_parameter("rim_intensity", 0.16)
-	mat.set_shader_parameter("self_glow", 0.22)
-	mat.set_shader_parameter("light_gain", 0.42)
-	return mat
-
-
-func _make_island_rock_material() -> ShaderMaterial:
-	var mat := ShaderMaterial.new()
-	mat.shader = load(SHADER_ANIME_CEL) as Shader
-	var tex := load(TEX_ROCK_CLIFF) as Texture2D
-	mat.set_shader_parameter("use_texture", tex != null)
-	if tex != null:
-		mat.set_shader_parameter("albedo_tex", tex)
-	mat.set_shader_parameter("map_mode", 2)
-	mat.set_shader_parameter("map_tile", 0.06)
-	mat.set_shader_parameter("base_color", Color(0.72, 0.86, 0.76, 1.0))
-	mat.set_shader_parameter("albedo_saturation", 0.76)
-	mat.set_shader_parameter("edge_strength", 0.26)
-	mat.set_shader_parameter("under_fade", 0.36)
-	mat.set_shader_parameter("rim_color", Color(0.86, 0.95, 1.0, 1.0))
-	mat.set_shader_parameter("rim_intensity", 0.18)
-	mat.set_shader_parameter("self_glow", 0.24)
-	mat.set_shader_parameter("light_gain", 0.44)
-	return mat
-
-
-func _make_ruin_material() -> ShaderMaterial:
-	var mat := ShaderMaterial.new()
-	mat.shader = load(SHADER_ANIME_CEL) as Shader
-	var tex := load(TEX_WALL_ALBEDO) as Texture2D
-	mat.set_shader_parameter("use_texture", tex != null)
-	if tex != null:
-		mat.set_shader_parameter("albedo_tex", tex)
-	mat.set_shader_parameter("map_mode", 2)
-	mat.set_shader_parameter("map_tile", 0.10)
-	mat.set_shader_parameter("base_color", Color(0.92, 0.90, 0.84, 1.0))
-	mat.set_shader_parameter("albedo_saturation", 0.48)
-	mat.set_shader_parameter("edge_strength", 0.22)
-	mat.set_shader_parameter("under_fade", 0.24)
-	mat.set_shader_parameter("rim_color", Color(0.98, 0.96, 0.88, 1.0))
-	mat.set_shader_parameter("rim_intensity", 0.18)
-	mat.set_shader_parameter("self_glow", 0.28)
-	mat.set_shader_parameter("light_gain", 0.48)
-	return mat
-
-
-func _make_cloud_material() -> ShaderMaterial:
-	var mat := ShaderMaterial.new()
-	mat.shader = load(SHADER_ANIME_CEL) as Shader
-	mat.set_shader_parameter("use_texture", false)
-	mat.set_shader_parameter("base_color", Color(0.933, 0.961, 0.988, 1.0)) # #eef5fc
-	mat.set_shader_parameter("albedo_saturation", 0.35)
-	mat.set_shader_parameter("edge_strength", 0.10)
-	mat.set_shader_parameter("under_fade", 0.20)
-	mat.set_shader_parameter("rim_color", Color(1.0, 0.98, 0.94, 1.0))
-	mat.set_shader_parameter("rim_intensity", 0.18)
-	mat.set_shader_parameter("self_glow", 0.55)
-	mat.set_shader_parameter("light_gain", 0.38)
-	return mat
-
-
-func _build_karst_spires(rng: RandomNumberGenerator, mat: ShaderMaterial) -> MultiMeshInstance3D:
-	var mesh: ArrayMesh = _create_karst_spire_mesh()
+func _build_karst_spires(rng: RandomNumberGenerator) -> MultiMeshInstance3D:
+	var mesh: Mesh = _load_cel_vista_mesh(GLB_KARST_SPIRE, "karst")
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.mesh = mesh
-	mm.instance_count = KARST_SPIRE_COUNT
+	mm.instance_count = KARST_SPIRE_COUNT if mesh != null else 0
 
-	for i in range(KARST_SPIRE_COUNT):
-		var ang: float = (TAU * float(i) / float(KARST_SPIRE_COUNT)) + rng.randf_range(-0.06, 0.06)
-		var rad: float = rng.randf_range(KARST_R_MIN, KARST_R_MAX)
-		var x: float = cos(ang) * rad
-		var z: float = sin(ang) * rad
-		var top_y: float = rng.randf_range(140.0, 280.0)
-		var height: float = top_y + 40.0
-		var width: float = rng.randf_range(28.0, 68.0)
-		var basis := Basis.from_euler(Vector3(
-			rng.randf_range(-0.05, 0.05),
-			rng.randf_range(0.0, TAU),
-			rng.randf_range(-0.05, 0.05)
-		))
-		basis = basis.scaled(Vector3(width, height, width * rng.randf_range(0.75, 1.35)))
-		mm.set_instance_transform(i, Transform3D(basis, Vector3(x, -40.0, z)))
+	if mesh != null:
+		for i in range(KARST_SPIRE_COUNT):
+			var ang: float = (TAU * float(i) / float(KARST_SPIRE_COUNT)) + rng.randf_range(-0.06, 0.06)
+			var rad: float = rng.randf_range(KARST_R_MIN, KARST_R_MAX)
+			var x: float = cos(ang) * rad
+			var z: float = sin(ang) * rad
+			var top_y: float = rng.randf_range(145.0, 290.0)
+			var sy: float = (top_y + 40.0) / KARST_NATIVE_HEIGHT
+			var sx: float = rng.randf_range(4.4, 8.6)
+			var sz: float = sx * rng.randf_range(0.78, 1.30)
+			var basis := Basis.from_euler(Vector3(
+				rng.randf_range(-0.04, 0.04),
+				rng.randf_range(0.0, TAU),
+				rng.randf_range(-0.04, 0.04)
+			)).scaled(Vector3(sx, sy, sz))
+			mm.set_instance_transform(i, Transform3D(basis, Vector3(x, -40.0, z)))
+		_spire_count = KARST_SPIRE_COUNT
+	else:
+		_spire_count = 0
 
-	_spire_count = KARST_SPIRE_COUNT
 	var mmi := MultiMeshInstance3D.new()
 	mmi.name = "VistaKarstSpires"
 	mmi.multimesh = mm
-	mmi.material_override = mat
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mmi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	return mmi
 
 
-func _build_floating_islands(
-	rng: RandomNumberGenerator,
-	rock_mat: ShaderMaterial,
-	ruin_mat: ShaderMaterial
-) -> Dictionary:
-	var island_mesh: ArrayMesh = _create_floating_island_mesh()
-	var ruin_mesh: ArrayMesh = _create_ruin_silhouette_mesh()
-
-	var imm := MultiMesh.new()
-	imm.transform_format = MultiMesh.TRANSFORM_3D
-	imm.mesh = island_mesh
-	imm.instance_count = FLOATING_ISLAND_COUNT
-
-	var rmm := MultiMesh.new()
-	rmm.transform_format = MultiMesh.TRANSFORM_3D
-	rmm.mesh = ruin_mesh
-	rmm.instance_count = FLOATING_ISLAND_COUNT
-
-	for i in range(FLOATING_ISLAND_COUNT):
-		var ang: float = (TAU * float(i) / float(FLOATING_ISLAND_COUNT)) + rng.randf_range(-0.14, 0.14)
-		var rad: float = rng.randf_range(ISLAND_R_MIN, ISLAND_R_MAX)
-		var y: float = rng.randf_range(115.0, 245.0)
-		var sc_xz: float = rng.randf_range(26.0, 58.0)
-		var sc_y: float = rng.randf_range(22.0, 48.0)
-		var yaw: float = rng.randf_range(0.0, TAU)
-		var pos := Vector3(cos(ang) * rad, y, sin(ang) * rad)
-
-		var i_basis := Basis(Vector3.UP, yaw).scaled(Vector3(sc_xz, sc_y, sc_xz * rng.randf_range(0.80, 1.20)))
-		imm.set_instance_transform(i, Transform3D(i_basis, pos))
-
-		var r_basis := Basis(Vector3.UP, yaw + 0.4).scaled(Vector3(sc_xz * 0.42, sc_y * 0.55, sc_xz * 0.42))
-		rmm.set_instance_transform(i, Transform3D(r_basis, pos + Vector3(0.0, sc_y * 0.18, 0.0)))
-
-	_island_count = FLOATING_ISLAND_COUNT
-
-	var i_mmi := MultiMeshInstance3D.new()
-	i_mmi.name = "VistaFloatingIslands"
-	i_mmi.multimesh = imm
-	i_mmi.material_override = rock_mat
-	i_mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	i_mmi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
-
-	var r_mmi := MultiMeshInstance3D.new()
-	r_mmi.name = "VistaFloatingRuins"
-	r_mmi.multimesh = rmm
-	r_mmi.material_override = ruin_mat
-	r_mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	r_mmi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
-
-	return {"islands": i_mmi, "ruins": r_mmi}
-
-
-func _build_cloud_sea(rng: RandomNumberGenerator, mat: ShaderMaterial) -> MultiMeshInstance3D:
-	var cloud_mesh := SphereMesh.new()
-	cloud_mesh.radius = 1.0
-	cloud_mesh.height = 0.72
-	cloud_mesh.radial_segments = 12
-	cloud_mesh.rings = 6
-
+func _build_floating_islands(rng: RandomNumberGenerator) -> MultiMeshInstance3D:
+	var mesh: Mesh = _load_cel_vista_mesh(GLB_FLOATING_ISLAND, "island")
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.mesh = cloud_mesh
-	mm.instance_count = CLOUD_PUFF_COUNT
+	mm.mesh = mesh
+	mm.instance_count = FLOATING_ISLAND_COUNT if mesh != null else 0
 
-	for i in range(CLOUD_PUFF_COUNT):
-		var ang: float = (TAU * float(i) / float(CLOUD_PUFF_COUNT)) + rng.randf_range(-0.08, 0.08)
-		var rad: float = rng.randf_range(CLOUD_R_MIN, CLOUD_R_MAX)
-		var y: float = rng.randf_range(65.0, 125.0)
-		var rx: float = rng.randf_range(95.0, 195.0)
-		var ry: float = rng.randf_range(24.0, 48.0)
-		var rz: float = rng.randf_range(75.0, 155.0)
-		var basis := Basis(Vector3.UP, ang + rng.randf_range(-0.4, 0.4)).scaled(Vector3(rx, ry, rz))
-		mm.set_instance_transform(i, Transform3D(basis, Vector3(cos(ang) * rad, y, sin(ang) * rad)))
+	if mesh != null:
+		for i in range(FLOATING_ISLAND_COUNT):
+			var ang: float = (TAU * float(i) / float(FLOATING_ISLAND_COUNT)) + rng.randf_range(-0.14, 0.14)
+			var rad: float = rng.randf_range(ISLAND_R_MIN, ISLAND_R_MAX)
+			var y: float = rng.randf_range(125.0, 255.0)
+			var sc_xz: float = rng.randf_range(2.2, 4.8)
+			var sc_y: float = sc_xz * rng.randf_range(0.88, 1.14)
+			var yaw: float = rng.randf_range(0.0, TAU)
+			var basis := Basis(Vector3.UP, yaw).scaled(Vector3(sc_xz, sc_y, sc_xz * rng.randf_range(0.86, 1.16)))
+			mm.set_instance_transform(i, Transform3D(basis, Vector3(cos(ang) * rad, y, sin(ang) * rad)))
+		_island_count = FLOATING_ISLAND_COUNT
+	else:
+		_island_count = 0
 
-	_cloud_count = CLOUD_PUFF_COUNT
+	var mmi := MultiMeshInstance3D.new()
+	mmi.name = "VistaFloatingIslands"
+	mmi.multimesh = mm
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mmi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	return mmi
+
+
+func _build_cloud_sea(rng: RandomNumberGenerator) -> MultiMeshInstance3D:
+	var mesh: Mesh = _load_cel_vista_mesh(GLB_CLOUD_BANK, "cloud")
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = mesh
+	mm.instance_count = CLOUD_PUFF_COUNT if mesh != null else 0
+
+	if mesh != null:
+		for i in range(CLOUD_PUFF_COUNT):
+			var ang: float = (TAU * float(i) / float(CLOUD_PUFF_COUNT)) + rng.randf_range(-0.08, 0.08)
+			var rad: float = rng.randf_range(CLOUD_R_MIN, CLOUD_R_MAX)
+			var y: float = rng.randf_range(55.0, 118.0)
+			var sx: float = rng.randf_range(7.5, 14.5)
+			var sy: float = rng.randf_range(5.0, 10.5)
+			var sz: float = rng.randf_range(7.0, 13.5)
+			var basis := Basis(Vector3.UP, ang + rng.randf_range(-0.45, 0.45)).scaled(Vector3(sx, sy, sz))
+			mm.set_instance_transform(i, Transform3D(basis, Vector3(cos(ang) * rad, y, sin(ang) * rad)))
+		_cloud_count = CLOUD_PUFF_COUNT
+	else:
+		_cloud_count = 0
+
 	var mmi := MultiMeshInstance3D.new()
 	mmi.name = "VistaCloudSea"
 	mmi.multimesh = mm
-	mmi.material_override = mat
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mmi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	return mmi
 
 
-func _create_karst_spire_mesh() -> ArrayMesh:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	const SIDES: int = 8
-	const RINGS: int = 5
-	var rings: Array[PackedVector3Array] = []
-	for ri in range(RINGS):
-		var t: float = float(ri) / float(RINGS - 1)
-		var r_scale: float = lerpf(1.0, 0.34, pow(t, 1.35))
-		var pts := PackedVector3Array()
-		pts.resize(SIDES)
-		for si in range(SIDES):
-			var a: float = TAU * float(si) / float(SIDES)
-			var fl: float = 0.80 + 0.28 * sin(a * 3.0 + float(ri) * 0.9)
-			pts[si] = Vector3(cos(a) * r_scale * fl, t, sin(a) * r_scale * fl)
-		rings.append(pts)
-
-	for ri in range(RINGS - 1):
-		var lo: PackedVector3Array = rings[ri]
-		var hi: PackedVector3Array = rings[ri + 1]
-		for si in range(SIDES):
-			var nsi: int = (si + 1) % SIDES
-			_add_tri_outward(st, lo[si], hi[nsi], lo[nsi], Vector3(0.0, 0.5, 0.0))
-			_add_tri_outward(st, lo[si], hi[si], hi[nsi], Vector3(0.0, 0.5, 0.0))
-
-	var top_center := Vector3(0.0, 1.04, 0.0)
-	var top_ring: PackedVector3Array = rings[RINGS - 1]
-	for si in range(SIDES):
-		var nsi: int = (si + 1) % SIDES
-		_add_tri_outward(st, top_ring[si], top_center, top_ring[nsi], Vector3(0.0, 0.5, 0.0))
-
-	st.generate_normals()
-	return st.commit()
+func _load_cel_vista_mesh(glb_path: String, kind: String) -> Mesh:
+	if not ResourceLoader.exists(glb_path):
+		push_warning("CavernVault: missing vista GLB %s" % glb_path)
+		return null
+	var packed: PackedScene = load(glb_path) as PackedScene
+	if packed == null:
+		push_warning("CavernVault: failed to load vista GLB %s" % glb_path)
+		return null
+	var inst: Node = packed.instantiate()
+	var src_mi: MeshInstance3D = _find_first_mesh_instance(inst)
+	var out_mesh: Mesh = null
+	if src_mi != null and src_mi.mesh != null:
+		out_mesh = src_mi.mesh.duplicate() as Mesh
+		for s in range(out_mesh.get_surface_count()):
+			var src_mat: Material = out_mesh.surface_get_material(s)
+			if src_mat == null:
+				src_mat = src_mi.get_surface_override_material(s)
+			var cel_mat: ShaderMaterial = _convert_surface_to_cel(src_mat, kind)
+			out_mesh.surface_set_material(s, cel_mat)
+	inst.free()
+	return out_mesh
 
 
-func _create_floating_island_mesh() -> ArrayMesh:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	const SIDES: int = 8
-	var profile: Array = [
-		[0.24, 1.0],
-		[0.08, 0.92],
-		[-0.25, 0.62],
-		[-0.68, 0.28],
-	]
-	var rings: Array[PackedVector3Array] = []
-	for p_idx in range(profile.size()):
-		var y: float = float(profile[p_idx][0])
-		var rad: float = float(profile[p_idx][1])
-		var pts := PackedVector3Array()
-		pts.resize(SIDES)
-		for si in range(SIDES):
-			var a: float = TAU * float(si) / float(SIDES)
-			var crag: float = 0.84 + 0.22 * sin(a * 3.0 + float(p_idx) * 1.4)
-			pts[si] = Vector3(cos(a) * rad * crag, y, sin(a) * rad * crag)
-		rings.append(pts)
-
-	var top_c := Vector3(0.0, 0.26, 0.0)
-	var bot_tip := Vector3(0.0, -1.0, 0.0)
-	var center := Vector3(0.0, 0.0, 0.0)
-
-	for si in range(SIDES):
-		var nsi: int = (si + 1) % SIDES
-		_add_tri_outward(st, rings[0][si], top_c, rings[0][nsi], center)
-		_add_tri_outward(st, rings[rings.size() - 1][si], rings[rings.size() - 1][nsi], bot_tip, center)
-
-	for ri in range(rings.size() - 1):
-		var hi: PackedVector3Array = rings[ri]
-		var lo: PackedVector3Array = rings[ri + 1]
-		for si in range(SIDES):
-			var nsi: int = (si + 1) % SIDES
-			_add_tri_outward(st, hi[si], lo[nsi], hi[nsi], center)
-			_add_tri_outward(st, hi[si], lo[si], lo[nsi], center)
-
-	st.generate_normals()
-	return st.commit()
+func _find_first_mesh_instance(node: Node) -> MeshInstance3D:
+	if node is MeshInstance3D and (node as MeshInstance3D).mesh != null:
+		return node as MeshInstance3D
+	for child in node.get_children():
+		var found: MeshInstance3D = _find_first_mesh_instance(child)
+		if found != null:
+			return found
+	return null
 
 
-func _create_ruin_silhouette_mesh() -> ArrayMesh:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	# Twin monumental pillars + top lintel arch silhouette on each floating island.
-	_add_box_to_st(st, Vector3(-0.34, 0.42, 0.0), Vector3(0.22, 0.84, 0.22))
-	_add_box_to_st(st, Vector3(0.34, 0.34, 0.0), Vector3(0.22, 0.68, 0.22))
-	_add_box_to_st(st, Vector3(0.0, 0.82, 0.0), Vector3(1.06, 0.16, 0.28))
-	_add_box_to_st(st, Vector3(-0.08, 0.46, 0.26), Vector3(0.36, 0.92, 0.28))
-	st.generate_normals()
-	return st.commit()
+func _convert_surface_to_cel(src_mat: Material, kind: String) -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = _cel_shader
+	mat.next_pass = null
+	mat.set_shader_parameter("use_texture", false)
 
+	var col := Color(0.82, 0.86, 0.90, 1.0)
+	var mat_name: String = ""
+	var is_metal: bool = false
+	if src_mat != null:
+		mat_name = src_mat.resource_name.to_lower()
+		if src_mat is StandardMaterial3D:
+			var std := src_mat as StandardMaterial3D
+			col = Color(std.albedo_color.r, std.albedo_color.g, std.albedo_color.b, 1.0)
+			is_metal = std.metallic > 0.45
 
-static func _add_box_to_st(st: SurfaceTool, center: Vector3, size: Vector3) -> void:
-	var hx: float = size.x * 0.5
-	var hy: float = size.y * 0.5
-	var hz: float = size.z * 0.5
-	var c: Array[Vector3] = [
-		center + Vector3(-hx, -hy, -hz),
-		center + Vector3(hx, -hy, -hz),
-		center + Vector3(hx, hy, -hz),
-		center + Vector3(-hx, hy, -hz),
-		center + Vector3(-hx, -hy, hz),
-		center + Vector3(hx, -hy, hz),
-		center + Vector3(hx, hy, hz),
-		center + Vector3(-hx, hy, hz),
-	]
-	var quads: Array = [
-		[0, 3, 2, 1], # -Z
-		[4, 5, 6, 7], # +Z
-		[0, 4, 7, 3], # -X
-		[1, 2, 6, 5], # +X
-		[3, 7, 6, 2], # +Y
-		[0, 1, 5, 4], # -Y
-	]
-	for q: Array in quads:
-		var a: Vector3 = c[int(q[0])]
-		var b: Vector3 = c[int(q[1])]
-		var d: Vector3 = c[int(q[2])]
-		var e: Vector3 = c[int(q[3])]
-		_add_tri_outward(st, a, b, d, center)
-		_add_tri_outward(st, a, d, e, center)
+	mat.set_shader_parameter("base_color", col)
+	mat.set_shader_parameter("albedo_saturation", 1.08)
+	mat.set_shader_parameter("gloss", 0.0)
+	mat.set_shader_parameter("matte_shine", 0.0)
 
-
-static func _add_tri_outward(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, center: Vector3) -> void:
-	var mid: Vector3 = (a + b + c) / 3.0
-	var out_dir: Vector3 = (mid - center).normalized()
-	var fn: Vector3 = (c - a).cross(b - a)
-	if fn.dot(out_dir) < 0.0:
-		st.add_vertex(a)
-		st.add_vertex(c)
-		st.add_vertex(b)
+	if kind == "cloud":
+		var is_sun: bool = mat_name.contains("sun")
+		mat.set_shader_parameter("albedo_saturation", 0.95)
+		mat.set_shader_parameter("edge_strength", 0.08)
+		mat.set_shader_parameter("under_fade", 0.14 if is_sun else 0.24)
+		mat.set_shader_parameter("rim_color", Color(1.0, 0.98, 0.94, 1.0))
+		mat.set_shader_parameter("rim_intensity", 0.18 if is_sun else 0.10)
+		mat.set_shader_parameter("self_glow", 0.72 if is_sun else 0.56)
+		mat.set_shader_parameter("light_gain", 0.36)
+	elif kind == "island":
+		if mat_name.contains("glow"):
+			mat.set_shader_parameter("edge_strength", 0.04)
+			mat.set_shader_parameter("under_fade", 0.0)
+			mat.set_shader_parameter("rim_intensity", 0.20)
+			mat.set_shader_parameter("rim_color", Color(1.0, 0.90, 0.62, 1.0))
+			mat.set_shader_parameter("self_glow", 0.92)
+			mat.set_shader_parameter("light_gain", 0.20)
+		elif mat_name.contains("gold") or is_metal:
+			mat.set_shader_parameter("gloss", 0.70)
+			mat.set_shader_parameter("highlight_size", Vector2(0.24, 0.12))
+			mat.set_shader_parameter("edge_strength", 0.28)
+			mat.set_shader_parameter("under_fade", 0.24)
+			mat.set_shader_parameter("rim_color", Color(1.0, 0.92, 0.70, 1.0))
+			mat.set_shader_parameter("rim_intensity", 0.24)
+			mat.set_shader_parameter("self_glow", 0.38)
+			mat.set_shader_parameter("light_gain", 0.46)
+		elif mat_name.contains("tree") or mat_name.contains("moss"):
+			mat.set_shader_parameter("edge_strength", 0.22)
+			mat.set_shader_parameter("under_fade", 0.34)
+			mat.set_shader_parameter("rim_color", Color(0.84, 0.96, 0.88, 1.0))
+			mat.set_shader_parameter("rim_intensity", 0.16)
+			mat.set_shader_parameter("self_glow", 0.28)
+			mat.set_shader_parameter("light_gain", 0.44)
+		elif mat_name.contains("citadel") or mat_name.contains("trim") or mat_name.contains("roof"):
+			mat.set_shader_parameter("edge_strength", 0.24)
+			mat.set_shader_parameter("under_fade", 0.24)
+			mat.set_shader_parameter("rim_color", Color(0.98, 0.95, 0.88, 1.0))
+			mat.set_shader_parameter("rim_intensity", 0.18)
+			mat.set_shader_parameter("self_glow", 0.30)
+			mat.set_shader_parameter("light_gain", 0.46)
+		else:
+			# Floating island stone / underside rock / hanging roots.
+			mat.set_shader_parameter("edge_strength", 0.24)
+			mat.set_shader_parameter("under_fade", 0.36)
+			mat.set_shader_parameter("rim_color", Color(0.84, 0.94, 1.0, 1.0))
+			mat.set_shader_parameter("rim_intensity", 0.16)
+			mat.set_shader_parameter("self_glow", 0.24)
+			mat.set_shader_parameter("light_gain", 0.42)
 	else:
-		st.add_vertex(a)
-		st.add_vertex(b)
-		st.add_vertex(c)
+		# Sculpted striated mossy karst spires with alpine pines.
+		var is_foliage: bool = mat_name.contains("moss") or mat_name.contains("pine")
+		mat.set_shader_parameter("edge_strength", 0.22)
+		mat.set_shader_parameter("under_fade", 0.30 if is_foliage else 0.34)
+		mat.set_shader_parameter("rim_color", Color(0.84, 0.94, 0.98, 1.0))
+		mat.set_shader_parameter("rim_intensity", 0.16)
+		mat.set_shader_parameter("self_glow", 0.24 if is_foliage else 0.22)
+		mat.set_shader_parameter("light_gain", 0.42)
+
+	return mat

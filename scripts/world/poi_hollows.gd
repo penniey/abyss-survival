@@ -12,6 +12,10 @@ extends Node3D
 const GLB_LANTERN_SHRINE: String = "res://assets/models/arena/terraced/T_LanternShrine.glb"
 const GLB_CRYSTAL_CLUSTER: String = "res://assets/models/arena/terraced/T_CrystalCluster.glb"
 const GLB_RUIN_ARCH: String = "res://assets/models/arena/terraced/T_RuinArch.glb"
+const GLB_COLONNADE_3ARCH: String = "res://assets/models/arena/ruins/T_Colonnade3Arch.glb"
+const GLB_BROKEN_COLUMN: String = "res://assets/models/arena/ruins/T_BrokenColumn.glb"
+const GLB_FOOTBRIDGE_SPAN: String = "res://assets/models/arena/ruins/T_FootbridgeSpan.glb"
+const GLB_BRIDGE_ROOT: String = "res://assets/models/arena/ruins/AC_E_BridgeRoot.glb"
 const GLB_VIADUCT_BAY: String = "res://assets/models/arena/terraced/T_ViaductBay.glb"
 const GLB_VIADUCT_HUB: String = "res://assets/models/arena/terraced/T_ViaductHub.glb"
 const GLB_VIADUCT_PIER: String = "res://assets/models/arena/terraced/T_ViaductPier.glb"
@@ -552,6 +556,33 @@ func _build_starter_sanctuary(world_gen: WorldGen) -> void:
 		_spawn_breach_root(root, Vector3(rlx, rly, rlz), atan2(-rlx, -rlz) + 0.55, 0.88 + float(r_i % 2) * 0.24)
 		_spawn_fern_clump(root, Vector3(rlx * 0.90, rly, rlz * 0.90), 1.15 + float(r_i % 3) * 0.22, ra)
 
+	# Overgrown 3-arch forest dungeon colonnades framing the northern temple sightline.
+	var colonnade_angles: Array[float] = [-2.22, -0.82]
+	for col_a: float in colonnade_angles:
+		var clx: float = cos(col_a) * 23.0
+		var clz: float = sin(col_a) * 23.0
+		if world_gen.is_road(cx + clx, cz + clz) > 0.30:
+			continue
+		var cly: float = world_gen.sample_height(cx + clx, cz + clz) - cy
+		var col3_node: Node3D = _spawn_colonnade_3arch(root, Vector3(clx, cly, clz), atan2(-clx, -clz), 1.05)
+		_spawn_vine_drape(col3_node, Vector3(-5.8, 9.2, 0.6), 1.35, col_a + 0.3)
+		_spawn_vine_drape(col3_node, Vector3(5.8, 9.2, -0.6), 1.25, col_a - 0.5)
+		_spawn_fern_clump(col3_node, Vector3(-6.4, 0.0, 1.4), 1.45, col_a)
+		_spawn_fern_clump(col3_node, Vector3(6.4, 0.0, 1.2), 1.35, col_a + 1.2)
+
+	# Mossy broken columns anchoring the outer sanctuary ring.
+	var bcol_angles: Array[float] = [-2.90, -1.62, -0.05, 1.18, 2.88]
+	for bc_i: int in range(bcol_angles.size()):
+		var bca: float = bcol_angles[bc_i]
+		var bcr: float = 16.4 + float(bc_i % 2) * 2.6
+		var bclx: float = cos(bca) * bcr
+		var bclz: float = sin(bca) * bcr
+		if world_gen.is_road(cx + bclx, cz + bclz) > 0.28:
+			continue
+		var bcly: float = world_gen.sample_height(cx + bclx, cz + bclz) - cy
+		_spawn_broken_column(root, Vector3(bclx, bcly, bclz), bca * 1.4, 0.96 + float(bc_i % 3) * 0.16, 0.06 if (bc_i % 2 == 0) else -0.05)
+		_spawn_fern_clump(root, Vector3(bclx * 0.92, bcly, bclz * 0.92), 1.18, bca + 0.5)
+
 
 func _resolve_monolith_angle(
 	world_gen: WorldGen,
@@ -1055,6 +1086,15 @@ func _build_boss_crown_altar(world_gen: WorldGen) -> void:
 		_scale_color(COL_FOG_CYAN_EM, 1.45)
 	)
 
+	# Outer mossy broken column guardians flanking the Crown Altar (radius 27.5 m keeps combat space clear).
+	for bc_i: int in range(3):
+		var bc_ang: float = -PI * 0.65 + float(bc_i) * (TAU / 3.0)
+		var bcx: float = cos(bc_ang) * 27.5
+		var bcz: float = sin(bc_ang) * 27.5
+		var bcy: float = world_gen.sample_height(_boss_altar_pos.x + bcx, _boss_altar_pos.z + bcz) - ay
+		_spawn_broken_column(altar, Vector3(bcx, bcy, bcz), bc_ang * 1.3, 1.24 + float(bc_i % 2) * 0.22, 0.07 if (bc_i % 2 == 0) else -0.06)
+		_spawn_fern_clump(altar, Vector3(bcx * 0.94, bcy, bcz * 0.94), 1.35, bc_ang)
+
 
 # ---------------------------------------------------------------------------
 # 5. North Road Sightline Beacons & Starter Ruin Loot Chests
@@ -1067,11 +1107,45 @@ func _build_north_road_markers(world_gen: WorldGen) -> void:
 	markers_root.name = "BossRoadBeacons"
 	add_child(markers_root)
 
+	var dir: Vector2 = Vector2(finish.x - start.x, finish.z - start.z)
+	if dir.length_squared() < 1.0:
+		return
+	var dir_n: Vector2 = dir.normalized()
+	var side_n: Vector2 = Vector2(-dir_n.y, dir_n.x)
+	var road_yaw: float = atan2(dir_n.x, dir_n.y)
+
+	# 1. Grand overgrown 3-arch forest dungeon colonnade spanning the Boss 1 approach (t = 0.22).
+	var p_col: Vector2 = Vector2(lerpf(start.x, finish.x, 0.22), lerpf(start.z, finish.z, 0.22))
+	var y_col: float = world_gen.sample_height(p_col.x, p_col.y)
+	var gate_col: Node3D = _spawn_colonnade_3arch(markers_root, Vector3(p_col.x, y_col, p_col.y), road_yaw, 1.18)
+	_spawn_vine_drape(gate_col, Vector3(-5.2, 9.6, 0.5), 1.42, 0.4)
+	_spawn_vine_drape(gate_col, Vector3(5.2, 9.6, -0.5), 1.38, 2.2)
+
+	# 2. Giant mossy living root bridge crossing with flanking broken columns (t = 0.44).
+	var p_root: Vector2 = Vector2(lerpf(start.x, finish.x, 0.44), lerpf(start.z, finish.z, 0.44))
+	var y_root: float = world_gen.sample_height(p_root.x, p_root.y)
+	_spawn_bridge_root(markers_root, Vector3(p_root.x, y_root + 0.15, p_root.y), road_yaw, 1.35)
+	for side_sign: float in [-1.0, 1.0]:
+		var rx: float = p_root.x + side_n.x * side_sign * 6.4
+		var rz: float = p_root.y + side_n.y * side_sign * 6.4
+		var ry: float = world_gen.sample_height(rx, rz)
+		_spawn_broken_column(markers_root, Vector3(rx, ry, rz), road_yaw + side_sign * 0.7, 1.08, side_sign * 0.06)
+		_spawn_fern_clump(markers_root, Vector3(rx - side_n.x * side_sign * 1.4, ry, rz - side_n.y * side_sign * 1.4), 1.32, road_yaw)
+
+	# 3. Ancient moss-draped stone footbridge span & broken column sentinel pair (t = 0.66).
+	var p_br: Vector2 = Vector2(lerpf(start.x, finish.x, 0.66), lerpf(start.z, finish.z, 0.66))
+	var y_br: float = world_gen.sample_height(p_br.x, p_br.y)
+	_spawn_footbridge_span(markers_root, Vector3(p_br.x, y_br + 0.25, p_br.y), road_yaw, 1.25)
+	for side_sign: float in [-1.0, 1.0]:
+		var bx: float = p_br.x + side_n.x * side_sign * 6.0
+		var bz: float = p_br.y + side_n.y * side_sign * 6.0
+		var by: float = world_gen.sample_height(bx, bz)
+		_spawn_broken_column(markers_root, Vector3(bx, by, bz), road_yaw - side_sign * 0.5, 1.15, -side_sign * 0.05)
+
 	for t: float in [0.30, 0.56, 0.79]:
 		var px: float = lerpf(start.x, finish.x, t)
 		var pz: float = lerpf(start.z, finish.z, t)
-		var dir := Vector2(finish.x - start.x, finish.z - start.z).normalized()
-		var side := Vector2(-dir.y, dir.x) * 7.2
+		var side: Vector2 = side_n * 7.2
 		var lx: float = px + side.x
 		var lz: float = pz + side.y
 		var ly: float = world_gen.sample_height(lx, lz)
@@ -1223,6 +1297,109 @@ func _spawn_ruin_arch(parent: Node3D, local_pos: Vector3, yaw: float, scale_f: f
 	holder.add_child(body)
 
 	_count_ruin_arches += 1
+	return holder
+
+
+func _spawn_colonnade_3arch(parent: Node3D, local_pos: Vector3, yaw: float, scale_f: float) -> Node3D:
+	var holder := Node3D.new()
+	holder.name = "Colonnade3Arch"
+	holder.position = local_pos
+	holder.rotation.y = yaw
+	parent.add_child(holder)
+
+	var glb: Node3D = _instantiate_glb(GLB_COLONNADE_3ARCH)
+	if glb != null:
+		glb.scale = Vector3.ONE * scale_f
+		_apply_terraced_materials(glb, _mat_wall, _mat_trim)
+		holder.add_child(glb)
+
+	# Four narrow pier colliders keep all three arch openings completely walkable.
+	var body := StaticBody3D.new()
+	for px: float in [-8.3, -2.9, 2.9, 8.3]:
+		var cs := CollisionShape3D.new()
+		var pier := BoxShape3D.new()
+		pier.size = Vector3(1.5, 9.2, 2.3) * scale_f
+		cs.shape = pier
+		cs.position = Vector3(px * scale_f, 4.0 * scale_f, 0.0)
+		body.add_child(cs)
+	holder.add_child(body)
+
+	_count_ruin_arches += 1
+	return holder
+
+
+func _spawn_broken_column(parent: Node3D, local_pos: Vector3, yaw: float, scale_f: float, tilt_z: float) -> Node3D:
+	var holder := Node3D.new()
+	holder.name = "BrokenColumn"
+	holder.position = local_pos + Vector3(0.0, -0.25, 0.0)
+	holder.rotation = Vector3(0.0, yaw, tilt_z)
+	parent.add_child(holder)
+
+	var glb: Node3D = _instantiate_glb(GLB_BROKEN_COLUMN)
+	if glb != null:
+		glb.scale = Vector3.ONE * scale_f
+		_apply_terraced_materials(glb, _mat_wall, _mat_trim)
+		holder.add_child(glb)
+
+	var body := StaticBody3D.new()
+	var cs := CollisionShape3D.new()
+	var cyl := CylinderShape3D.new()
+	cyl.radius = 0.92 * scale_f
+	cyl.height = 5.4 * scale_f
+	cs.shape = cyl
+	cs.position = Vector3(0.0, 2.4 * scale_f, 0.0)
+	body.add_child(cs)
+	holder.add_child(body)
+	return holder
+
+
+func _spawn_footbridge_span(parent: Node3D, local_pos: Vector3, yaw: float, scale_f: float) -> Node3D:
+	var holder := Node3D.new()
+	holder.name = "FootbridgeSpan"
+	holder.position = local_pos
+	holder.rotation.y = yaw
+	parent.add_child(holder)
+
+	var glb: Node3D = _instantiate_glb(GLB_FOOTBRIDGE_SPAN)
+	if glb != null:
+		glb.scale = Vector3.ONE * scale_f
+		_apply_terraced_materials(glb, _mat_wall, _mat_floor)
+		holder.add_child(glb)
+
+	var body := StaticBody3D.new()
+	var cs := CollisionShape3D.new()
+	var deck := BoxShape3D.new()
+	deck.size = Vector3(5.2, 0.9, 10.2) * scale_f
+	cs.shape = deck
+	cs.position = Vector3(0.0, -0.35 * scale_f, 0.0)
+	body.add_child(cs)
+	holder.add_child(body)
+
+	_count_viaduct_segments += 1
+	return holder
+
+
+func _spawn_bridge_root(parent: Node3D, local_pos: Vector3, yaw: float, scale_f: float) -> Node3D:
+	var holder := Node3D.new()
+	holder.name = "GiantRootBridge"
+	holder.position = local_pos
+	holder.rotation.y = yaw
+	parent.add_child(holder)
+
+	var glb: Node3D = _instantiate_glb(GLB_BRIDGE_ROOT)
+	if glb != null:
+		glb.scale = Vector3.ONE * scale_f
+		_apply_override_recursive(glb, _mat_wood)
+		holder.add_child(glb)
+
+	var body := StaticBody3D.new()
+	var cs := CollisionShape3D.new()
+	var deck := BoxShape3D.new()
+	deck.size = Vector3(4.2, 0.85, 11.0) * scale_f
+	cs.shape = deck
+	cs.position = Vector3(0.0, -0.15 * scale_f, 0.0)
+	body.add_child(cs)
+	holder.add_child(body)
 	return holder
 
 

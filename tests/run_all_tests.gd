@@ -77,6 +77,13 @@ const SUITES: Array[Dictionary] = [
 		"methods": ["run_all"],
 		"optional": true,
 	},
+	{
+		"shard": 3,
+		"name": "survival_loop_e2e",
+		"path": "res://tests/test_survival_loop_e2e.gd",
+		"methods": ["run_all"],
+		"optional": true,
+	},
 ]
 
 var _executed: bool = false

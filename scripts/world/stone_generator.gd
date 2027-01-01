@@ -26,6 +26,7 @@ const GLB_CLIFF_M: String = "res://assets/models/arena/terraced/T_CliffRock_M.gl
 const GLB_CLIFF_S: String = "res://assets/models/arena/terraced/T_CliffRock_S.glb"
 const GLB_CRYSTAL: String = "res://assets/models/arena/terraced/T_CrystalCluster.glb"
 const GLB_RUIN_ARCH: String = "res://assets/models/arena/terraced/T_RuinArch.glb"
+const GLB_BROKEN_COLUMN: String = "res://assets/models/arena/ruins/T_BrokenColumn.glb"
 const GLB_E_ROCK_LA: String = "res://assets/models/arena/centre/AC_E_RockL_A.glb"
 const GLB_E_ROCK_LB: String = "res://assets/models/arena/centre/AC_E_RockL_B.glb"
 const GLB_E_ROCK_MA: String = "res://assets/models/arena/centre/AC_E_RockM_A.glb"
@@ -196,14 +197,23 @@ func populate_chunk(coord: Vector2i, chunk_node: Node3D, is_near: bool) -> void:
 
 		if biome == Contracts.BiomeId.HOLLOWS:
 			mat_key = "hollows_rock"
-			if roll < 0.12 and slope < 0.34:
+			if roll < 0.09 and slope < 0.34:
 				glb_path = GLB_RUIN_ARCH
 				sc = lerpf(0.95, 1.48, scale_roll)
 				y_offset = -0.35 - slope * 0.65
 				tilt_x *= 0.20
 				tilt_z *= 0.20
 				wants_col = false
-			elif roll < 0.28 and slope <= 0.28:
+			elif roll < 0.18 and slope < 0.34:
+				glb_path = GLB_BROKEN_COLUMN
+				sc = lerpf(0.85, 1.38, scale_roll)
+				y_offset = -0.35 - slope * 0.75
+				tilt_x = rng.randf_range(-0.14, 0.14)
+				tilt_z = rng.randf_range(-0.14, 0.14)
+				wants_col = true
+				col_r = 0.85 * sc
+				col_h = 4.6 * sc
+			elif roll < 0.34 and slope <= 0.28:
 				glb_path = GLB_CRYSTAL
 				sc = lerpf(0.75, 1.48, scale_roll)
 				crys_key = "crystal_cyan"
@@ -214,14 +224,14 @@ func populate_chunk(coord: Vector2i, chunk_node: Node3D, is_near: bool) -> void:
 				add_glow_light = is_near and chunk_lights.size() < MAX_CHUNK_LIGHTS
 				light_col = Color(0.32, 0.90, 1.0, 1.0)
 				light_e = 4.0
-			elif roll < 0.52 or slope > 0.32:
+			elif roll < 0.56 or slope > 0.32:
 				glb_path = GLB_CLIFF_L
 				sc = lerpf(0.85, 1.55, scale_roll)
 				y_offset = -sink_jitter - slope * 0.85
 				wants_col = true
 				col_r = 2.0 * sc
 				col_h = 3.2 * sc
-			elif roll < 0.78:
+			elif roll < 0.80:
 				glb_path = GLB_CLIFF_M
 				sc = lerpf(0.75, 1.30, scale_roll)
 				wants_col = sc > 1.05

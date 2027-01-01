@@ -21,20 +21,25 @@ extends CanvasLayer
 
 const ITEM_DB_PATH: String = "res://scripts/data/item_db.gd"
 const RECIPE_DB_PATH: String = "res://scripts/data/recipe_db.gd"
+const ITEM_ICONS_PATH: String = "res://scripts/ui/item_icons.gd"
+const UI_TEX_DIR: String = "res://assets/textures/ui/"
 const KEYBIND_HINT_TEXT: String = "WASD / LMB / F / RMB / Space / C / E / B / Tab / M / H"
 
 const HOTBAR_COUNT: int = 8
 const FOOD_SLOT_COUNT: int = 3
 const MAX_FLOATING_NUMBERS: int = 24
+const MAX_PICKUP_TOASTS: int = 6
+const PICKUP_TOAST_LIFE_S: float = 3.2
 const GHOST_HOLD_S: float = 0.30
 const GHOST_DRAIN_SPEED: float = 0.55
 
-# Palette: stylized dark-slate / amber / teal anime-survival UI
-const COL_BG: Color = Color(0.047, 0.067, 0.102, 0.82)
-const COL_BG_SOFT: Color = Color(0.047, 0.067, 0.102, 0.66)
-const COL_BORDER: Color = Color(0.27, 0.36, 0.47, 0.72)
-const COL_TRACK: Color = Color(0.08, 0.10, 0.14, 0.94)
+# Palette: painted Abyss Venture dark-slate / brushed gold / cyan anime-survival UI
+const COL_BG: Color = Color(0.047, 0.067, 0.102, 0.86)
+const COL_BG_SOFT: Color = Color(0.047, 0.067, 0.102, 0.72)
+const COL_BORDER: Color = Color(0.68, 0.56, 0.32, 0.78)
+const COL_TRACK: Color = Color(0.07, 0.08, 0.12, 0.94)
 const COL_AMBER: Color = Color(0.96, 0.76, 0.30, 1.0)
+const COL_GOLD_BRIGHT: Color = Color(0.99, 0.86, 0.48, 1.0)
 const COL_TEAL: Color = Color(0.28, 0.84, 0.80, 1.0)
 const COL_CRIMSON: Color = Color(0.86, 0.22, 0.24, 1.0)
 const COL_CRIMSON_LOW: Color = Color(0.98, 0.32, 0.26, 1.0)
@@ -45,9 +50,10 @@ const COL_STAMINA_LOW: Color = Color(0.98, 0.38, 0.22, 1.0)
 const COL_STAGGER: Color = Color(0.96, 0.62, 0.20, 1.0)
 const COL_STAGGER_FULL: Color = Color(0.98, 0.28, 0.24, 1.0)
 const COL_TOXIC: Color = Color(0.56, 0.92, 0.30, 1.0)
-const COL_TEXT: Color = Color(0.95, 0.94, 0.90, 1.0)
-const COL_MUTED: Color = Color(0.64, 0.71, 0.79, 0.90)
-const COL_OUTLINE: Color = Color(0.02, 0.03, 0.05, 0.92)
+const COL_TEXT: Color = Color(0.96, 0.94, 0.89, 1.0)
+const COL_MUTED: Color = Color(0.66, 0.72, 0.80, 0.92)
+const COL_OUTLINE: Color = Color(0.02, 0.03, 0.05, 0.94)
+const COL_INK_DARK: Color = Color(0.12, 0.08, 0.03, 1.0)
 
 
 # ---------------------------------------------------------------------------
@@ -140,46 +146,37 @@ class _BowReticle:
 
 	func _draw() -> void:
 		var c: Vector2 = size * 0.5
-		if not is_drawing and glint_timer <= 0.001 and hit_timer <= 0.001:
-			# Subtle calm idle reticle dot
-			draw_circle(c, 2.2, Color(0.95, 0.96, 0.98, 0.36))
-			draw_arc(c, 6.0, 0.0, TAU, 20, Color(0.82, 0.88, 0.94, 0.16), 1.0, true)
-			return
+		# Clean melee-only subtle center reticle dot with delicate dark shadow ring
+		draw_circle(c, 3.2, Color(0.03, 0.04, 0.06, 0.42))
+		draw_circle(c, 1.9, Color(0.98, 0.96, 0.90, 0.56))
 
+		# De-emphasized bow draw cue (only visible when actively drawing a legacy bow)
 		if is_drawing:
 			var t: float = clampf(draw_fraction, 0.0, 1.0)
-			var r: float = lerpf(34.0, 10.0, t)
-			var col: Color = Color(1.0, 0.84, 0.28, 0.98) if is_perfect else Color(0.90, 0.95, 0.98, 0.84)
-			var line_w: float = 2.2 if is_perfect else 1.5
-			# Four inward-closing crosshair arcs
-			draw_arc(c, r, -PI * 0.18, PI * 0.18, 10, col, line_w, true)
-			draw_arc(c, r, PI * 0.32, PI * 0.68, 10, col, line_w, true)
-			draw_arc(c, r, PI * 0.82, PI * 1.18, 10, col, line_w, true)
-			draw_arc(c, r, PI * 1.32, PI * 1.68, 10, col, line_w, true)
-			draw_circle(c, 2.4 if is_perfect else 2.0, col)
-			if is_perfect:
-				_draw_glint(c, 16.0, Color(1.0, 0.90, 0.36, 0.96))
+			var r: float = lerpf(20.0, 8.0, t)
+			var col: Color = Color(1.0, 0.86, 0.40, 0.52) if is_perfect else Color(0.90, 0.94, 0.96, 0.36)
+			draw_arc(c, r, -PI * 0.14, PI * 0.14, 8, col, 1.1, true)
+			draw_arc(c, r, PI * 0.86, PI * 1.14, 8, col, 1.1, true)
 
 		if glint_timer > 0.001:
 			var g_u: float = clampf(glint_timer / 0.32, 0.0, 1.0)
-			_draw_glint(c, lerpf(14.0, 30.0, 1.0 - g_u), Color(1.0, 0.88, 0.32, g_u))
-			draw_arc(c, lerpf(10.0, 26.0, 1.0 - g_u), 0.0, TAU, 24, Color(1.0, 0.90, 0.42, g_u * 0.78), 2.0, true)
+			_draw_glint(c, lerpf(10.0, 22.0, 1.0 - g_u), Color(1.0, 0.88, 0.36, g_u * 0.80))
 
 		if hit_timer > 0.001:
 			var h_u: float = clampf(hit_timer / 0.20, 0.0, 1.0)
-			var h_col: Color = Color(1.0, 0.84, 0.28, h_u) if hit_weakpoint else Color(0.98, 0.98, 0.98, h_u)
+			var h_col: Color = Color(1.0, 0.84, 0.28, h_u) if hit_weakpoint else Color(0.98, 0.98, 0.98, h_u * 0.92)
 			var d1: float = 5.0
-			var d2: float = 12.0 if hit_weakpoint else 10.0
+			var d2: float = 12.0 if hit_weakpoint else 9.5
 			for sx: float in [-1.0, 1.0]:
 				for sy: float in [-1.0, 1.0]:
 					draw_line(c + Vector2(sx * d1, sy * d1), c + Vector2(sx * d2, sy * d2), h_col, 2.0 if hit_weakpoint else 1.5, true)
 
 	func _draw_glint(center: Vector2, span: float, col: Color) -> void:
-		draw_line(center + Vector2(-span, 0.0), center + Vector2(span, 0.0), col, 2.0, true)
-		draw_line(center + Vector2(0.0, -span), center + Vector2(0.0, span), col, 2.0, true)
+		draw_line(center + Vector2(-span, 0.0), center + Vector2(span, 0.0), col, 1.8, true)
+		draw_line(center + Vector2(0.0, -span), center + Vector2(0.0, span), col, 1.8, true)
 		var diag: float = span * 0.48
-		draw_line(center + Vector2(-diag, -diag), center + Vector2(diag, diag), Color(col.r, col.g, col.b, col.a * 0.7), 1.4, true)
-		draw_line(center + Vector2(-diag, diag), center + Vector2(diag, -diag), Color(col.r, col.g, col.b, col.a * 0.7), 1.4, true)
+		draw_line(center + Vector2(-diag, -diag), center + Vector2(diag, diag), Color(col.r, col.g, col.b, col.a * 0.65), 1.3, true)
+		draw_line(center + Vector2(-diag, diag), center + Vector2(diag, -diag), Color(col.r, col.g, col.b, col.a * 0.65), 1.3, true)
 
 
 # ---------------------------------------------------------------------------
@@ -199,6 +196,9 @@ var _item_db_cache: Variant = null
 var _owns_item_db: bool = false
 var _recipe_db_cache: Variant = null
 var _owns_recipe_db: bool = false
+var _item_icons_script: Variant = null
+var _item_icons_checked: bool = false
+var _ui_tex_cache: Dictionary = {}
 
 # UI State
 var _built: bool = false
@@ -214,19 +214,22 @@ var _cached_altitude_m: float = 0.0
 var _custom_statuses: Dictionary = {} # key -> {label: String, color: Color}
 var _callout_timer: float = 0.0
 var _callout_duration: float = 2.0
+var _unlock_banner_timer: float = 0.0
+var _unlock_banner_duration: float = 3.6
 var _interact_prompt_text: String = ""
 var _interact_key_hint: String = "E"
 var _floating_entries: Array[Dictionary] = []
+var _pickup_entries: Array[Dictionary] = []
 var _bow_last_perfect: bool = false
 
 # Root & panels
 var _root: Control = null
 var _top_left_box: VBoxContainer = null
-var _biome_style: StyleBoxFlat = null
+var _biome_accent_bar: ColorRect = null
 var _biome_dot: ColorRect = null
 var _biome_label: Label = null
 var _rested_panel: PanelContainer = null
-var _rested_style: StyleBoxFlat = null
+var _rested_accent_bar: ColorRect = null
 var _rested_label: Label = null
 var _shelter_icon: _ShelterIcon = null
 var _shelter_label: Label = null
@@ -246,11 +249,14 @@ var _stagger_row: Control = null
 var _stagger_fill_rect: ColorRect = null
 var _stagger_label: Label = null
 
+var _archetype_panel: PanelContainer = null
+var _archetype_label: Label = null
+var _archetype_dot: ColorRect = null
 var _hotbar_item_banner: Label = null
 var _hotbar_slots: Array[Dictionary] = []
 
 var _flight_panel: PanelContainer = null
-var _flight_style: StyleBoxFlat = null
+var _flight_accent_bar: ColorRect = null
 var _flight_state_label: Label = null
 var _flight_speed_label: Label = null
 var _flight_alt_label: Label = null
@@ -262,9 +268,13 @@ var _interact_panel: PanelContainer = null
 var _interact_key_label: Label = null
 var _interact_text_label: Label = null
 var _callout_panel: PanelContainer = null
-var _callout_style: StyleBoxFlat = null
+var _callout_accent_bar: ColorRect = null
 var _callout_title: Label = null
 var _callout_sub: Label = null
+var _unlock_banner_panel: PanelContainer = null
+var _unlock_banner_label: Label = null
+var _unlock_banner_icon: TextureRect = null
+var _pickup_vbox: VBoxContainer = null
 var _damage_layer: Control = null
 
 
@@ -380,12 +390,113 @@ func show_callout(title: String, subtitle: String = "", color: Color = COL_AMBER
 	_callout_title.add_theme_color_override("font_color", color)
 	_callout_sub.text = subtitle
 	_callout_sub.visible = not subtitle.strip_edges().is_empty()
-	_callout_style.border_color = color
-	_callout_style.shadow_color = Color(color.r * 0.35, color.g * 0.35, color.b * 0.35, 0.55)
+	if _callout_accent_bar != null:
+		_callout_accent_bar.color = color
 	_callout_duration = maxf(0.35, duration_s)
 	_callout_timer = _callout_duration
 	_callout_panel.visible = true
 	_callout_panel.modulate.a = 1.0
+
+
+## Valheim-style stacked pickup feed pill (e.g. "+3 Copper Ore" with icon).
+func show_item_pickup(item_id: String, count: int) -> void:
+	_ensure_built()
+	var clean_id: String = item_id.strip_edges()
+	if clean_id.is_empty() or count <= 0:
+		return
+	var def: Dictionary = _lookup_item_def(clean_id)
+	var dname: String = _resolve_item_display_name(clean_id, def)
+	var icon_col: Color = Color.from_string(str(def.get("icon_color", "#E6C15A")), COL_AMBER)
+
+	# Stack onto an existing live pill for the same item_id
+	for entry: Dictionary in _pickup_entries:
+		if str(entry.get("item_id", "")) == clean_id:
+			var new_cnt: int = int(entry.get("count", 0)) + count
+			entry["count"] = new_cnt
+			entry["elapsed"] = 0.0
+			entry["life"] = PICKUP_TOAST_LIFE_S
+			var lbl_s: Label = entry["label"]
+			if is_instance_valid(lbl_s):
+				lbl_s.text = "+%d %s" % [new_cnt, dname]
+			var pnl_s: PanelContainer = entry["panel"]
+			if is_instance_valid(pnl_s):
+				pnl_s.modulate.a = 1.0
+				pnl_s.scale = Vector2(1.06, 1.06)
+			return
+
+	# Evict oldest if feed is full
+	while _pickup_entries.size() >= MAX_PICKUP_TOASTS:
+		var oldest: Dictionary = _pickup_entries.pop_front()
+		var old_pnl: PanelContainer = oldest["panel"]
+		if is_instance_valid(old_pnl):
+			old_pnl.queue_free()
+
+	var pill := PanelContainer.new()
+	pill.name = "Pickup_%s" % clean_id
+	pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pill.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	pill.add_theme_stylebox_override("panel", _make_tex_panel("frame_inset", 10.0, 0.0, 10.0, 5.0, Color(0.95, 0.96, 1.0, 0.92), COL_BG, COL_BORDER))
+	pill.pivot_offset = Vector2(0.0, 16.0)
+	pill.scale = Vector2(1.05, 1.05)
+
+	var hb := HBoxContainer.new()
+	hb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hb.add_theme_constant_override("separation", 7)
+	pill.add_child(hb)
+
+	var icon_box := Control.new()
+	icon_box.custom_minimum_size = Vector2(22.0, 22.0)
+	icon_box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	icon_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hb.add_child(icon_box)
+
+	var fb := ColorRect.new()
+	fb.set_anchors_preset(Control.PRESET_FULL_RECT)
+	fb.color = icon_col
+	fb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	icon_box.add_child(fb)
+
+	var tex_rect := _make_icon_rect(22.0)
+	tex_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	icon_box.add_child(tex_rect)
+	_apply_item_icon(tex_rect, fb, clean_id)
+
+	var lbl := _make_label("+%d %s" % [count, dname], 12, COL_TEXT)
+	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	hb.add_child(lbl)
+
+	if _pickup_vbox != null:
+		_pickup_vbox.add_child(pill)
+
+	_pickup_entries.append({
+		"item_id": clean_id,
+		"count": count,
+		"elapsed": 0.0,
+		"life": PICKUP_TOAST_LIFE_S,
+		"panel": pill,
+		"label": lbl,
+		"icon": tex_rect,
+		"fallback": fb,
+	})
+
+
+## Golden Valheim-style banner announcing a newly unlocked recipe.
+func show_recipe_unlocked(recipe_name: String) -> void:
+	_ensure_built()
+	var clean_name: String = recipe_name.strip_edges()
+	if clean_name.is_empty():
+		return
+	if _unlock_banner_label != null:
+		_unlock_banner_label.text = "NEW RECIPE UNLOCKED: %s" % clean_name.to_upper()
+	if _unlock_banner_icon != null:
+		var star_tex: Texture2D = _get_ui_texture("star")
+		_unlock_banner_icon.texture = star_tex
+		_unlock_banner_icon.visible = (star_tex != null)
+	_unlock_banner_duration = 3.6
+	_unlock_banner_timer = _unlock_banner_duration
+	if _unlock_banner_panel != null:
+		_unlock_banner_panel.visible = true
+		_unlock_banner_panel.modulate.a = 1.0
 
 
 func spawn_damage_number(
@@ -479,12 +590,19 @@ func step_ui(delta: float) -> void:
 	if _callout_timer > 0.0:
 		_callout_timer = maxf(0.0, _callout_timer - dt)
 		var norm: float = _callout_timer / maxf(0.01, _callout_duration)
-		if norm < 0.25:
-			_callout_panel.modulate.a = norm / 0.25
-		else:
-			_callout_panel.modulate.a = 1.0
+		_callout_panel.modulate.a = (norm / 0.25) if norm < 0.25 else 1.0
 		if _callout_timer <= 0.0:
 			_callout_panel.visible = false
+
+	if _unlock_banner_timer > 0.0:
+		_unlock_banner_timer = maxf(0.0, _unlock_banner_timer - dt)
+		var unorm: float = _unlock_banner_timer / maxf(0.01, _unlock_banner_duration)
+		if _unlock_banner_panel != null:
+			_unlock_banner_panel.modulate.a = (unorm / 0.22) if unorm < 0.22 else 1.0
+			if _unlock_banner_timer <= 0.0:
+				_unlock_banner_panel.visible = false
+
+	_step_pickup_toasts(dt)
 
 	if _reticle.glint_timer > 0.0:
 		_reticle.glint_timer = maxf(0.0, _reticle.glint_timer - dt)
@@ -590,24 +708,30 @@ func _refresh_foods() -> void:
 
 	for i: int in range(FOOD_SLOT_COUNT):
 		var ui: Dictionary = _food_slots[i]
-		var style: StyleBoxFlat = ui["style"]
-		var swatch: ColorRect = ui["swatch"]
+		var fallback: ColorRect = ui["fallback"]
+		var icon_rect: TextureRect = ui["icon"]
+		var rim_panel: Panel = ui["rim"]
 		var timer_lbl: Label = ui["timer"]
 		var bar_fill: ColorRect = ui["bar_fill"]
 		var badge: Label = ui["badge"]
+		var badge_bg: ColorRect = ui["badge_bg"]
 		var panel: PanelContainer = ui["panel"]
 
 		if i >= active.size() or not (active[i] is Dictionary):
-			swatch.color = Color(0.14, 0.17, 0.22, 0.55)
+			icon_rect.texture = null
+			icon_rect.visible = false
+			fallback.visible = false
 			timer_lbl.text = "--"
 			timer_lbl.add_theme_color_override("font_color", COL_MUTED)
 			bar_fill.anchor_right = 0.0
 			badge.text = ""
-			style.border_color = Color(0.24, 0.30, 0.38, 0.55)
+			badge_bg.visible = false
+			rim_panel.modulate = Color(0.55, 0.58, 0.65, 0.35)
 			panel.modulate.a = 0.72
 			continue
 
 		var entry: Dictionary = active[i] as Dictionary
+		var item_id: String = str(entry.get("item_id", "")).strip_edges()
 		var rem_s: float = maxf(0.0, float(entry.get("remaining_s", 0.0)))
 		var dur_s: float = maxf(1.0, float(entry.get("duration_s", 1.0)))
 		var ratio: float = clampf(float(entry.get("ratio", rem_s / dur_s)), 0.0, 1.0)
@@ -615,21 +739,24 @@ func _refresh_foods() -> void:
 		var icon_col: Color = Color.from_string(str(entry.get("icon_color", "#D4882A")), COL_AMBER)
 		var fkind: String = str(entry.get("food_kind", "balanced")).to_lower()
 
-		swatch.color = icon_col
+		fallback.color = icon_col
+		_apply_item_icon(icon_rect, fallback, item_id)
 		timer_lbl.text = _format_duration(rem_s)
 		bar_fill.anchor_right = ratio
 		bar_fill.color = icon_col.lightened(0.20)
 		badge.text = "HP" if fkind == "hp" else ("ST" if fkind == "stamina" else "BL")
-		badge.add_theme_color_override("font_color", Color(0.08, 0.09, 0.12, 0.92))
+		badge_bg.visible = true
+		badge_bg.color = Color(0.82, 0.26, 0.26, 0.90) if fkind == "hp" else (Color(0.82, 0.62, 0.16, 0.90) if fkind == "stamina" else Color(0.20, 0.68, 0.66, 0.90))
+		badge.add_theme_color_override("font_color", COL_TEXT)
 
 		if flashing:
 			var blink: float = 0.5 + 0.5 * sin(_pulse_phase * 10.5)
-			panel.modulate.a = lerpf(0.38, 1.0, blink)
-			style.border_color = COL_AMBER.lerp(COL_CRIMSON, blink * 0.7)
+			panel.modulate.a = lerpf(0.45, 1.0, blink)
+			rim_panel.modulate = COL_AMBER.lerp(COL_CRIMSON_LOW, blink * 0.8)
 			timer_lbl.add_theme_color_override("font_color", COL_AMBER.lerp(COL_CRIMSON_LOW, blink * 0.7))
 		else:
 			panel.modulate.a = 1.0
-			style.border_color = Color(icon_col.r, icon_col.g, icon_col.b, 0.85)
+			rim_panel.modulate = Color(icon_col.r, icon_col.g, icon_col.b, 0.82)
 			timer_lbl.add_theme_color_override("font_color", COL_TEXT)
 
 
@@ -650,7 +777,8 @@ func _refresh_top_left() -> void:
 			bcol = Color(0.28, 0.68, 0.42, 1.0)
 	_biome_label.text = btag
 	_biome_dot.color = bcol.lightened(0.22)
-	_biome_style.border_color = Color(bcol.r, bcol.g, bcol.b, 0.88)
+	if _biome_accent_bar != null:
+		_biome_accent_bar.color = Color(bcol.r, bcol.g, bcol.b, 0.95)
 
 	# Rested / Comfort badge
 	var is_rested: bool = false
@@ -676,22 +804,22 @@ func _refresh_top_left() -> void:
 
 	if is_rested:
 		_rested_panel.visible = true
-		_rested_style.border_color = COL_AMBER
-		_rested_style.bg_color = Color(0.22, 0.16, 0.06, 0.84)
+		if _rested_accent_bar != null:
+			_rested_accent_bar.color = COL_AMBER
 		var rem_str: String = "  %s" % _format_duration(rest_rem) if rest_rem > 0.0 else ""
 		var com_str: String = "  C%d" % comfort if comfort > 0 else ""
 		_rested_label.text = "RESTED%s%s" % [com_str, rem_str]
 		_rested_label.add_theme_color_override("font_color", COL_AMBER)
 	elif is_resting:
 		_rested_panel.visible = true
-		_rested_style.border_color = COL_TEAL
-		_rested_style.bg_color = Color(0.07, 0.17, 0.19, 0.82)
+		if _rested_accent_bar != null:
+			_rested_accent_bar.color = COL_TEAL
 		_rested_label.text = "RESTING %d%%  C%d" % [roundi(rest_prog * 100.0), comfort]
 		_rested_label.add_theme_color_override("font_color", COL_TEAL)
 	elif comfort > 0:
 		_rested_panel.visible = true
-		_rested_style.border_color = COL_BORDER
-		_rested_style.bg_color = COL_BG_SOFT
+		if _rested_accent_bar != null:
+			_rested_accent_bar.color = COL_BORDER
 		_rested_label.text = "COMFORT %d" % comfort
 		_rested_label.add_theme_color_override("font_color", COL_MUTED)
 	else:
@@ -758,7 +886,7 @@ func _refresh_status_hints() -> void:
 			var p := PanelContainer.new()
 			p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			var ps := StyleBoxFlat.new()
-			ps.bg_color = Color(col.r * 0.22, col.g * 0.22, col.b * 0.22, 0.86)
+			ps.bg_color = Color(col.r * 0.22, col.g * 0.22, col.b * 0.22, 0.88)
 			ps.border_color = col
 			ps.set_border_width_all(1)
 			ps.set_corner_radius_all(4)
@@ -775,7 +903,7 @@ func _refresh_status_hints() -> void:
 			var rec2: Dictionary = _status_pills[k_str]
 			(rec2["panel"] as PanelContainer).visible = true
 			var ps2: StyleBoxFlat = rec2["style"]
-			ps2.bg_color = Color(col.r * 0.22, col.g * 0.22, col.b * 0.22, 0.86)
+			ps2.bg_color = Color(col.r * 0.22, col.g * 0.22, col.b * 0.22, 0.88)
 			ps2.border_color = col
 			var l2: Label = rec2["label"]
 			l2.text = txt
@@ -790,10 +918,15 @@ func _refresh_hotbar() -> void:
 			active_idx = clampi(int(a_v), 0, HOTBAR_COUNT - 1)
 
 	var active_item_title: String = ""
+	var active_item_id: String = ""
+	var active_def: Dictionary = {}
+
 	for i: int in range(HOTBAR_COUNT):
 		var ui: Dictionary = _hotbar_slots[i]
-		var style: StyleBoxFlat = ui["style"]
-		var swatch: ColorRect = ui["swatch"]
+		var sel_ring: Panel = ui["sel_ring"]
+		var rim_ring: Panel = ui["rim_ring"]
+		var fallback: ColorRect = ui["fallback"]
+		var icon_rect: TextureRect = ui["icon"]
 		var name_lbl: Label = ui["name"]
 		var count_lbl: Label = ui["count"]
 		var dur_bg: ColorRect = ui["dur_bg"]
@@ -801,10 +934,9 @@ func _refresh_hotbar() -> void:
 		var key_lbl: Label = ui["key"]
 
 		var is_sel: bool = i == active_idx
-		style.border_color = COL_AMBER if is_sel else COL_BORDER
-		style.set_border_width_all(2 if is_sel else 1)
-		style.bg_color = Color(0.11, 0.14, 0.20, 0.90) if is_sel else COL_BG
-		key_lbl.add_theme_color_override("font_color", COL_AMBER if is_sel else COL_MUTED)
+		sel_ring.visible = is_sel
+		rim_ring.visible = not is_sel
+		key_lbl.add_theme_color_override("font_color", COL_GOLD_BRIGHT if is_sel else COL_MUTED)
 
 		var slot: Dictionary = {}
 		if _inv != null and is_instance_valid(_inv) and _inv.has_method("get_hotbar_slot"):
@@ -815,7 +947,9 @@ func _refresh_hotbar() -> void:
 		var item_id: String = str(slot.get("item_id", "")).strip_edges()
 		var count: int = int(slot.get("count", 0))
 		if item_id.is_empty() or count <= 0:
-			swatch.visible = false
+			fallback.visible = false
+			icon_rect.texture = null
+			icon_rect.visible = false
 			name_lbl.text = ""
 			count_lbl.text = ""
 			dur_bg.visible = false
@@ -825,12 +959,15 @@ func _refresh_hotbar() -> void:
 		var def: Dictionary = _lookup_item_def(item_id)
 		var display_name: String = _resolve_item_display_name(item_id, def)
 		if is_sel:
+			active_item_id = item_id
+			active_def = def
 			var q: int = int(slot.get("quality", 1))
 			active_item_title = display_name if q <= 1 else "%s  ★%d" % [display_name, q]
 
 		var icon_col: Color = Color.from_string(str(def.get("icon_color", "#9BA7B8")), Color(0.60, 0.65, 0.72, 1.0))
-		swatch.visible = true
-		swatch.color = icon_col
+		fallback.color = icon_col
+		_apply_item_icon(icon_rect, fallback, item_id)
+
 		var short_name: String = _shorten_slot_name(display_name)
 		name_lbl.text = short_name
 		name_lbl.add_theme_font_size_override("font_size", 8 if short_name.length() >= 8 else 9)
@@ -856,6 +993,26 @@ func _refresh_hotbar() -> void:
 
 	_hotbar_item_banner.text = active_item_title
 	_hotbar_item_banner.visible = not active_item_title.is_empty()
+
+	# Melee weapon archetype indicator (falls back to equipped weapon slot if active hotbar isn't a weapon/tool)
+	var arch_def: Dictionary = active_def
+	var arch_id: String = active_item_id
+	if not _is_melee_or_tool_def(arch_def) and _inv != null and is_instance_valid(_inv) and _inv.has_method("get_equipped"):
+		var eq_raw: Variant = _inv.call("get_equipped", "weapon")
+		if eq_raw is Dictionary:
+			var eq_id: String = str((eq_raw as Dictionary).get("item_id", "")).strip_edges()
+			if not eq_id.is_empty():
+				arch_id = eq_id
+				arch_def = _lookup_item_def(eq_id)
+
+	var arch_info: Dictionary = _resolve_weapon_archetype(arch_id, arch_def)
+	if _archetype_label != null and _archetype_panel != null:
+		var arch_col: Color = arch_info["color"] as Color
+		_archetype_label.text = str(arch_info["label"])
+		_archetype_label.add_theme_color_override("font_color", arch_col)
+		if _archetype_dot != null:
+			_archetype_dot.color = arch_col
+		_archetype_panel.visible = true
 
 
 func _refresh_flight_telemetry(dt: float) -> void:
@@ -934,8 +1091,9 @@ func _refresh_flight_telemetry(dt: float) -> void:
 	else:
 		_flight_extra_label.visible = false
 
-	_flight_style.border_color = state_col if state_tag != "ON FOOT" else COL_BORDER
-	_flight_panel.modulate.a = 1.0 if state_tag != "ON FOOT" else 0.78
+	if _flight_accent_bar != null:
+		_flight_accent_bar.color = state_col if state_tag != "ON FOOT" else COL_BORDER
+	_flight_panel.modulate.a = 1.0 if state_tag != "ON FOOT" else 0.84
 
 
 func _refresh_reticle() -> void:
@@ -992,6 +1150,27 @@ func _step_floating_numbers(dt: float) -> void:
 		lbl.modulate.a = 1.0 if u < 0.55 else clampf(1.0 - (u - 0.55) / 0.45, 0.0, 1.0)
 		keep.append(item)
 	_floating_entries = keep
+
+
+func _step_pickup_toasts(dt: float) -> void:
+	if _pickup_entries.is_empty():
+		return
+	var keep: Array[Dictionary] = []
+	for entry: Dictionary in _pickup_entries:
+		var pnl: PanelContainer = entry["panel"]
+		if not is_instance_valid(pnl):
+			continue
+		var elapsed: float = float(entry["elapsed"]) + dt
+		var life: float = maxf(0.2, float(entry["life"]))
+		if elapsed >= life:
+			pnl.queue_free()
+			continue
+		entry["elapsed"] = elapsed
+		var u: float = clampf(elapsed / life, 0.0, 1.0)
+		pnl.scale = pnl.scale.lerp(Vector2.ONE, clampf(dt * 14.0, 0.0, 1.0))
+		pnl.modulate.a = 1.0 if u < 0.72 else clampf(1.0 - (u - 0.72) / 0.28, 0.0, 1.0)
+		keep.append(entry)
+	_pickup_entries = keep
 
 
 # ---------------------------------------------------------------------------
@@ -1096,7 +1275,7 @@ func _on_rested_gained(comfort: int, duration_s: float) -> void:
 
 func _on_recipe_unlocked(recipe_id: String) -> void:
 	var rname: String = _lookup_recipe_name(recipe_id)
-	show_callout("RECIPE UNLOCKED", rname, COL_TEAL, 2.5)
+	show_recipe_unlocked(rname)
 
 
 # ---------------------------------------------------------------------------
@@ -1361,8 +1540,8 @@ func _build_top_left() -> void:
 	_top_left_box.anchor_top = 0.0
 	_top_left_box.offset_left = 18.0
 	_top_left_box.offset_top = 18.0
-	_top_left_box.offset_right = 340.0
-	_top_left_box.offset_bottom = 170.0
+	_top_left_box.offset_right = 350.0
+	_top_left_box.offset_bottom = 175.0
 	_top_left_box.add_theme_constant_override("separation", 6)
 	_root.add_child(_top_left_box)
 
@@ -1374,8 +1553,7 @@ func _build_top_left() -> void:
 	# Biome pill
 	var biome_panel := PanelContainer.new()
 	biome_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_biome_style = _make_panel_style(COL_BG, COL_BORDER, 5, 10, 5)
-	biome_panel.add_theme_stylebox_override("panel", _biome_style)
+	biome_panel.add_theme_stylebox_override("panel", _make_tex_panel("frame_inset", 10.0, 0.0, 10.0, 5.0, Color.WHITE, COL_BG, COL_BORDER))
 	primary_row.add_child(biome_panel)
 
 	var b_hbox := HBoxContainer.new()
@@ -1383,9 +1561,15 @@ func _build_top_left() -> void:
 	b_hbox.add_theme_constant_override("separation", 7)
 	biome_panel.add_child(b_hbox)
 
+	_biome_accent_bar = ColorRect.new()
+	_biome_accent_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_biome_accent_bar.custom_minimum_size = Vector2(3.0, 16.0)
+	_biome_accent_bar.color = Color(0.28, 0.68, 0.42, 0.95)
+	b_hbox.add_child(_biome_accent_bar)
+
 	_biome_dot = ColorRect.new()
 	_biome_dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_biome_dot.custom_minimum_size = Vector2(8.0, 8.0)
+	_biome_dot.custom_minimum_size = Vector2(7.0, 7.0)
 	_biome_dot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	b_hbox.add_child(_biome_dot)
 
@@ -1395,13 +1579,23 @@ func _build_top_left() -> void:
 	# Rested / Comfort badge
 	_rested_panel = PanelContainer.new()
 	_rested_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_rested_style = _make_panel_style(COL_BG_SOFT, COL_AMBER, 5, 10, 5)
-	_rested_panel.add_theme_stylebox_override("panel", _rested_style)
+	_rested_panel.add_theme_stylebox_override("panel", _make_tex_panel("frame_inset", 10.0, 0.0, 10.0, 5.0, Color(1.0, 0.96, 0.88, 0.95), COL_BG_SOFT, COL_AMBER))
 	_rested_panel.visible = false
 	primary_row.add_child(_rested_panel)
 
+	var rh := HBoxContainer.new()
+	rh.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rh.add_theme_constant_override("separation", 6)
+	_rested_panel.add_child(rh)
+
+	_rested_accent_bar = ColorRect.new()
+	_rested_accent_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_rested_accent_bar.custom_minimum_size = Vector2(3.0, 14.0)
+	_rested_accent_bar.color = COL_AMBER
+	rh.add_child(_rested_accent_bar)
+
 	_rested_label = _make_label("RESTED", 11, COL_AMBER)
-	_rested_panel.add_child(_rested_label)
+	rh.add_child(_rested_label)
 
 	# Shelter & Lit Fire icons row
 	var env_row := HBoxContainer.new()
@@ -1411,7 +1605,7 @@ func _build_top_left() -> void:
 
 	var sh_panel := PanelContainer.new()
 	sh_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	sh_panel.add_theme_stylebox_override("panel", _make_panel_style(COL_BG_SOFT, COL_BORDER, 4, 7, 3))
+	sh_panel.add_theme_stylebox_override("panel", _make_tex_panel("frame_inset", 8.0, 0.0, 8.0, 3.0, Color(0.95, 0.96, 1.0, 0.88), COL_BG_SOFT, COL_BORDER))
 	env_row.add_child(sh_panel)
 
 	var sh_h := HBoxContainer.new()
@@ -1426,7 +1620,7 @@ func _build_top_left() -> void:
 
 	var fi_panel := PanelContainer.new()
 	fi_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	fi_panel.add_theme_stylebox_override("panel", _make_panel_style(COL_BG_SOFT, COL_BORDER, 4, 7, 3))
+	fi_panel.add_theme_stylebox_override("panel", _make_tex_panel("frame_inset", 8.0, 0.0, 8.0, 3.0, Color(0.95, 0.96, 1.0, 0.88), COL_BG_SOFT, COL_BORDER))
 	env_row.add_child(fi_panel)
 
 	var fi_h := HBoxContainer.new()
@@ -1446,6 +1640,21 @@ func _build_top_left() -> void:
 	_status_row.add_theme_constant_override("separation", 6)
 	_top_left_box.add_child(_status_row)
 
+	# Valheim-style pickup toast feed (mid-left above VitalsPanel)
+	_pickup_vbox = VBoxContainer.new()
+	_pickup_vbox.name = "PickupFeed"
+	_pickup_vbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_pickup_vbox.anchor_left = 0.0
+	_pickup_vbox.anchor_top = 1.0
+	_pickup_vbox.anchor_bottom = 1.0
+	_pickup_vbox.offset_left = 20.0
+	_pickup_vbox.offset_top = -410.0
+	_pickup_vbox.offset_right = 340.0
+	_pickup_vbox.offset_bottom = -194.0
+	_pickup_vbox.alignment = BoxContainer.ALIGNMENT_END
+	_pickup_vbox.add_theme_constant_override("separation", 5)
+	_root.add_child(_pickup_vbox)
+
 
 func _build_bottom_left() -> void:
 	var panel := PanelContainer.new()
@@ -1456,10 +1665,10 @@ func _build_bottom_left() -> void:
 	panel.anchor_top = 1.0
 	panel.anchor_bottom = 1.0
 	panel.offset_left = 18.0
-	panel.offset_right = 304.0
-	panel.offset_top = -170.0
+	panel.offset_right = 318.0
+	panel.offset_top = -182.0
 	panel.offset_bottom = -18.0
-	panel.add_theme_stylebox_override("panel", _make_panel_style(COL_BG, COL_BORDER, 6, 10, 9))
+	panel.add_theme_stylebox_override("panel", _make_tex_panel("frame_panel", 56.0, 34.0, 14.0, 14.0, Color.WHITE, COL_BG, COL_BORDER))
 	_root.add_child(panel)
 
 	var vbox := VBoxContainer.new()
@@ -1467,7 +1676,7 @@ func _build_bottom_left() -> void:
 	vbox.add_theme_constant_override("separation", 6)
 	panel.add_child(vbox)
 
-	# 3 Valheim Food Slots
+	# 3 Valheim Food Slots (painted slot_bed + TextureRect icons!)
 	var food_row := HBoxContainer.new()
 	food_row.name = "FoodSlotsRow"
 	food_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1479,10 +1688,16 @@ func _build_bottom_left() -> void:
 		slot.name = "FoodSlot_%d" % i
 		slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		slot.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		slot.custom_minimum_size = Vector2(78.0, 44.0)
-		var st := _make_panel_style(COL_TRACK, COL_BORDER, 5, 5, 4)
-		slot.add_theme_stylebox_override("panel", st)
+		slot.custom_minimum_size = Vector2(82.0, 48.0)
+		slot.add_theme_stylebox_override("panel", _make_tex_panel("slot_bed", 14.0, 0.0, 5.0, 4.0, Color.WHITE, COL_TRACK, COL_BORDER))
 		food_row.add_child(slot)
+
+		var rim := Panel.new()
+		rim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		rim.set_anchors_preset(Control.PRESET_FULL_RECT)
+		rim.add_theme_stylebox_override("panel", _make_tex_panel("slot_line", 14.0, 0.0, 0.0, 0.0, Color.WHITE, Color(0, 0, 0, 0), COL_BORDER))
+		rim.modulate = Color(0.55, 0.58, 0.65, 0.35)
+		slot.add_child(rim)
 
 		var sv := VBoxContainer.new()
 		sv.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1494,19 +1709,42 @@ func _build_bottom_left() -> void:
 		sh.add_theme_constant_override("separation", 6)
 		sv.add_child(sh)
 
-		var swatch := ColorRect.new()
-		swatch.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		swatch.custom_minimum_size = Vector2(22.0, 22.0)
-		swatch.color = Color(0.16, 0.19, 0.24, 0.6)
-		sh.add_child(swatch)
+		var icon_box := Control.new()
+		icon_box.custom_minimum_size = Vector2(28.0, 28.0)
+		icon_box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		icon_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		sh.add_child(icon_box)
 
-		var badge := _make_label("", 9, Color(0.08, 0.09, 0.12, 0.92))
+		var fallback := ColorRect.new()
+		fallback.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		fallback.set_anchors_preset(Control.PRESET_FULL_RECT)
+		fallback.color = Color(0.16, 0.19, 0.24, 0.6)
+		fallback.visible = false
+		icon_box.add_child(fallback)
+
+		var icon_rect := _make_icon_rect(28.0)
+		icon_rect.name = "FoodIcon_%d" % i
+		icon_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+		icon_box.add_child(icon_rect)
+
+		var badge_bg := ColorRect.new()
+		badge_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		badge_bg.anchor_left = 1.0
+		badge_bg.anchor_right = 1.0
+		badge_bg.anchor_top = 1.0
+		badge_bg.anchor_bottom = 1.0
+		badge_bg.offset_left = -16.0
+		badge_bg.offset_top = -11.0
+		badge_bg.color = Color(0.82, 0.26, 0.26, 0.90)
+		badge_bg.visible = false
+		icon_box.add_child(badge_bg)
+
+		var badge := _make_label("", 7, COL_TEXT)
 		badge.set_anchors_preset(Control.PRESET_FULL_RECT)
 		badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		badge.remove_theme_color_override("font_outline_color")
-		badge.add_theme_constant_override("outline_size", 0)
-		swatch.add_child(badge)
+		badge.add_theme_constant_override("outline_size", 1)
+		badge_bg.add_child(badge)
 
 		var timer_lbl := _make_label("--", 11, COL_MUTED)
 		timer_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1530,8 +1768,10 @@ func _build_bottom_left() -> void:
 
 		_food_slots.append({
 			"panel": slot,
-			"style": st,
-			"swatch": swatch,
+			"rim": rim,
+			"fallback": fallback,
+			"icon": icon_rect,
+			"badge_bg": badge_bg,
 			"badge": badge,
 			"timer": timer_lbl,
 			"bar_fill": bar_fill,
@@ -1541,7 +1781,7 @@ func _build_bottom_left() -> void:
 	var hp_track := PanelContainer.new()
 	hp_track.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hp_track.custom_minimum_size = Vector2(0.0, 22.0)
-	hp_track.add_theme_stylebox_override("panel", _make_panel_style(COL_TRACK, Color(0.45, 0.22, 0.24, 0.85), 4, 0, 0))
+	hp_track.add_theme_stylebox_override("panel", _make_panel_style(COL_TRACK, Color(0.62, 0.30, 0.30, 0.90), 4, 0, 0))
 	vbox.add_child(hp_track)
 
 	var hp_area := Control.new()
@@ -1576,14 +1816,14 @@ func _build_bottom_left() -> void:
 
 	var hp_gloss := ColorRect.new()
 	hp_gloss.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hp_gloss.color = Color(1.0, 0.96, 0.92, 0.14)
+	hp_gloss.color = Color(1.0, 0.96, 0.92, 0.16)
 	hp_gloss.anchor_left = 0.0
 	hp_gloss.anchor_top = 0.0
 	hp_gloss.anchor_right = 1.0
 	hp_gloss.anchor_bottom = 0.38
 	hp_area.add_child(hp_gloss)
 
-	var hp_tag := _make_label("HP", 10, Color(1.0, 0.88, 0.88, 0.92))
+	var hp_tag := _make_label("HP", 10, Color(1.0, 0.90, 0.88, 0.95))
 	hp_tag.position = Vector2(7.0, 2.0)
 	hp_area.add_child(hp_tag)
 
@@ -1598,7 +1838,7 @@ func _build_bottom_left() -> void:
 	var sta_track := PanelContainer.new()
 	sta_track.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	sta_track.custom_minimum_size = Vector2(0.0, 17.0)
-	sta_track.add_theme_stylebox_override("panel", _make_panel_style(COL_TRACK, Color(0.46, 0.39, 0.20, 0.85), 4, 0, 0))
+	sta_track.add_theme_stylebox_override("panel", _make_panel_style(COL_TRACK, Color(0.62, 0.50, 0.24, 0.90), 4, 0, 0))
 	vbox.add_child(sta_track)
 
 	var sta_area := Control.new()
@@ -1672,15 +1912,43 @@ func _build_bottom_center_hotbar() -> void:
 	holder.anchor_right = 0.5
 	holder.anchor_top = 1.0
 	holder.anchor_bottom = 1.0
-	var hb_w: float = float(HOTBAR_COUNT) * 60.0 + float(HOTBAR_COUNT - 1) * 5.0
+	var hb_w: float = float(HOTBAR_COUNT) * 64.0 + float(HOTBAR_COUNT - 1) * 6.0
 	holder.offset_left = -hb_w * 0.5
 	holder.offset_right = hb_w * 0.5
-	holder.offset_top = -104.0
+	holder.offset_top = -134.0
 	holder.offset_bottom = -16.0
+	holder.alignment = BoxContainer.ALIGNMENT_END
 	holder.add_theme_constant_override("separation", 4)
 	_root.add_child(holder)
 
-	_hotbar_item_banner = _make_label("", 12, COL_AMBER)
+	# Melee weapon archetype pill directly above the hotbar
+	var arch_row := HBoxContainer.new()
+	arch_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	arch_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	holder.add_child(arch_row)
+
+	_archetype_panel = PanelContainer.new()
+	_archetype_panel.name = "WeaponArchetypeBadge"
+	_archetype_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_archetype_panel.add_theme_stylebox_override("panel", _make_tex_panel("frame_inset", 10.0, 0.0, 10.0, 3.0, Color(0.95, 0.96, 1.0, 0.90), COL_BG_SOFT, COL_BORDER))
+	arch_row.add_child(_archetype_panel)
+
+	var ah := HBoxContainer.new()
+	ah.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ah.add_theme_constant_override("separation", 6)
+	_archetype_panel.add_child(ah)
+
+	_archetype_dot = ColorRect.new()
+	_archetype_dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_archetype_dot.custom_minimum_size = Vector2(6.0, 6.0)
+	_archetype_dot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_archetype_dot.color = COL_MUTED
+	ah.add_child(_archetype_dot)
+
+	_archetype_label = _make_label("UNARMED", 10, COL_MUTED)
+	ah.add_child(_archetype_label)
+
+	_hotbar_item_banner = _make_label("", 12, COL_GOLD_BRIGHT)
 	_hotbar_item_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_hotbar_item_banner.visible = false
 	holder.add_child(_hotbar_item_banner)
@@ -1688,38 +1956,76 @@ func _build_bottom_center_hotbar() -> void:
 	var row := HBoxContainer.new()
 	row.name = "HotbarSlots"
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_theme_constant_override("separation", 5)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 6)
 	holder.add_child(row)
+
+	var slot_bed_sb: StyleBox = _make_tex_panel("slot_bed", 14.0, 0.0, 0.0, 0.0, Color.WHITE, COL_BG, COL_BORDER)
+	var slot_line_sb: StyleBox = _make_tex_panel("slot_line", 14.0, 0.0, 0.0, 0.0, Color(0.95, 0.90, 0.78, 0.48), Color(0, 0, 0, 0), COL_BORDER)
+	var slot_on_sb: StyleBox = _make_tex_panel("slot_on", 28.0, 8.0, 0.0, 0.0, Color.WHITE, Color(0, 0, 0, 0), COL_AMBER)
 
 	for i: int in range(HOTBAR_COUNT):
 		var slot := PanelContainer.new()
 		slot.name = "HotbarSlot_%d" % (i + 1)
 		slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		slot.custom_minimum_size = Vector2(60.0, 60.0)
-		var st := _make_panel_style(COL_BG, COL_BORDER, 6, 4, 4)
-		slot.add_theme_stylebox_override("panel", st)
+		slot.custom_minimum_size = Vector2(64.0, 64.0)
+		slot.add_theme_stylebox_override("panel", slot_bed_sb)
 		row.add_child(slot)
 
 		var inner := Control.new()
 		inner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		slot.add_child(inner)
 
-		var swatch := ColorRect.new()
-		swatch.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		swatch.position = Vector2(15.0, 8.0)
-		swatch.size = Vector2(22.0, 22.0)
-		swatch.visible = false
-		inner.add_child(swatch)
+		var rim_ring := Panel.new()
+		rim_ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		rim_ring.set_anchors_preset(Control.PRESET_FULL_RECT)
+		rim_ring.add_theme_stylebox_override("panel", slot_line_sb)
+		inner.add_child(rim_ring)
+
+		var sel_ring := Panel.new()
+		sel_ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		sel_ring.set_anchors_preset(Control.PRESET_FULL_RECT)
+		sel_ring.add_theme_stylebox_override("panel", slot_on_sb)
+		sel_ring.visible = false
+		inner.add_child(sel_ring)
+
+		var fallback := ColorRect.new()
+		fallback.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		fallback.anchor_left = 0.5
+		fallback.anchor_right = 0.5
+		fallback.anchor_top = 0.5
+		fallback.anchor_bottom = 0.5
+		fallback.offset_left = -16.0
+		fallback.offset_right = 16.0
+		fallback.offset_top = -20.0
+		fallback.offset_bottom = 12.0
+		fallback.visible = false
+		inner.add_child(fallback)
+
+		var icon_rect := _make_icon_rect(36.0)
+		icon_rect.name = "HotbarIcon_%d" % (i + 1)
+		icon_rect.anchor_left = 0.5
+		icon_rect.anchor_right = 0.5
+		icon_rect.anchor_top = 0.5
+		icon_rect.anchor_bottom = 0.5
+		icon_rect.offset_left = -18.0
+		icon_rect.offset_right = 18.0
+		icon_rect.offset_top = -22.0
+		icon_rect.offset_bottom = 14.0
+		icon_rect.visible = false
+		inner.add_child(icon_rect)
 
 		var key_lbl := _make_label(str(i + 1), 10, COL_MUTED)
-		key_lbl.position = Vector2(2.0, -1.0)
+		key_lbl.position = Vector2(5.0, 2.0)
 		inner.add_child(key_lbl)
 
 		var name_lbl := _make_label("", 9, COL_TEXT)
 		name_lbl.anchor_left = 0.0
 		name_lbl.anchor_right = 1.0
-		name_lbl.anchor_top = 0.56
-		name_lbl.anchor_bottom = 0.88
+		name_lbl.anchor_top = 0.64
+		name_lbl.anchor_bottom = 0.89
+		name_lbl.offset_left = 3.0
+		name_lbl.offset_right = -3.0
 		name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		name_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		name_lbl.clip_text = true
@@ -1729,18 +2035,19 @@ func _build_bottom_center_hotbar() -> void:
 		count_lbl.anchor_left = 0.0
 		count_lbl.anchor_right = 1.0
 		count_lbl.anchor_top = 0.0
-		count_lbl.anchor_bottom = 0.42
-		count_lbl.offset_right = -2.0
+		count_lbl.anchor_bottom = 0.36
+		count_lbl.offset_right = -4.0
+		count_lbl.offset_top = 2.0
 		count_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		inner.add_child(count_lbl)
 
 		var dur_bg := ColorRect.new()
 		dur_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		dur_bg.color = Color(0.03, 0.04, 0.06, 0.92)
-		dur_bg.anchor_left = 0.06
-		dur_bg.anchor_right = 0.94
+		dur_bg.anchor_left = 0.10
+		dur_bg.anchor_right = 0.90
 		dur_bg.anchor_top = 0.90
-		dur_bg.anchor_bottom = 0.98
+		dur_bg.anchor_bottom = 0.96
 		dur_bg.visible = false
 		inner.add_child(dur_bg)
 
@@ -1756,8 +2063,10 @@ func _build_bottom_center_hotbar() -> void:
 
 		_hotbar_slots.append({
 			"panel": slot,
-			"style": st,
-			"swatch": swatch,
+			"rim_ring": rim_ring,
+			"sel_ring": sel_ring,
+			"fallback": fallback,
+			"icon": icon_rect,
 			"key": key_lbl,
 			"name": name_lbl,
 			"count": count_lbl,
@@ -1776,7 +2085,7 @@ func _build_bottom_right_telemetry() -> void:
 	vbox.anchor_bottom = 1.0
 	vbox.offset_left = -360.0
 	vbox.offset_right = -18.0
-	vbox.offset_top = -126.0
+	vbox.offset_top = -132.0
 	vbox.offset_bottom = -16.0
 	vbox.alignment = BoxContainer.ALIGNMENT_END
 	vbox.add_theme_constant_override("separation", 6)
@@ -1786,14 +2095,24 @@ func _build_bottom_right_telemetry() -> void:
 	_flight_panel.name = "FlightTelemetryPanel"
 	_flight_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_flight_panel.size_flags_horizontal = Control.SIZE_SHRINK_END
-	_flight_style = _make_panel_style(COL_BG, COL_BORDER, 6, 12, 8)
-	_flight_panel.add_theme_stylebox_override("panel", _flight_style)
+	_flight_panel.add_theme_stylebox_override("panel", _make_tex_panel("frame_inset", 12.0, 0.0, 12.0, 8.0, Color.WHITE, COL_BG, COL_BORDER))
 	vbox.add_child(_flight_panel)
+
+	var fh := HBoxContainer.new()
+	fh.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fh.add_theme_constant_override("separation", 8)
+	_flight_panel.add_child(fh)
 
 	var fv := VBoxContainer.new()
 	fv.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fv.add_theme_constant_override("separation", 2)
-	_flight_panel.add_child(fv)
+	fh.add_child(fv)
+
+	_flight_accent_bar = ColorRect.new()
+	_flight_accent_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_flight_accent_bar.custom_minimum_size = Vector2(3.0, 38.0)
+	_flight_accent_bar.color = COL_BORDER
+	fh.add_child(_flight_accent_bar)
 
 	var ftop := HBoxContainer.new()
 	ftop.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1818,7 +2137,7 @@ func _build_bottom_right_telemetry() -> void:
 	var key_panel := PanelContainer.new()
 	key_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	key_panel.size_flags_horizontal = Control.SIZE_SHRINK_END
-	key_panel.add_theme_stylebox_override("panel", _make_panel_style(COL_BG_SOFT, COL_BORDER, 4, 8, 3))
+	key_panel.add_theme_stylebox_override("panel", _make_tex_panel("frame_inset", 8.0, 0.0, 8.0, 3.0, Color(0.95, 0.95, 0.98, 0.85), COL_BG_SOFT, COL_BORDER))
 	vbox.add_child(key_panel)
 
 	_keybind_label = _make_label(KEYBIND_HINT_TEXT, 10, COL_MUTED)
@@ -1826,7 +2145,7 @@ func _build_bottom_right_telemetry() -> void:
 
 
 func _build_center_elements() -> void:
-	# Subtle bow reticle centered on screen
+	# Clean melee-only subtle center reticle dot
 	_reticle = _BowReticle.new()
 	_reticle.name = "BowReticle"
 	_reticle.anchor_left = 0.5
@@ -1849,11 +2168,11 @@ func _build_center_elements() -> void:
 	_interact_panel.anchor_bottom = 0.60
 	_interact_panel.offset_left = -220.0
 	_interact_panel.offset_right = 220.0
-	_interact_panel.offset_top = -18.0
-	_interact_panel.offset_bottom = 18.0
+	_interact_panel.offset_top = -20.0
+	_interact_panel.offset_bottom = 20.0
 	_interact_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_interact_panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	_interact_panel.add_theme_stylebox_override("panel", _make_panel_style(COL_BG, COL_AMBER, 6, 12, 6))
+	_interact_panel.add_theme_stylebox_override("panel", _make_tex_panel("frame_inset", 12.0, 0.0, 14.0, 6.0, Color(1.0, 0.96, 0.88, 0.96), COL_BG, COL_AMBER))
 	_interact_panel.visible = false
 	_root.add_child(_interact_panel)
 
@@ -1865,11 +2184,10 @@ func _build_center_elements() -> void:
 
 	var key_chip := PanelContainer.new()
 	key_chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var kc_style := _make_panel_style(COL_AMBER, Color(1.0, 0.92, 0.62, 1.0), 4, 7, 1)
-	key_chip.add_theme_stylebox_override("panel", kc_style)
+	key_chip.add_theme_stylebox_override("panel", _make_tex_panel("plate", 14.0, 4.0, 8.0, 2.0, Color.WHITE, COL_AMBER, COL_GOLD_BRIGHT, 64, 42))
 	ih.add_child(key_chip)
 
-	_interact_key_label = _make_label("E", 12, Color(0.08, 0.06, 0.04, 1.0))
+	_interact_key_label = _make_label("E", 12, COL_INK_DARK)
 	_interact_key_label.remove_theme_color_override("font_outline_color")
 	_interact_key_label.add_theme_constant_override("outline_size", 0)
 	key_chip.add_child(_interact_key_label)
@@ -1877,39 +2195,225 @@ func _build_center_elements() -> void:
 	_interact_text_label = _make_label("", 13, COL_TEXT)
 	ih.add_child(_interact_text_label)
 
-	# Centered Callout Banner (PERFECT PARRY!, GUARD CRUSHED!, RESTED, RECIPE UNLOCKED)
+	# Centered Callout Banner (PERFECT PARRY!, GUARD CRUSHED!, RESTED)
 	_callout_panel = PanelContainer.new()
 	_callout_panel.name = "CalloutBanner"
 	_callout_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_callout_panel.anchor_left = 0.5
 	_callout_panel.anchor_right = 0.5
-	_callout_panel.anchor_top = 0.25
-	_callout_panel.anchor_bottom = 0.25
-	_callout_panel.offset_left = -220.0
-	_callout_panel.offset_right = 220.0
-	_callout_panel.offset_top = -34.0
-	_callout_panel.offset_bottom = 34.0
-	_callout_style = _make_panel_style(Color(0.04, 0.06, 0.09, 0.88), COL_AMBER, 7, 22, 10)
-	_callout_style.set_border_width_all(2)
-	_callout_style.shadow_size = 14
-	_callout_panel.add_theme_stylebox_override("panel", _callout_style)
+	_callout_panel.anchor_top = 0.24
+	_callout_panel.anchor_bottom = 0.24
+	_callout_panel.offset_left = -240.0
+	_callout_panel.offset_right = 240.0
+	_callout_panel.offset_top = -38.0
+	_callout_panel.offset_bottom = 38.0
+	_callout_panel.add_theme_stylebox_override("panel", _make_tex_panel("frame_panel", 56.0, 32.0, 24.0, 14.0, Color.WHITE, Color(0.04, 0.06, 0.09, 0.90), COL_AMBER))
 	_callout_panel.visible = false
 	_root.add_child(_callout_panel)
 
 	var cv := VBoxContainer.new()
 	cv.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	cv.alignment = BoxContainer.ALIGNMENT_CENTER
-	cv.add_theme_constant_override("separation", 2)
+	cv.add_theme_constant_override("separation", 3)
 	_callout_panel.add_child(cv)
 
-	_callout_title = _make_label("", 22, COL_AMBER)
+	_callout_title = _make_label("", 21, COL_AMBER)
 	_callout_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	cv.add_child(_callout_title)
+
+	_callout_accent_bar = ColorRect.new()
+	_callout_accent_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_callout_accent_bar.custom_minimum_size = Vector2(180.0, 2.0)
+	_callout_accent_bar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_callout_accent_bar.color = COL_AMBER
+	cv.add_child(_callout_accent_bar)
 
 	_callout_sub = _make_label("", 12, COL_TEXT)
 	_callout_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_callout_sub.visible = false
 	cv.add_child(_callout_sub)
+
+	# Golden Valheim-style Recipe Unlocked Banner (upper-center, independent of combat callout)
+	_unlock_banner_panel = PanelContainer.new()
+	_unlock_banner_panel.name = "RecipeUnlockBanner"
+	_unlock_banner_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_unlock_banner_panel.anchor_left = 0.5
+	_unlock_banner_panel.anchor_right = 0.5
+	_unlock_banner_panel.anchor_top = 0.14
+	_unlock_banner_panel.anchor_bottom = 0.14
+	_unlock_banner_panel.offset_left = -280.0
+	_unlock_banner_panel.offset_right = 280.0
+	_unlock_banner_panel.offset_top = -24.0
+	_unlock_banner_panel.offset_bottom = 24.0
+	_unlock_banner_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_unlock_banner_panel.add_theme_stylebox_override("panel", _make_tex_panel("btn_primary", 24.0, 0.0, 30.0, 10.0, Color.WHITE, Color(0.86, 0.68, 0.24, 0.96), COL_GOLD_BRIGHT, 158, 48))
+	_unlock_banner_panel.visible = false
+	_root.add_child(_unlock_banner_panel)
+
+	var ub_h := HBoxContainer.new()
+	ub_h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ub_h.alignment = BoxContainer.ALIGNMENT_CENTER
+	ub_h.add_theme_constant_override("separation", 8)
+	_unlock_banner_panel.add_child(ub_h)
+
+	_unlock_banner_icon = _make_icon_rect(20.0)
+	_unlock_banner_icon.visible = false
+	ub_h.add_child(_unlock_banner_icon)
+
+	_unlock_banner_label = Label.new()
+	_unlock_banner_label.text = "NEW RECIPE UNLOCKED"
+	_unlock_banner_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_unlock_banner_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_unlock_banner_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_unlock_banner_label.add_theme_font_size_override("font_size", 14)
+	_unlock_banner_label.add_theme_color_override("font_color", COL_INK_DARK)
+	ub_h.add_child(_unlock_banner_label)
+
+
+# ---------------------------------------------------------------------------
+# ItemIcons, Painted 9-Slice Textures & Archetype Helpers
+# ---------------------------------------------------------------------------
+
+func _is_melee_or_tool_def(def: Dictionary) -> bool:
+	if def.is_empty():
+		return false
+	var cat: String = str(def.get("category", "")).to_lower()
+	return cat == "weapon" or cat == "tool" or cat == "build_tool"
+
+
+func _resolve_weapon_archetype(item_id: String, def: Dictionary) -> Dictionary:
+	if item_id.is_empty() or def.is_empty():
+		return {"label": "UNARMED", "color": COL_MUTED}
+	var cat: String = str(def.get("category", "")).to_lower()
+	var tk: String = str(def.get("tool_kind", "")).to_lower()
+	var ak: String = str(def.get("attack_kind", "")).to_lower()
+	if cat == "build_tool" or item_id == "build_hammer":
+		return {"label": "HAMMER · BUILDING", "color": COL_GOLD_BRIGHT}
+	if tk == "axe" or ak == "axe":
+		return {"label": "AXE · WOODCUTTING", "color": Color(0.95, 0.72, 0.36, 1.0)}
+	if tk == "knife" or ak == "knife":
+		return {"label": "KNIFE · 2.4× BACKSTAB / +50% HUNT", "color": Color(0.98, 0.56, 0.44, 1.0)}
+	if ak == "spear":
+		return {"label": "SPEAR · LONG THRUST", "color": Color(0.46, 0.88, 0.92, 1.0)}
+	if tk == "pickaxe" or ak == "pickaxe":
+		return {"label": "PICKAXE · MINING", "color": Color(0.76, 0.84, 0.94, 1.0)}
+	if ak == "sword":
+		return {"label": "SWORD · BALANCED", "color": COL_GOLD_BRIGHT}
+	if ak == "mace":
+		return {"label": "MACE · HEAVY STAGGER", "color": Color(0.96, 0.66, 0.30, 1.0)}
+	if tk == "torch":
+		return {"label": "TORCH · WARMTH & LIGHT", "color": Color(1.0, 0.74, 0.30, 1.0)}
+	if tk == "repair":
+		return {"label": "TOOL · REPAIR", "color": COL_TEAL}
+	return {"label": "UNARMED", "color": COL_MUTED}
+
+
+func _get_item_icons_script() -> Variant:
+	if _item_icons_checked:
+		return _item_icons_script
+	_item_icons_checked = true
+	if ResourceLoader.exists(ITEM_ICONS_PATH):
+		var res: Resource = ResourceLoader.load(ITEM_ICONS_PATH)
+		if res is GDScript:
+			_item_icons_script = res
+	return _item_icons_script
+
+
+func _get_item_icon(item_id: String) -> Texture2D:
+	if item_id.is_empty():
+		return null
+	var icons: Variant = _get_item_icons_script()
+	if icons != null and icons is GDScript:
+		var tex: Variant = (icons as GDScript).call("get_icon", item_id)
+		if tex is Texture2D:
+			return tex as Texture2D
+	return null
+
+
+func _apply_item_icon(icon_rect: TextureRect, fallback: ColorRect, item_id: String) -> void:
+	var tex: Texture2D = _get_item_icon(item_id)
+	if tex != null:
+		icon_rect.texture = tex
+		icon_rect.visible = true
+		if fallback != null:
+			fallback.visible = false
+	else:
+		icon_rect.texture = null
+		icon_rect.visible = false
+		if fallback != null:
+			fallback.visible = not item_id.is_empty()
+
+
+func _get_ui_texture(tex_name: String, target_w: int = 0, target_h: int = 0) -> Texture2D:
+	var cache_key: String = "%s_%dx%d" % [tex_name, target_w, target_h]
+	if _ui_tex_cache.has(cache_key):
+		return _ui_tex_cache[cache_key] as Texture2D
+	var raw_tex: Texture2D = null
+	var icons: Variant = _get_item_icons_script()
+	if icons != null and icons is GDScript:
+		var res: Variant = (icons as GDScript).call("get_ui_texture", tex_name)
+		if res is Texture2D:
+			raw_tex = res as Texture2D
+	if raw_tex == null:
+		var p: String = UI_TEX_DIR + tex_name + ".png"
+		if ResourceLoader.exists(p):
+			raw_tex = ResourceLoader.load(p) as Texture2D
+	if raw_tex != null and target_w > 0 and target_h > 0:
+		var img: Image = raw_tex.get_image()
+		if img != null and not img.is_empty():
+			var copy_img: Image = img.duplicate() as Image
+			copy_img.resize(target_w, target_h, Image.INTERPOLATE_LANCZOS)
+			var scaled: ImageTexture = ImageTexture.create_from_image(copy_img)
+			if scaled != null:
+				_ui_tex_cache[cache_key] = scaled
+				return scaled
+	if raw_tex != null:
+		_ui_tex_cache[cache_key] = raw_tex
+	return raw_tex
+
+
+func _make_tex_panel(
+	tex_name: String,
+	tex_margin: float,
+	expand_margin: float,
+	pad_x: float,
+	pad_y: float,
+	mod_col: Color,
+	fallback_bg: Color,
+	fallback_border: Color,
+	scale_w: int = 0,
+	scale_h: int = 0
+) -> StyleBox:
+	var tex: Texture2D = _get_ui_texture(tex_name, scale_w, scale_h)
+	if tex != null:
+		var st := StyleBoxTexture.new()
+		st.texture = tex
+		var tm_x: float = minf(tex_margin, float(tex.get_width()) * 0.45)
+		var tm_y: float = minf(tex_margin, float(tex.get_height()) * 0.45)
+		st.texture_margin_left = tm_x
+		st.texture_margin_right = tm_x
+		st.texture_margin_top = tm_y
+		st.texture_margin_bottom = tm_y
+		st.expand_margin_left = expand_margin
+		st.expand_margin_right = expand_margin
+		st.expand_margin_top = expand_margin
+		st.expand_margin_bottom = expand_margin
+		st.content_margin_left = pad_x
+		st.content_margin_right = pad_x
+		st.content_margin_top = pad_y
+		st.content_margin_bottom = pad_y
+		st.modulate_color = mod_col
+		return st
+	return _make_panel_style(fallback_bg, fallback_border, 6, int(pad_x), int(pad_y))
+
+
+func _make_icon_rect(px: float) -> TextureRect:
+	var tr := TextureRect.new()
+	tr.custom_minimum_size = Vector2(px, px)
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return tr
 
 
 func _make_panel_style(bg: Color, border: Color, radius: int, pad_x: int, pad_y: int) -> StyleBoxFlat:

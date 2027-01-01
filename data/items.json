@@ -438,7 +438,7 @@
       "biome": 2,
       "weight": 2.2,
       "max_stack": 50,
-      "desc": "Dense sunless-baked timber cut from gnarled canyon trunks.",
+      "desc": "Dense frost-hardened timber cut from wind-scoured alpine trunks.",
       "icon_color": "#946B3C",
       "equippable": false,
       "max_quality": 1
@@ -451,7 +451,7 @@
       "biome": 2,
       "weight": 0.4,
       "max_stack": 50,
-      "desc": "Dry woven wrappings salvaged from sunken sandstone tombs.",
+      "desc": "Cold-cured woven wrappings salvaged from frozen ancient ruins.",
       "icon_color": "#CBB98E",
       "equippable": false,
       "max_quality": 1
@@ -464,7 +464,7 @@
       "biome": 2,
       "weight": 0.4,
       "max_stack": 50,
-      "desc": "Tightly layered linen reinforced with spore silk against desert chill.",
+      "desc": "Tightly layered linen reinforced with spore silk against alpine frost.",
       "icon_color": "#DECFA8",
       "equippable": false,
       "max_quality": 1
@@ -477,7 +477,7 @@
       "biome": 2,
       "weight": 0.3,
       "max_stack": 50,
-      "desc": "Parched heirloom barley sealed inside sandstone storage urns.",
+      "desc": "Preserved heirloom barley sealed inside frost-rimmed stone storage urns.",
       "icon_color": "#C9A554",
       "equippable": false,
       "max_quality": 1
@@ -490,7 +490,7 @@
       "biome": 2,
       "weight": 0.4,
       "max_stack": 50,
-      "desc": "Slow-burning scented wax found in ancient burial alcoves.",
+      "desc": "Slow-burning tallow wax found in frozen sanctuary alcoves.",
       "icon_color": "#B88C4A",
       "equippable": false,
       "max_quality": 1
@@ -503,7 +503,7 @@
       "biome": 2,
       "weight": 0.2,
       "max_stack": 50,
-      "desc": "Shimmering mineral silt brushed from fallen gilded guardians.",
+      "desc": "Shimmering frost-gold mineral dust brushed from fallen ancient guardians.",
       "icon_color": "#D9B253",
       "equippable": false,
       "max_quality": 1
@@ -516,7 +516,7 @@
       "biome": 2,
       "weight": 0.4,
       "max_stack": 30,
-      "desc": "Rare metallic-petaled blossom blooming near dry oasis fissures.",
+      "desc": "Rare frost-rimmed golden blossom blooming near glacial hot-spring fissures.",
       "icon_color": "#F5CA4B",
       "equippable": false,
       "max_quality": 1
@@ -529,7 +529,7 @@
       "biome": 2,
       "weight": 10.0,
       "max_stack": 30,
-      "desc": "Radiant bronze-gold ore embedded in deep mesa rock. Needs a Tier 3 pickaxe.",
+      "desc": "Radiant bronze-gold ore embedded in glacial peak rock. Needs a Tier 3 pickaxe.",
       "icon_color": "#E2A640",
       "equippable": false,
       "max_quality": 1
@@ -654,7 +654,9 @@
       "stamina_cost": 7,
       "reach": 1.5,
       "speed": 1.45,
-      "max_durability": 110
+      "max_durability": 110,
+      "attack_kind": "knife",
+      "hunting_yield_mult": 1.5
     },
     {
       "id": "flint_axe",
@@ -681,7 +683,8 @@
       "stamina_cost": 12,
       "reach": 1.9,
       "speed": 1.0,
-      "max_durability": 120
+      "max_durability": 120,
+      "attack_kind": "axe"
     },
     {
       "id": "copper_axe",
@@ -708,7 +711,8 @@
       "stamina_cost": 13,
       "reach": 2.0,
       "speed": 1.0,
-      "max_durability": 170
+      "max_durability": 170,
+      "attack_kind": "axe"
     },
     {
       "id": "aether_axe",
@@ -718,7 +722,7 @@
       "biome": 1,
       "weight": 2.5,
       "max_stack": 1,
-      "desc": "Keened silver head that cleaves gnarlwood and dense drywood acacia.",
+      "desc": "Keened silver head that cleaves gnarlwood and dense frost-hardened acacia.",
       "icon_color": "#9ED0EE",
       "equippable": true,
       "max_quality": 4,
@@ -735,7 +739,8 @@
       "stamina_cost": 14,
       "reach": 2.1,
       "speed": 1.0,
-      "max_durability": 220
+      "max_durability": 220,
+      "attack_kind": "axe"
     },
     {
       "id": "sunsteel_axe",
@@ -745,7 +750,7 @@
       "biome": 2,
       "weight": 2.8,
       "max_stack": 1,
-      "desc": "Heavy gilded hatchet that brings down the oldest canyon trunks in moments.",
+      "desc": "Heavy gilded hatchet that brings down the oldest frostbound trunks in moments.",
       "icon_color": "#F0BE59",
       "equippable": true,
       "max_quality": 4,
@@ -762,7 +767,8 @@
       "stamina_cost": 15,
       "reach": 2.15,
       "speed": 1.02,
-      "max_durability": 280
+      "max_durability": 280,
+      "attack_kind": "axe"
     },
     {
       "id": "flint_pickaxe",
@@ -789,7 +795,8 @@
       "stamina_cost": 14,
       "reach": 1.9,
       "speed": 0.9,
-      "max_durability": 120
+      "max_durability": 120,
+      "attack_kind": "pickaxe"
     },
     {
       "id": "antler_pickaxe",
@@ -816,7 +823,8 @@
       "stamina_cost": 14,
       "reach": 2.0,
       "speed": 0.92,
-      "max_durability": 150
+      "max_durability": 150,
+      "attack_kind": "pickaxe"
     },
     {
       "id": "aether_pickaxe",
@@ -843,7 +851,8 @@
       "stamina_cost": 15,
       "reach": 2.05,
       "speed": 0.95,
-      "max_durability": 220
+      "max_durability": 220,
+      "attack_kind": "pickaxe"
     },
     {
       "id": "sunsteel_pickaxe",
@@ -870,7 +879,8 @@
       "stamina_cost": 16,
       "reach": 2.1,
       "speed": 0.96,
-      "max_durability": 280
+      "max_durability": 280,
+      "attack_kind": "pickaxe"
     },
     {
       "id": "stone_club",
@@ -917,7 +927,7 @@
         "poise": 2,
         "max_durability": 35
       },
-      "attack_kind": "sword",
+      "attack_kind": "knife",
       "damage": 12,
       "poise": 8,
       "stamina_cost": 7,
@@ -926,7 +936,37 @@
       "block_armor": 3,
       "parry_bonus": 2.2,
       "stagger_mult": 1.1,
-      "max_durability": 110
+      "max_durability": 110,
+      "hunting_yield_mult": 1.5
+    },
+    {
+      "id": "copper_knife",
+      "name": "Copper Knife",
+      "category": "weapon",
+      "tier": 1,
+      "biome": 0,
+      "weight": 1.0,
+      "max_stack": 1,
+      "desc": "Forged copper hunting blade built for swift close strikes and clean field harvests.",
+      "icon_color": "#CC824A",
+      "equippable": true,
+      "max_quality": 4,
+      "upgrade_per_level": {
+        "damage": 4,
+        "poise": 2,
+        "max_durability": 40
+      },
+      "attack_kind": "knife",
+      "hunting_yield_mult": 1.5,
+      "damage": 16,
+      "poise": 11,
+      "stamina_cost": 8,
+      "reach": 1.55,
+      "speed": 1.58,
+      "block_armor": 4,
+      "parry_bonus": 2.25,
+      "stagger_mult": 1.15,
+      "max_durability": 150
     },
     {
       "id": "flint_spear",
@@ -1041,6 +1081,95 @@
       "max_durability": 175
     },
     {
+      "id": "aether_knife",
+      "name": "Aether-Silver Knife",
+      "category": "weapon",
+      "tier": 2,
+      "biome": 1,
+      "weight": 1.2,
+      "max_stack": 1,
+      "desc": "Razor-keen silver hunting knife that slips past chitin plates and dresses prey cleanly.",
+      "icon_color": "#9ED4F2",
+      "equippable": true,
+      "max_quality": 4,
+      "upgrade_per_level": {
+        "damage": 5,
+        "poise": 3,
+        "max_durability": 55
+      },
+      "attack_kind": "knife",
+      "hunting_yield_mult": 1.5,
+      "damage": 26,
+      "poise": 17,
+      "stamina_cost": 9,
+      "reach": 1.6,
+      "speed": 1.6,
+      "block_armor": 6,
+      "parry_bonus": 2.3,
+      "stagger_mult": 1.2,
+      "max_durability": 210
+    },
+    {
+      "id": "aether_spear",
+      "name": "Aether-Silver Spear",
+      "category": "weapon",
+      "tier": 2,
+      "biome": 1,
+      "weight": 2.6,
+      "max_stack": 1,
+      "desc": "Long cold-forged silver spear balanced for swift thrusts across spore-lit hollows.",
+      "icon_color": "#94C9EB",
+      "equippable": true,
+      "max_quality": 4,
+      "upgrade_per_level": {
+        "damage": 7,
+        "poise": 5,
+        "max_durability": 60
+      },
+      "attack_kind": "spear",
+      "damage": 39,
+      "poise": 30,
+      "stamina_cost": 14,
+      "reach": 3.0,
+      "speed": 1.08,
+      "block_armor": 11,
+      "parry_bonus": 1.6,
+      "stagger_mult": 1.2,
+      "max_durability": 225
+    },
+    {
+      "id": "aether_waraxe",
+      "name": "Aether-Silver Waraxe",
+      "category": "weapon",
+      "tier": 2,
+      "biome": 1,
+      "weight": 3.0,
+      "max_stack": 1,
+      "desc": "Heavy bearded silver axe built to crack armored shells and cleave dense gnarlwood.",
+      "icon_color": "#89BFE4",
+      "equippable": true,
+      "max_quality": 4,
+      "upgrade_per_level": {
+        "damage": 8,
+        "poise": 7,
+        "chop_power": 5,
+        "max_durability": 60
+      },
+      "attack_kind": "axe",
+      "tool_kind": "axe",
+      "tool_tier": 2,
+      "chop_power": 32,
+      "damage": 46,
+      "poise": 42,
+      "stamina_cost": 17,
+      "reach": 2.28,
+      "speed": 0.9,
+      "block_armor": 15,
+      "parry_bonus": 1.48,
+      "stagger_mult": 1.3,
+      "max_durability": 235
+    },
+    {
       "id": "aether_longsword",
       "name": "Aether-Silver Longsword",
       "category": "weapon",
@@ -1141,7 +1270,7 @@
         "poise": 8,
         "max_durability": 65
       },
-      "attack_kind": "greatsword",
+      "attack_kind": "sword",
       "damage": 51,
       "poise": 48,
       "stamina_cost": 22,
@@ -1169,7 +1298,7 @@
         "poise": 9,
         "max_durability": 65
       },
-      "attack_kind": "greatsword",
+      "attack_kind": "sword",
       "damage": 56,
       "poise": 52,
       "stamina_cost": 24,
@@ -1179,6 +1308,63 @@
       "parry_bonus": 1.7,
       "stagger_mult": 1.4,
       "max_durability": 250
+    },
+    {
+      "id": "sunsteel_knife",
+      "name": "Sunsteel Knife",
+      "category": "weapon",
+      "tier": 3,
+      "biome": 2,
+      "weight": 1.4,
+      "max_stack": 1,
+      "desc": "Frost-tempered sunsteel hunting blade forged for blistering flurries and clean alpine harvests.",
+      "icon_color": "#F2C65E",
+      "equippable": true,
+      "max_quality": 4,
+      "upgrade_per_level": {
+        "damage": 7,
+        "poise": 4,
+        "max_durability": 70
+      },
+      "attack_kind": "knife",
+      "hunting_yield_mult": 1.5,
+      "damage": 44,
+      "poise": 26,
+      "stamina_cost": 10,
+      "reach": 1.65,
+      "speed": 1.64,
+      "block_armor": 9,
+      "parry_bonus": 2.4,
+      "stagger_mult": 1.25,
+      "max_durability": 275
+    },
+    {
+      "id": "sunsteel_spear",
+      "name": "Sunsteel Spear",
+      "category": "weapon",
+      "tier": 3,
+      "biome": 2,
+      "weight": 3.0,
+      "max_stack": 1,
+      "desc": "Gleaming frost-forged spear tipped in radiant sunsteel for piercing peak guardians at reach.",
+      "icon_color": "#EBB849",
+      "equippable": true,
+      "max_quality": 4,
+      "upgrade_per_level": {
+        "damage": 10,
+        "poise": 7,
+        "max_durability": 75
+      },
+      "attack_kind": "spear",
+      "damage": 64,
+      "poise": 46,
+      "stamina_cost": 16,
+      "reach": 3.15,
+      "speed": 1.12,
+      "block_armor": 17,
+      "parry_bonus": 1.75,
+      "stagger_mult": 1.3,
+      "max_durability": 295
     },
     {
       "id": "sunsteel_blade",
@@ -1253,7 +1439,7 @@
         "poise": 11,
         "max_durability": 80
       },
-      "attack_kind": "greatsword",
+      "attack_kind": "sword",
       "damage": 88,
       "poise": 72,
       "stamina_cost": 26,
@@ -1272,7 +1458,7 @@
       "biome": 2,
       "weight": 2.9,
       "max_stack": 1,
-      "desc": "Peerless blade forged from the Sunless Colossus crown and gilded alloy. Pure steel perfection.",
+      "desc": "Peerless blade forged from the Frostbound Colossus crown and frost-gilded alloy. Pure steel perfection.",
       "icon_color": "#FFDA6E",
       "equippable": true,
       "max_quality": 4,
@@ -1314,7 +1500,8 @@
       "stamina_cost": 14,
       "draw_speed": 0.85,
       "projectile_speed": 34.0,
-      "max_durability": 120
+      "max_durability": 120,
+      "melee_only_hidden": true
     },
     {
       "id": "gnarl_recurve_bow",
@@ -1338,7 +1525,8 @@
       "stamina_cost": 16,
       "draw_speed": 1.05,
       "projectile_speed": 46.0,
-      "max_durability": 190
+      "max_durability": 190,
+      "melee_only_hidden": true
     },
     {
       "id": "gale_sun_bow",
@@ -1348,7 +1536,7 @@
       "biome": 2,
       "weight": 1.9,
       "max_stack": 1,
-      "desc": "Sunsteel-inlaid acacia recurve that launches arrows across wide desert chasms.",
+      "desc": "Sunsteel-inlaid acacia recurve that launches arrows across wide glacial chasms.",
       "icon_color": "#F0C258",
       "equippable": true,
       "max_quality": 4,
@@ -1362,7 +1550,8 @@
       "stamina_cost": 17,
       "draw_speed": 1.25,
       "projectile_speed": 58.0,
-      "max_durability": 260
+      "max_durability": 260,
+      "melee_only_hidden": true
     },
     {
       "id": "wood_arrow",
@@ -1379,7 +1568,8 @@
       "ammo_kind": "arrow",
       "damage": 5,
       "poise": 4,
-      "velocity_mult": 1.0
+      "velocity_mult": 1.0,
+      "melee_only_hidden": true
     },
     {
       "id": "flint_arrow",
@@ -1396,7 +1586,8 @@
       "ammo_kind": "arrow",
       "damage": 8,
       "poise": 8,
-      "velocity_mult": 1.05
+      "velocity_mult": 1.05,
+      "melee_only_hidden": true
     },
     {
       "id": "chitin_arrow",
@@ -1413,7 +1604,8 @@
       "ammo_kind": "arrow",
       "damage": 12,
       "poise": 16,
-      "velocity_mult": 1.1
+      "velocity_mult": 1.1,
+      "melee_only_hidden": true
     },
     {
       "id": "aether_arrow",
@@ -1430,7 +1622,8 @@
       "ammo_kind": "arrow",
       "damage": 15,
       "poise": 14,
-      "velocity_mult": 1.15
+      "velocity_mult": 1.15,
+      "melee_only_hidden": true
     },
     {
       "id": "sunsteel_arrow",
@@ -1440,14 +1633,15 @@
       "biome": 2,
       "weight": 0.09,
       "max_stack": 100,
-      "desc": "Weighted golden broadhead capable of piercing thick sandstone plates.",
+      "desc": "Weighted golden broadhead capable of piercing thick frost-forged plates.",
       "icon_color": "#F5C453",
       "equippable": false,
       "max_quality": 1,
       "ammo_kind": "arrow",
       "damage": 20,
       "poise": 20,
-      "velocity_mult": 1.2
+      "velocity_mult": 1.2,
+      "melee_only_hidden": true
     },
     {
       "id": "obsidian_arrow",
@@ -1464,7 +1658,8 @@
       "ammo_kind": "arrow",
       "damage": 25,
       "poise": 28,
-      "velocity_mult": 1.22
+      "velocity_mult": 1.22,
+      "melee_only_hidden": true
     },
     {
       "id": "wood_buckler",
@@ -1872,7 +2067,7 @@
       "biome": 2,
       "weight": 1.8,
       "max_stack": 1,
-      "desc": "Layered sandstone-dyed hood shielding against searing dry vents.",
+      "desc": "Layered frost-dyed hood shielding against biting glacial gales.",
       "icon_color": "#D4C296",
       "equippable": true,
       "max_quality": 4,
@@ -1896,7 +2091,7 @@
       "biome": 2,
       "weight": 3.2,
       "max_stack": 1,
-      "desc": "Tight gilded wraps reinforcing agility through deep ruins.",
+      "desc": "Tight frost-gilded wraps reinforcing agility through frozen ancient ruins.",
       "icon_color": "#C9B483",
       "equippable": true,
       "max_quality": 4,
@@ -1920,7 +2115,7 @@
       "biome": 2,
       "weight": 2.4,
       "max_stack": 1,
-      "desc": "Light reinforced trousers braided with saffron-dusted silk.",
+      "desc": "Light reinforced trousers braided with frost-gold dusted silk.",
       "icon_color": "#BCA676",
       "equippable": true,
       "max_quality": 4,
@@ -1944,7 +2139,7 @@
       "biome": 2,
       "weight": 3.8,
       "max_stack": 1,
-      "desc": "Radiant gilded helm forged to stare down the Sunless Colossus.",
+      "desc": "Radiant frost-forged helm crafted to stare down the Frostbound Colossus.",
       "icon_color": "#F2C15A",
       "equippable": true,
       "max_quality": 4,
@@ -1992,7 +2187,7 @@
       "biome": 2,
       "weight": 5.8,
       "max_stack": 1,
-      "desc": "Balanced golden legplates allowing firm footing on shifting stone.",
+      "desc": "Balanced gilded legplates allowing firm footing on windswept ice and stone.",
       "icon_color": "#D8A13B",
       "equippable": true,
       "max_quality": 4,
@@ -2064,7 +2259,7 @@
       "biome": 2,
       "weight": 1.8,
       "max_stack": 1,
-      "desc": "Feather-light gilded cloth framed in sunsteel. Crosses entire canyons with minimal sink.",
+      "desc": "Feather-light gilded cloth framed in sunsteel. Crosses wide glacial peaks with minimal sink.",
       "icon_color": "#FFD05C",
       "equippable": true,
       "max_quality": 4,
@@ -2133,7 +2328,7 @@
       "biome": 2,
       "weight": 1.2,
       "max_stack": 1,
-      "desc": "Brilliant sunsteel prism illuminating distant mesas and crypt arches like noon under earth.",
+      "desc": "Brilliant sunsteel prism illuminating snowy peaks and frozen ruin arches like high noon.",
       "icon_color": "#FFD67A",
       "equippable": true,
       "max_quality": 4,
@@ -2372,7 +2567,7 @@
       "biome": 2,
       "weight": 0.6,
       "max_stack": 20,
-      "desc": "Dense spiced flatbread baked from heirloom tomb grain.",
+      "desc": "Dense spiced flatbread baked from preserved ancient ruin grain.",
       "icon_color": "#C9A155",
       "equippable": false,
       "max_quality": 1,
@@ -2508,7 +2703,7 @@
       "biome": 2,
       "weight": 0.4,
       "max_stack": 15,
-      "desc": "Lotus-steeped tonic protecting against scorching dry vents for five minutes.",
+      "desc": "Lotus-steeped warming tonic protecting against biting glacial winds for five minutes.",
       "icon_color": "#69B5F5",
       "equippable": false,
       "max_quality": 1,
@@ -2634,7 +2829,7 @@
       "biome": 2,
       "weight": 1.0,
       "max_stack": 20,
-      "desc": "Gilded cartouche recovered from Crypt Relic Sanctuaries. Offer three at the Pharaoh Dais to awaken Khafre.",
+      "desc": "Frost-gilded relic recovered from Ancient Peak Sanctuaries. Offer three at the Sovereign Dais to awaken Khafre.",
       "icon_color": "#F5C443",
       "equippable": false,
       "max_quality": 1,
@@ -2650,7 +2845,7 @@
       "biome": 2,
       "weight": 2.0,
       "max_stack": 1,
-      "desc": "Heavy diadem of the Sunless Colossus. Unlocks the forging of Khafre's Edge. Never consumed.",
+      "desc": "Heavy frost-forged diadem of the Frostbound Colossus. Unlocks the forging of Khafre's Edge. Never consumed.",
       "icon_color": "#FFE066",
       "equippable": false,
       "max_quality": 1,
@@ -2666,7 +2861,7 @@
       "biome": 2,
       "weight": 5.0,
       "max_stack": 1,
-      "desc": "Gilded visage mask of the Sunless Colossus. Mount at the Trophy Shrine.",
+      "desc": "Frost-gilded visage mask of the Frostbound Colossus. Mount at the Trophy Shrine.",
       "icon_color": "#FFD24D",
       "equippable": false,
       "max_quality": 1,

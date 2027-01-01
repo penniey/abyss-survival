@@ -5,10 +5,12 @@ extends RefCounted
 ## Covers:
 ## - GiantMonsterBase co-op scaling (1..8p), threat/leash, poise->kneel (2.0x),
 ##   parry-stun interrupt (2.0x), net state round-trip, freed-target safety, death.
-## - All 12 biome giants (4 Hollows, 4 Mycelial, 4 Gilded): exact Slime Style
+## - All 14 biome giants (5 Hollows, 4 Mycelial, 5 Gilded): exact Slime Style
 ##   (0 StandardMaterial3D/BaseMaterial3D, 0 next_pass outlines, 0 DirectionalLight3D,
 ##   crystal base_blend_h == 0.0), collision/weakpoint/contact shadow, loot IDs in
 ##   data/items.json, poise/kneel/parry/death.
+## - Wave B fauna & Baku GLB mounts: ForestStag skittish flee AI, FrostWolf drops,
+##   sculpted GLB mounts on forest_boar/forest_stag/stone_brute/cliff_stalker/frost_wolf.
 ## - All 3 bosses (Aether Colossus, Mycelia Sovereign, Khafre): stats, Slime Style,
 ##   signature attacks, phase transitions, guaranteed progression keys & trophies.
 ## - MonsterSpawner: MAX_ACTIVE_GIANTS cap, determinism, boss bypass/immunity on
@@ -43,6 +45,7 @@ func run_all(t: TestLibScript) -> void:
 	_test_script_loads(t)
 	_test_ai_base_core(t)
 	_test_biome_giants(t)
+	_test_wave_b_fauna_and_baku_mounts(t)
 	_test_boss_aether_colossus(t)
 	_test_boss_mycelia_sovereign(t)
 	_test_boss_khafre(t)
@@ -441,17 +444,19 @@ func _test_biome_giants(t: TestLibScript) -> void:
 		return
 
 	var specs: Array[Dictionary] = [
-		# Biome 0: Hollows
+		# Biome 0: Hollows (5)
 		{"script": b1_gd, "fn": "create_cave_boar", "id": "cave_boar", "biome": 0, "hp": 55.0, "poise": 38.0, "height": 1.6, "flying": false, "passive": true, "loot": ["boar_hide", "raw_meat"]},
+		{"script": b1_gd, "fn": "create_forest_stag", "id": "forest_stag", "biome": 0, "hp": 48.0, "poise": 28.0, "height": 2.15, "flying": false, "passive": true, "loot": ["stag_hide", "stag_meat", "ancient_bone"]},
 		{"script": b1_gd, "fn": "create_stone_back_brute", "id": "stone_back_brute", "biome": 0, "hp": 280.0, "poise": 110.0, "height": 6.0, "flying": false, "passive": false, "loot": ["stone", "copper_ore", "aether_shard", "monster_fang"]},
 		{"script": b1_gd, "fn": "create_hollow_warlord", "id": "hollow_warlord", "biome": 0, "hp": 420.0, "poise": 140.0, "height": 9.0, "flying": false, "passive": false, "loot": ["copper_ore", "boar_hide", "aether_shard", "ancient_bone"]},
 		{"script": b1_gd, "fn": "create_cliff_stalker", "id": "cliff_stalker", "biome": 0, "hp": 520.0, "poise": 160.0, "height": 12.0, "flying": false, "passive": false, "loot": ["chitin_shard", "monster_fang", "aether_shard"]},
-		# Biome 1: Mycelial
+		# Biome 1: Mycelial (4)
 		{"script": b2_gd, "fn": "create_sporeling", "id": "sporeling", "biome": 1, "hp": 110.0, "poise": 42.0, "height": 2.2, "flying": false, "passive": false, "loot": ["luminous_spore", "jade_cap"]},
 		{"script": b2_gd, "fn": "create_rotcap_brute", "id": "rotcap_brute", "biome": 1, "hp": 680.0, "poise": 220.0, "height": 10.0, "flying": false, "passive": false, "loot": ["jade_cap", "rose_cap", "carapace", "spore_crown"]},
 		{"script": b2_gd, "fn": "create_abyssal_moth", "id": "abyssal_moth", "biome": 1, "hp": 580.0, "poise": 180.0, "height": 14.0, "flying": true, "passive": false, "loot": ["luminous_spore", "carapace", "spore_crown"]},
 		{"script": b2_gd, "fn": "create_splitjaw_serpent", "id": "splitjaw_serpent", "biome": 1, "hp": 950.0, "poise": 260.0, "height": 28.0, "flying": true, "passive": false, "loot": ["serpent_scale", "monster_fang", "aether_silver_ore", "spore_crown"]},
-		# Biome 2: Gilded
+		# Biome 2: Gilded (5)
+		{"script": b3_gd, "fn": "create_frost_wolf", "id": "frost_wolf", "biome": 2, "hp": 190.0, "poise": 70.0, "height": 1.5, "flying": false, "passive": false, "loot": ["fine_leather", "stag_meat", "monster_fang"]},
 		{"script": b3_gd, "fn": "create_crypt_scarab", "id": "crypt_scarab", "biome": 2, "hp": 240.0, "poise": -1.0, "height": 2.4, "flying": false, "passive": false, "loot": ["chitin_shard", "carapace", "obsidian_gold"]},
 		{"script": b3_gd, "fn": "create_ushabti_colossus", "id": "ushabti_colossus", "biome": 2, "hp": 1150.0, "poise": 340.0, "height": 11.0, "flying": false, "passive": false, "loot": ["sunsteel_ore", "crypt_linen", "ancient_bone", "pharaoh_relic"]},
 		{"script": b3_gd, "fn": "create_scarab_juggernaut", "id": "scarab_juggernaut", "biome": 2, "hp": 1280.0, "poise": 380.0, "height": 10.0, "flying": false, "passive": false, "loot": ["carapace", "chitin_shard", "obsidian_gold", "pharaoh_relic"]},
@@ -500,10 +505,11 @@ func _test_biome_giants(t: TestLibScript) -> void:
 
 		_free_obj(m)
 
-	# Verify spawn tables return 4 valid entries each
-	for entry in [[b1_gd, "MobsHollows"], [b2_gd, "MobsMycelial"], [b3_gd, "MobsGilded"]]:
+	# Verify spawn tables return expected counts (Hollows=5, Mycelial=4, Gilded=5)
+	for entry in [[b1_gd, "MobsHollows", 5], [b2_gd, "MobsMycelial", 4], [b3_gd, "MobsGilded", 5]]:
+		var expected_cnt: int = int(entry[2])
 		var tbl: Array = (entry[0] as GDScript).call("get_spawn_table")
-		t.assert_eq(tbl.size(), 4, "%s.get_spawn_table() has 4 entries" % str(entry[1]))
+		t.assert_eq(tbl.size(), expected_cnt, "%s.get_spawn_table() has %d entries" % [str(entry[1]), expected_cnt])
 		for row_var in tbl:
 			var row: Dictionary = row_var as Dictionary
 			var ok_row: bool = (
@@ -513,6 +519,69 @@ func _test_biome_giants(t: TestLibScript) -> void:
 				and float(row.get("weight", 0.0)) > 0.0
 			)
 			t.assert_true(ok_row, "%s spawn row valid: %s" % [str(entry[1]), str(row.get("monster_id", ""))])
+
+
+# ---------------------------------------------------------------------------
+# 3b. Wave B Fauna AI (ForestStag, FrostWolf) & Baku GLB Mounts
+# ---------------------------------------------------------------------------
+
+func _test_wave_b_fauna_and_baku_mounts(t: TestLibScript) -> void:
+	var b1_gd: GDScript = _load_script(PATH_MOBS_B1, t, "waveb_mobs_b1")
+	var b3_gd: GDScript = _load_script(PATH_MOBS_B3, t, "waveb_mobs_b3")
+	if b1_gd == null or b3_gd == null:
+		return
+
+	# Forest Stag: skittish prey AI + drops + GLB mount
+	var stag: Node = b1_gd.call("create_forest_stag", Vector3.ZERO)
+	stag.set("auto_physics_process", false)
+	_attach_temp(stag)
+	t.assert_eq(str(stag.get("monster_id")), "forest_stag", "forest_stag monster_id")
+	t.assert_true(bool(stag.get("is_skittish_prey")), "forest_stag is_skittish_prey == true")
+	t.assert_gt(float(stag.get("flee_radius_m")), 0.0, "forest_stag flee_radius_m > 0")
+	_audit_loot_table(stag, t, "forest_stag_waveb", ["stag_hide", "stag_meat", "ancient_bone"])
+	t.assert_not_null(stag.find_child("ForestStagModel", true, false), "forest_stag mounts ForestStagModel GLB")
+
+	var player_dummy: Node3D = _make_dummy_target(42, Vector3(40.0, 0.0, 0.0), 100.0)
+	_attach_temp(player_dummy)
+	stag.call("register_target_node", 42, player_dummy)
+	_step_for(stag, 0.25)
+	t.assert_false(bool(stag.call("get_is_fleeing")), "forest_stag calm when player is far outside flee_radius")
+
+	# Move player inside flee_radius_m (16 m) and step AI: stag should flee away (-X).
+	# Note: inside a single-frame SceneTree test, move_and_slide() does not advance
+	# without a physics tick, so verify both flee state and velocity vector away from player.
+	player_dummy.position = Vector3(5.0, 0.0, 0.0)
+	_step_for(stag, 0.45)
+	t.assert_true(bool(stag.call("get_is_fleeing")), "forest_stag flees when player approaches")
+	var flee_vel: Vector3 = stag.get("velocity") as Vector3
+	t.assert_lt(flee_vel.x, -1.0, "forest_stag flees away from approaching player (vel.x=%.2f)" % flee_vel.x)
+	_free_obj(player_dummy)
+	_free_obj(stag)
+
+	# Frost Wolf: monster_id, drops, GLB mount & Slime Style
+	var wolf: Node = b3_gd.call("create_frost_wolf", Vector3.ZERO)
+	wolf.set("auto_physics_process", false)
+	_attach_temp(wolf)
+	t.assert_eq(str(wolf.get("monster_id")), "frost_wolf", "frost_wolf monster_id")
+	_audit_loot_table(wolf, t, "frost_wolf_waveb", ["fine_leather", "stag_meat", "monster_fang"])
+	t.assert_not_null(wolf.find_child("FrostWolfModel", true, false), "frost_wolf mounts FrostWolfModel GLB")
+	_audit_slime_style(wolf, t, "frost_wolf_baku_glb")
+	_free_obj(wolf)
+
+	# Verify Baku GLB mounts on forest_boar, stone_brute, cliff_stalker
+	var glb_checks: Array[Dictionary] = [
+		{"fn": "create_cave_boar", "model": "ForestBoarModel", "label": "forest_boar"},
+		{"fn": "create_stone_back_brute", "model": "StoneBruteModel", "label": "stone_brute"},
+		{"fn": "create_cliff_stalker", "model": "CliffStalkerModel", "label": "cliff_stalker"},
+	]
+	for chk: Dictionary in glb_checks:
+		var m: Node = b1_gd.call(str(chk["fn"]), Vector3.ZERO)
+		m.set("auto_physics_process", false)
+		_attach_temp(m)
+		var model_node: Node = m.find_child(str(chk["model"]), true, false)
+		t.assert_not_null(model_node, "%s mounts sculpted Baku GLB (%s)" % [str(chk["label"]), str(chk["model"])])
+		_audit_slime_style(m, t, "%s_baku_glb" % str(chk["label"]))
+		_free_obj(m)
 
 
 # ---------------------------------------------------------------------------

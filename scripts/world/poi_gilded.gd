@@ -27,6 +27,7 @@ const BOSS_ALTAR_NAME: String = "Pharaoh Dais"
 const GLB_BRAZIER: String = "res://assets/models/arena/terraced/T_BrazierAltar.glb"
 const GLB_CROWN_DAIS: String = "res://assets/models/arena/terraced/T_CrownAltarDais.glb"
 const GLB_RUIN_ARCH: String = "res://assets/models/arena/terraced/T_RuinArch.glb"
+const GLB_BROKEN_COLUMN: String = "res://assets/models/arena/ruins/T_BrokenColumn.glb"
 const GLB_VIADUCT_BAY: String = "res://assets/models/arena/terraced/T_ViaductBay.glb"
 const GLB_VIADUCT_HUB: String = "res://assets/models/arena/terraced/T_ViaductHub.glb"
 const GLB_VIADUCT_PIER: String = "res://assets/models/arena/terraced/T_ViaductPier.glb"
@@ -535,6 +536,19 @@ func _build_pharaoh_dais(center: Vector3) -> void:
 		obelisk.rotation.y = -oang
 		root.add_child(obelisk)
 
+	# 6 frost-encrusted ruined broken columns framing the outer Pharaoh Dais sanctuary ring.
+	var col_angles: Array[float] = [0.18, 1.24, 2.15, 3.05, 4.18, 5.20]
+	for rc_i: int in range(col_angles.size()):
+		var rc_ang: float = col_angles[rc_i]
+		var rc_r: float = 32.5 + float(rc_i % 2) * 3.8
+		var rc_pos := Vector3(cos(rc_ang) * rc_r, -0.35, sin(rc_ang) * rc_r)
+		var rc_sc: float = 1.15 + float(rc_i % 3) * 0.22
+		var broken_col := _spawn_styled_glb(GLB_BROKEN_COLUMN, "DaisBrokenColumn_%d" % rc_i, rc_pos, rc_ang * 1.7, Vector3.ONE * rc_sc, true)
+		if broken_col != null:
+			broken_col.rotation.x = 0.06 if (rc_i % 2 == 0) else -0.05
+			broken_col.rotation.z = -0.07 if (rc_i % 3 == 0) else 0.05
+			root.add_child(broken_col)
+
 	# Flanking amber crystal accents tucked near outer pillars (base_blend_h = 0.0).
 	for c_idx: int in range(4):
 		var cang: float = float(c_idx) * (TAU / 4.0) + 0.35
@@ -641,6 +655,20 @@ func _build_crypt_sanctuary(poi_id: String, pos: Vector3, radius: float, rng: Ra
 	var arch := _spawn_styled_glb(GLB_RUIN_ARCH, "SanctuaryEntranceArch", Vector3(0.0, 0.35, col_r + 1.2), 0.0, Vector3.ONE * 1.22, true)
 	if arch != null:
 		root.add_child(arch)
+
+	# 4 frost-encrusted broken columns framing the sanctuary entrance & outer terrace.
+	var s_col_specs: Array[Dictionary] = [
+		{"pos": Vector3(-5.8, -0.25, col_r + 2.8), "yaw": 0.4, "sc": 1.18, "tilt": 0.06},
+		{"pos": Vector3(5.8, -0.25, col_r + 2.8), "yaw": 2.1, "sc": 1.04, "tilt": -0.05},
+		{"pos": Vector3(-(plat_r + 1.9), -0.35, -3.5), "yaw": 1.2, "sc": 1.28, "tilt": -0.07},
+		{"pos": Vector3(plat_r + 1.9, -0.35, -3.5), "yaw": 4.2, "sc": 1.12, "tilt": 0.05},
+	]
+	for sc_i: int in range(s_col_specs.size()):
+		var cs_d: Dictionary = s_col_specs[sc_i]
+		var sc_node := _spawn_styled_glb(GLB_BROKEN_COLUMN, "SanctuaryBrokenCol_%d" % sc_i, cs_d["pos"] as Vector3, float(cs_d["yaw"]), Vector3.ONE * float(cs_d["sc"]), true)
+		if sc_node != null:
+			sc_node.rotation.z = float(cs_d["tilt"])
+			root.add_child(sc_node)
 
 	# 4 glowing amber T_BrazierAltar flames placed symmetrically around the colonnade.
 	var br_r: float = plat_r - 5.2
